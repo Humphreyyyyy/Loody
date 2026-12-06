@@ -1,0 +1,4112 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="05" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loody v0.5 草稿</title>
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="" />
+  <style>
+    /* ==========================================================================
+       Loody v0.5 — 4 套官方主题 × 浅/深色克制变量系统
+       ========================================================================== */
+    :root {
+      --bg: #F4F8F9;
+      --card: #FFFFFF;
+      --soft: #EEF4F6;
+      --border: #DCE7EB;
+      --border-strong: #C2D4DA;
+      --ink: #162429;
+      --muted: #5C6F76;
+      --faint: #8FA1A8;
+
+      --accent: #1E4A5B;
+      --accent-ink: #FFFFFF;
+      --accent-sub: #2B6679;
+      --tint-bg: #E5F2F5;
+      --tint-ink: #1E4A5B;
+      --tint-border: #BDD9E2;
+
+      /* 正向/负向语义色（浅色默认） */
+      --good-bg: #E6F3EE;
+      --good-border: #B6D6C9;
+      --good-ink: #1E5643;
+      --bad-bg: #FBF0EA;
+      --bad-border: #E5BEA8;
+      --bad-ink: #A64E26;
+
+      /* 航行独立色系（浅色默认：暖沙/琥珀，与青绿主题永远区隔） */
+      --flight-idle-bg: #FBF7F1;
+      --flight-idle-border: #E2D3BE;
+      --flight-idle-ink: #7A6246;
+      --flight-log-bg: #F6E9D6;
+      --flight-log-border: #D8B486;
+      --flight-log-ink: #7D5224;
+      --flight-focus-bg: #6E4820;
+      --flight-focus-ink: #FFFFFF;
+
+      /* 热力图 5 档（浅色） */
+      --t5-bg: #1E4A5B; --t5-bd: #1E4A5B; --t5-fg: #FFFFFF;
+      --t4-bg: #2E7A6E; --t4-bd: #2E7A6E; --t4-fg: #FFFFFF;
+      --t3-bg: #D5E4E8; --t3-bd: #B6CFD6; --t3-fg: #162429;
+      --t2-bg: #FBF0EA; --t2-bd: #E5BEA8; --t2-fg: #A64E26;
+      --t1-bg: #A64E26; --t1-bd: #A64E26; --t1-fg: #FFFFFF;
+
+      --radius: 10px;
+      --radius-sm: 7px;
+      --topbar-bg: rgba(255, 255, 255, 0.94);
+    }
+
+    /* ---------------- 05 青蓝底 · 深色 ---------------- */
+    [data-theme="05"][data-mode="dark"] {
+      --bg: #0F181C;
+      --card: #162329;
+      --soft: #1C2C33;
+      --border: #243740;
+      --border-strong: #324C58;
+      --ink: #E8F2F5;
+      --muted: #93ABB3;
+      --faint: #657D86;
+      --accent: #63BBD0;
+      --accent-ink: #0C1B21;
+      --accent-sub: #90DFEC;
+      --tint-bg: #1B343E;
+      --tint-ink: #90DFEC;
+      --tint-border: #2A505E;
+      --topbar-bg: rgba(22, 35, 41, 0.94);
+    }
+
+    /* ---------------- 07 灰底水绿 · 浅色 ---------------- */
+    [data-theme="07"][data-mode="light"] {
+      --bg: #F4F7F6;
+      --card: #FFFFFF;
+      --soft: #EDF2F1;
+      --border: #DCE5E4;
+      --border-strong: #C1D1CF;
+      --ink: #1B2828;
+      --muted: #5C6E6E;
+      --faint: #8FA0A0;
+      --accent: #384E4F;
+      --accent-ink: #FFFFFF;
+      --accent-sub: #3A9494;
+      --tint-bg: #E6F4F3;
+      --tint-ink: #2A5253;
+      --tint-border: #BEDEDB;
+      --t5-bg: #384E4F; --t5-bd: #384E4F;
+      --t3-bg: #D8E7E6; --t3-bd: #B8D2D0;
+    }
+
+    /* ---------------- 07 灰底水绿 · 深色 ---------------- */
+    [data-theme="07"][data-mode="dark"] {
+      --bg: #141D1E;
+      --card: #1E2B2C;
+      --soft: #253436;
+      --border: #2E4142;
+      --border-strong: #3F5759;
+      --ink: #E7F1F0;
+      --muted: #93A8A8;
+      --faint: #677C7C;
+      --accent: #7CD4CD;
+      --accent-ink: #0E1C1D;
+      --accent-sub: #A8EEE8;
+      --tint-bg: #20393A;
+      --tint-ink: #A8EEE8;
+      --tint-border: #31595B;
+      --topbar-bg: rgba(30, 43, 44, 0.94);
+    }
+
+    /* ---------------- 09 冰川青 · 浅色 ---------------- */
+    [data-theme="09"][data-mode="light"] {
+      --bg: #F5FAFC;
+      --card: #FFFFFF;
+      --soft: #ECF5F8;
+      --border: #D9EBF0;
+      --border-strong: #BBD8E1;
+      --ink: #13252C;
+      --muted: #56707A;
+      --faint: #8AA2AC;
+      --accent: #0E7490;
+      --accent-ink: #FFFFFF;
+      --accent-sub: #0E8CA8;
+      --tint-bg: #E4F6FA;
+      --tint-ink: #0C5E74;
+      --tint-border: #B8E3EE;
+      --t5-bg: #0E7490; --t5-bd: #0E7490;
+      --t3-bg: #D4EEF5; --t3-bd: #B1DCE8;
+    }
+
+    /* ---------------- 09 冰川青 · 深色 ---------------- */
+    [data-theme="09"][data-mode="dark"] {
+      --bg: #0D191E;
+      --card: #13252D;
+      --soft: #19303A;
+      --border: #203A46;
+      --border-strong: #2E5263;
+      --ink: #E6F4F8;
+      --muted: #8FAAB5;
+      --faint: #617D89;
+      --accent: #38C6E0;
+      --accent-ink: #09181E;
+      --accent-sub: #9BE6F5;
+      --tint-bg: #153642;
+      --tint-ink: #9BE6F5;
+      --tint-border: #25586B;
+      --topbar-bg: rgba(19, 37, 45, 0.94);
+    }
+
+    /* ---------------- 10 暗夜电光青柠 · 浅色 ---------------- */
+    [data-theme="10"][data-mode="light"] {
+      --bg: #F5F7F4;
+      --card: #FFFFFF;
+      --soft: #EEF2EC;
+      --border: #DDE4DA;
+      --border-strong: #C3CFC0;
+      --ink: #17241D;
+      --muted: #5B6C62;
+      --faint: #8C9E93;
+      --accent: #1A3A2E;
+      --accent-ink: #FFFFFF;
+      --accent-sub: #2B6650;
+      --tint-bg: #ECF5DC;
+      --tint-ink: #1E462F;
+      --tint-border: #CBE2A6;
+      --t5-bg: #1A3A2E; --t5-bd: #1A3A2E;
+      --t3-bg: #DDE8D6; --t3-bd: #BFD4B2;
+    }
+
+    /* ---------------- 10 暗夜电光青柠 · 深色 ---------------- */
+    [data-theme="10"][data-mode="dark"] {
+      --bg: #0B1411;
+      --card: #12201B;
+      --soft: #182A23;
+      --border: #21362D;
+      --border-strong: #304E42;
+      --ink: #EAF3EE;
+      --muted: #8FA69A;
+      --faint: #60786C;
+      --accent: #A8F53B;
+      --accent-ink: #0B1411;
+      --accent-sub: #C9FF77;
+      --tint-bg: #1B3325;
+      --tint-ink: #C9FF77;
+      --tint-border: #305A40;
+      --topbar-bg: rgba(18, 32, 27, 0.94);
+    }
+
+    /* ---------------- 通用深色语义覆盖（好/坏/航行/热力） ---------------- */
+    [data-mode="dark"] {
+      --good-bg: #193229;
+      --good-border: #2B5948;
+      --good-ink: #8CD9BC;
+      --bad-bg: #362219;
+      --bad-border: #633A28;
+      --bad-ink: #F0AD8B;
+
+      --flight-idle-bg: #1E1B17;
+      --flight-idle-border: #3F362B;
+      --flight-idle-ink: #BFA88B;
+      --flight-log-bg: #352A1C;
+      --flight-log-border: #6B5030;
+      --flight-log-ink: #E8C18E;
+      --flight-focus-bg: #C79355;
+      --flight-focus-ink: #1A120A;
+
+      --t5-bg: var(--accent); --t5-bd: var(--accent); --t5-fg: var(--accent-ink);
+      --t4-bg: #2A6E5F; --t4-bd: #398A78; --t4-fg: #E9F7F4;
+      --t3-bg: #24363B; --t3-bd: #374F56; --t3-fg: #D5E4E8;
+      --t2-bg: #3B251B; --t2-bd: #6B402D; --t2-fg: #F0AD8B;
+      --t1-bg: #9E4924; --t1-bd: #BA5A30; --t1-fg: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       基础重置
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    .ico {
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      vertical-align: -3px;
+      flex-shrink: 0;
+    }
+    .ico-sm { width: 14px; height: 14px; vertical-align: -2px; }
+    .ico-lg { width: 20px; height: 20px; vertical-align: -4px; }
+
+    /* ==========================================================================
+       顶栏与双端导航
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--topbar-bg);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .topbar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 14px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-svg-wrap {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-ver {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--soft);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+    }
+
+    .desktop-nav button {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 15px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .desktop-nav button.active {
+      background: var(--card);
+      color: var(--ink);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topbar-status {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: none;
+    }
+
+    @media (min-width: 520px) {
+      .topbar-status { display: inline; }
+    }
+
+    .mode-btn {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mode-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--card);
+    }
+
+    .mobile-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      height: 56px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .mobile-nav button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+
+    .mobile-nav button.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .mobile-nav .nav-line {
+      width: 16px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--accent);
+      opacity: 0;
+    }
+
+    .mobile-nav button.active .nav-line { opacity: 1; }
+
+    .main-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 12px 12px 76px;
+    }
+
+    /* ==========================================================================
+       通用卡片、按钮与表单
+       ========================================================================== */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+
+    .meta { font-size: 12px; color: var(--muted); }
+    .block { margin-bottom: 12px; }
+    .block:last-child { margin-bottom: 0; }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--ink);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.2;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      user-select: none;
+    }
+
+    .pill:hover { border-color: var(--border-strong); }
+    .pill-sm { padding: 4px 8px; font-size: 12px; }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .pill.active-good {
+      background: var(--good-bg);
+      border-color: var(--good-border);
+      color: var(--good-ink);
+    }
+
+    .pill.active-bad {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+      color: var(--bad-ink);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn:hover { background: var(--soft); }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary:hover { opacity: 0.92; background: var(--accent); }
+
+    .btn-danger {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+      color: var(--bad-ink);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+      background: var(--card);
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+
+    /* ==========================================================================
+       PAGE 1: 可展开日期条
+       ========================================================================== */
+    .date-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .date-month-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 3px 6px;
+      margin-left: -6px;
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .date-month-btn:hover { background: var(--soft); border-color: var(--border); }
+
+    .strip-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .day-pill {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      border-radius: var(--radius-sm);
+      padding: 6px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .day-pill .wk { font-size: 11px; color: var(--muted); }
+    .day-pill .num { font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .day-dot { width: 4px; height: 4px; border-radius: 50%; background: transparent; }
+
+    .day-pill.recorded .day-dot,
+    .cal-cell.recorded .day-dot { background: var(--accent); }
+
+    .day-pill.today,
+    .cal-cell.today { border-color: var(--accent); }
+
+    .day-pill.selected,
+    .cal-cell.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .day-pill.selected .wk { opacity: 0.78; color: var(--accent-ink); }
+    .day-pill.selected.recorded .day-dot,
+    .cal-cell.selected.recorded .day-dot { background: var(--accent-ink); }
+
+    .cal-expand {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .cal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .cal-nav-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .cal-select { width: auto; padding: 4px 6px; font-size: 12px; }
+
+    .cal-wk-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+
+    .cal-cell {
+      height: 36px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 12.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cal-cell.empty { border-color: transparent; background: transparent; cursor: default; }
+
+    /* ==========================================================================
+       PAGE 1: 固定快捷胶囊栏（7 胶囊，零打勾、零计数、手机 4 列零截断）
+       ========================================================================== */
+    .quick-nav-wrap {
+      margin-top: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    @media (min-width: 640px) {
+      .quick-grid { grid-template-columns: repeat(7, 1fr); }
+    }
+
+    .q-pill {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 0 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .q-pill:hover { border-color: var(--border-strong); }
+
+    .q-pill.logged {
+      background: var(--tint-bg);
+      border-color: var(--tint-border);
+      color: var(--tint-ink);
+    }
+
+    .q-pill.focused {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .q-pill.flight-pill {
+      background: var(--flight-idle-bg);
+      border: 1px dashed var(--flight-idle-border);
+      color: var(--flight-idle-ink);
+    }
+
+    .q-pill.flight-pill.logged {
+      background: var(--flight-log-bg);
+      border: 1px solid var(--flight-log-border);
+      color: var(--flight-log-ink);
+    }
+
+    .q-pill.flight-pill.focused {
+      background: var(--flight-focus-bg);
+      border: 1px solid var(--flight-focus-bg);
+      color: var(--flight-focus-ink);
+    }
+
+    .focus-bar {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       PAGE 1: 6 卡片舞台（睡眠 -> 吃饭 -> 饮品 -> 运动 -> 状态 -> 航行）
+       ========================================================================== */
+    .cards-stage {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bento-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .cards-stage.focus-mode {
+      max-width: 660px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    @media (min-width: 900px) {
+      .desktop-nav { display: flex; }
+      .mobile-nav { display: none; }
+      .main-wrap { padding: 16px 16px 36px; }
+      .cards-stage.overview-mode {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        align-items: start;
+      }
+    }
+
+    /* 睡眠刻度尺滑块 */
+    .sleep-val {
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    input[type="range"].ruler-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: var(--border-strong);
+      border-radius: 999px;
+      outline: none;
+      margin: 8px 0 4px;
+      display: block;
+    }
+
+    input[type="range"].ruler-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--card);
+      box-shadow: 0 0 0 1px var(--accent);
+      cursor: pointer;
+    }
+
+    input[type="range"].ruler-range::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--card);
+      cursor: pointer;
+    }
+
+    .tick-ruler {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 0 9px;
+      margin-top: 2px;
+      user-select: none;
+    }
+
+    .tick-btn {
+      width: 0;
+      border: none;
+      background: transparent;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .tick-bar { width: 1px; background: var(--border-strong); }
+    .tick-btn.major .tick-bar { height: 9px; background: var(--muted); }
+    .tick-btn.minor .tick-bar { height: 5px; }
+    .tick-btn.active .tick-bar { width: 2px; background: var(--accent); }
+    .tick-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .tick-btn.active .tick-lbl { color: var(--accent); font-weight: 700; }
+
+    /* 吃饭餐次子盒 */
+    .meal-box {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .meal-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .meal-box-title { font-size: 13px; font-weight: 600; }
+
+    .progressive-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-strong);
+    }
+
+    /* 饮品账本 */
+    .water-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .other-drink-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+    .drink-btn {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      border-radius: var(--radius-sm);
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-align: center;
+    }
+
+    .drink-btn:hover { border-color: var(--accent); background: var(--card); }
+
+    .drink-btn.open {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .drink-btn .d-name { font-size: 12px; font-weight: 600; line-height: 1.2; }
+    .drink-btn .d-ml { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .drink-btn.open .d-ml { opacity: 0.78; color: var(--accent-ink); }
+
+    .drink-panel {
+      margin-top: 8px;
+      padding: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    .ledger-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .ledger-chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ledger-chip:hover {
+      border-color: var(--bad-border);
+      background: var(--bad-bg);
+      color: var(--bad-ink);
+    }
+
+    .ledger-chip .chip-x { color: var(--faint); font-size: 13px; line-height: 1; }
+    .ledger-chip:hover .chip-x { color: var(--bad-ink); }
+
+    .ledger-empty {
+      padding: 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--faint);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    /* 状态好 / 不对劲 分区 */
+    .zone-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px;
+      margin-bottom: 8px;
+    }
+
+    .zone-good { background: var(--good-bg); border-color: var(--good-border); }
+    .zone-bad  { background: var(--bad-bg);  border-color: var(--bad-border); }
+    .zone-title { font-size: 11.5px; font-weight: 600; margin-bottom: 6px; }
+    .zone-title.good { color: var(--good-ink); }
+    .zone-title.bad  { color: var(--bad-ink); }
+
+    /* 独立航行卡片 */
+    .card-flight {
+      border-color: var(--flight-idle-border);
+      background: var(--card);
+    }
+
+    .flight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .flight-opt {
+      border: 1px solid var(--flight-idle-border);
+      background: var(--flight-idle-bg);
+      color: var(--flight-idle-ink);
+      border-radius: var(--radius-sm);
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .flight-opt.active {
+      background: var(--flight-focus-bg);
+      border-color: var(--flight-focus-bg);
+      color: var(--flight-focus-ink);
+    }
+
+    .finish-bar {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .finish-btn {
+      padding: 8px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .finish-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ==========================================================================
+       PAGE 2: 复盘与标准化 AI 导出
+       ========================================================================== */
+    .range-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .date-pickers { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .date-pickers input[type="date"] { width: auto; padding: 5px 8px; font-size: 12.5px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 680px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 960px) { .kpi-grid { grid-template-columns: repeat(6, 1fr); } }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 12px;
+    }
+
+    .kpi-lbl { font-size: 11.5px; color: var(--muted); }
+    .kpi-num { font-size: 17px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .short-dist {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 8px;
+    }
+
+    .dist-card {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 9px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .dist-card:hover { border-color: var(--accent); }
+    .dist-top { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+    .s-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); display: inline-block; }
+
+    .month-block { margin-bottom: 12px; }
+    .month-block:last-child { margin-bottom: 0; }
+    .month-title { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .heat-row { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .heat-day {
+      width: 31px;
+      height: 31px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .heat-day:hover { border-color: var(--accent); }
+
+    .tier-5 { background: var(--t5-bg); border-color: var(--t5-bd); color: var(--t5-fg); }
+    .tier-4 { background: var(--t4-bg); border-color: var(--t4-bd); color: var(--t4-fg); }
+    .tier-3 { background: var(--t3-bg); border-color: var(--t3-bd); color: var(--t3-fg); }
+    .tier-2 { background: var(--t2-bg); border-color: var(--t2-bd); color: var(--t2-fg); }
+    .tier-1 { background: var(--t1-bg); border-color: var(--t1-bd); color: var(--t1-fg); }
+    .tier-rec { background: var(--card); border-color: var(--muted); color: var(--ink); }
+
+    .dot-5 { background: var(--t5-bg); }
+    .dot-4 { background: var(--t4-bg); }
+    .dot-3 { background: var(--t3-bd); }
+    .dot-2 { background: var(--t2-bd); }
+    .dot-1 { background: var(--t1-bg); }
+
+    .legend-row { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: var(--muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 4px; }
+    .legend-sq { width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--border); display: inline-block; }
+
+    .ai-pre {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    /* ==========================================================================
+       PAGE 3: 我的（Hub + 4 个子页面 + 玻璃 Logo 展示）
+       ========================================================================== */
+    .profile-wrap { max-width: 760px; margin: 0 auto; }
+
+    .hub-hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hub-glass-badge {
+      width: 66px;
+      height: 66px;
+      border-radius: 16px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    .hub-glass-badge svg { width: 100%; height: 100%; display: block; }
+
+    .hub-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 560px) { .hub-stats { grid-template-columns: repeat(4, 1fr); } }
+
+    .hub-stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+    }
+
+    .menu-list {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .menu-item {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item:hover { background: var(--bg); }
+    .menu-left { display: flex; align-items: center; gap: 12px; }
+
+    .menu-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+
+    .menu-title { font-size: 14px; font-weight: 600; }
+    .menu-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .sub-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .form-2col { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 560px) { .form-2col { grid-template-columns: 1fr 1fr; } }
+
+    .sparkline-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      margin: 10px 0;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    /* 外观与配色卡片网格 */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) { .theme-grid { grid-template-columns: 1fr 1fr; } }
+
+    .theme-card {
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .theme-card:hover { border-color: var(--border-strong); }
+    .theme-card.active {
+      border-color: var(--accent);
+      background: var(--tint-bg);
+    }
+
+    .theme-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 13px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    .theme-thumb svg { width: 100%; height: 100%; display: block; }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+    }
+
+    .toast {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span id="brand-logo" class="brand-svg-wrap" aria-hidden="true"></span>
+        <span class="brand-name">Loody</span>
+        <span class="brand-ver">v0.5 草稿</span>
+      </div>
+
+      <nav class="desktop-nav" aria-label="主导航">
+        <button type="button" data-tab="today" class="nav-btn active" id="dnav-today"></button>
+        <button type="button" data-tab="review" class="nav-btn" id="dnav-review"></button>
+        <button type="button" data-tab="profile" class="nav-btn" id="dnav-profile"></button>
+      </nav>
+
+      <div class="topbar-right">
+        <span id="top-status" class="topbar-status">本地自动保存</span>
+        <button id="btn-mode-toggle" type="button" class="mode-btn" title="切换浅色/深色模式" aria-label="切换浅色或深色模式"></button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <main class="main-wrap">
+
+    <!-- ==================== PAGE 1: 今日 ==================== -->
+    <section id="page-today">
+      <!-- 1. 可展开日期条 -->
+      <div class="card">
+        <div class="date-head">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button id="btn-month-toggle" type="button" class="date-month-btn"></button>
+            <span id="date-sub-meta" class="meta"></span>
+          </div>
+          <button id="btn-back-today" type="button" class="btn btn-sm hidden">回今天</button>
+        </div>
+
+        <div id="week-strip" class="strip-grid"></div>
+
+        <!-- 展开态月历 -->
+        <div id="cal-expand" class="cal-expand hidden">
+          <div class="cal-toolbar">
+            <div class="cal-nav-group">
+              <button id="cal-prev-m" type="button" class="btn btn-sm">&lt; 上月</button>
+              <select id="cal-y-sel" class="select cal-select" aria-label="年份"></select>
+              <select id="cal-m-sel" class="select cal-select" aria-label="月份"></select>
+              <button id="cal-next-m" type="button" class="btn btn-sm">下月 &gt;</button>
+            </div>
+            <button id="cal-today-btn" type="button" class="btn btn-sm">回今天</button>
+          </div>
+          <div class="cal-wk-row">
+            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+          </div>
+          <div id="cal-grid" class="cal-grid"></div>
+        </div>
+      </div>
+
+      <!-- 2. 固定快捷胶囊栏（7 胶囊，零打勾、零计数、手机 4 列零截断） -->
+      <div class="quick-nav-wrap">
+        <div id="quick-grid" class="quick-grid" role="tablist" aria-label="模块快捷切换"></div>
+      </div>
+
+      <!-- 单卡聚焦返回栏 -->
+      <div id="focus-bar" class="focus-bar hidden">
+        <button id="btn-exit-focus" type="button" class="btn btn-sm"></button>
+        <span id="focus-hint" class="meta"></span>
+      </div>
+
+      <!-- 3. 六张卡片舞台（严格顺序：睡眠 -> 吃饭 -> 饮品 -> 运动 -> 状态 -> 航行） -->
+      <div id="cards-stage" class="cards-stage overview-mode">
+
+        <!-- 桌面左列：睡眠(#1) + 吃饭(#2) -->
+        <div id="col-left" class="bento-col">
+
+          <!-- 卡片 1: 睡眠 -->
+          <article id="card-sleep" class="card">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span id="ico-sleep"></span>
+                <h2 class="card-title">睡眠</h2>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span id="sleep-val-text" class="sleep-val">未记录</span>
+                <button id="btn-sleep-clear" type="button" class="btn btn-sm hidden">清空</button>
+              </div>
+            </div>
+
+            <div class="block">
+              <div class="label-row">
+                <span>睡眠时长（0h ~ 12h，0.5h 刻度）</span>
+                <span>点刻度直达</span>
+              </div>
+              <input id="sleep-slider" class="ruler-range" type="range" min="0" max="12" step="0.5" value="7.5" />
+              <div id="sleep-ruler" class="tick-ruler"></div>
+            </div>
+
+            <div class="block" style="margin-top:16px;">
+              <div class="label-row"><span>入睡档位</span></div>
+              <div id="sleep-bed-row" class="pill-row"></div>
+            </div>
+
+            <div class="block">
+              <div class="label-row"><span>醒来体感</span></div>
+              <div id="sleep-wake-row" class="pill-row"></div>
+            </div>
+          </article>
+
+          <!-- 卡片 2: 吃饭 -->
+          <article id="card-meals" class="card">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span id="ico-meals"></span>
+                <h2 class="card-title">吃饭</h2>
+              </div>
+              <span class="meta">午晚分开 · 全天总账</span>
+            </div>
+
+            <div class="block">
+              <div id="meal-flags-row" class="pill-row"></div>
+            </div>
+
+            <div class="meal-box">
+              <div class="meal-box-head">
+                <span class="meal-box-title">午饭</span>
+                <span id="lunch-extras" class="pill-row"></span>
+              </div>
+              <div id="lunch-cats" class="pill-row"></div>
+              <div id="lunch-prog" class="progressive-box hidden">
+                <div class="label-row" style="margin-bottom:5px;"><span>饭量体感</span></div>
+                <div id="lunch-fullness" class="pill-row"></div>
+              </div>
+            </div>
+
+            <div class="meal-box">
+              <div class="meal-box-head">
+                <span class="meal-box-title">晚饭</span>
+                <span id="dinner-extras" class="pill-row"></span>
+              </div>
+              <div id="dinner-cats" class="pill-row"></div>
+              <div id="dinner-prog" class="progressive-box hidden">
+                <div class="label-row" style="margin-bottom:5px;"><span>饭量体感</span></div>
+                <div id="dinner-fullness" class="pill-row"></div>
+              </div>
+            </div>
+
+            <div class="block">
+              <div class="label-row"><span>蔬菜量</span></div>
+              <div id="struct-veg" class="pill-row"></div>
+            </div>
+            <div class="block">
+              <div class="label-row"><span>肉蛋奶</span></div>
+              <div id="struct-protein" class="pill-row"></div>
+            </div>
+            <div class="block">
+              <div class="label-row"><span>整体油盐</span></div>
+              <div id="struct-oil" class="pill-row"></div>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- 桌面右列：饮品(#3) + 运动(#4) + 状态(#5) + 航行(#6) -->
+        <div id="col-right" class="bento-col">
+
+          <!-- 卡片 3: 饮品账本 -->
+          <article id="card-drinks" class="card">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span id="ico-drinks"></span>
+                <h2 class="card-title">饮品</h2>
+              </div>
+              <span id="drink-total-meta" class="meta" style="color:var(--accent);font-weight:600;">总计 0 ml</span>
+            </div>
+
+            <div class="block">
+              <div class="label-row"><span>白水速拍</span><span>点一下直接入账</span></div>
+              <div id="water-grid" class="water-grid"></div>
+            </div>
+
+            <div class="block">
+              <div class="label-row"><span>其他饮品</span><span>选杯型一键入账</span></div>
+              <div id="other-drink-grid" class="other-drink-grid"></div>
+              <div id="drink-panel" class="drink-panel hidden"></div>
+            </div>
+
+            <div class="block">
+              <div class="label-row"><span>今日已喝</span><span>点击标签可删除</span></div>
+              <div id="drink-ledger"></div>
+            </div>
+
+            <div id="caffeine-prog" class="progressive-box hidden">
+              <div class="label-row"><span>最晚提神时间</span></div>
+              <div id="caffeine-row" class="pill-row"></div>
+            </div>
+          </article>
+
+          <!-- 卡片 4: 运动 -->
+          <article id="card-exercise" class="card">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span id="ico-exercise"></span>
+                <h2 class="card-title">运动</h2>
+              </div>
+              <span class="meta">大白话体感</span>
+            </div>
+
+            <div class="block">
+              <div id="exercise-types" class="pill-row"></div>
+            </div>
+
+            <div id="exercise-prog" class="progressive-box hidden">
+              <div class="block">
+                <div class="label-row"><span>时长</span></div>
+                <div id="exercise-durs" class="pill-row"></div>
+              </div>
+              <div class="block">
+                <div class="label-row"><span>体感强度</span></div>
+                <div id="exercise-feels" class="pill-row"></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 卡片 5: 状态 -->
+          <article id="card-status" class="card">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span id="ico-status"></span>
+                <h2 class="card-title">状态</h2>
+              </div>
+              <span id="status-score-meta" class="meta">5 档体感</span>
+            </div>
+
+            <div class="block">
+              <div id="status-tiers" class="pill-row"></div>
+            </div>
+
+            <div class="zone-box zone-good">
+              <div class="zone-title good">状态好</div>
+              <div id="mirror-good" class="pill-row"></div>
+            </div>
+
+            <div class="zone-box zone-bad">
+              <div class="zone-title bad">不对劲</div>
+              <div id="mirror-bad" class="pill-row"></div>
+            </div>
+
+            <div class="block">
+              <input id="input-memo" type="text" class="input" placeholder="可选备注：如连轴加班、吹风受凉..." />
+            </div>
+          </article>
+
+          <!-- 卡片 6: 航行（独立卡片） -->
+          <article id="card-flight" class="card card-flight">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span id="ico-flight"></span>
+                <h2 class="card-title">航行</h2>
+              </div>
+              <span class="meta">独立偶发记录</span>
+            </div>
+
+            <div id="flight-grid" class="flight-grid"></div>
+
+            <div id="flight-prog" class="progressive-box hidden">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <button id="btn-flight-plus" type="button" class="pill pill-sm"></button>
+                  <button id="btn-flight-reset" type="button" class="btn btn-sm hidden">重置1次</button>
+                </div>
+                <div id="flight-feels" class="pill-row"></div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- 轻量可选收工按钮 -->
+      <div class="finish-bar">
+        <button id="btn-finish-day" type="button" class="finish-btn"></button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: 复盘 ==================== -->
+    <section id="page-review" class="stack hidden">
+      <div class="card">
+        <div class="range-bar">
+          <div id="rev-presets" class="pill-row">
+            <button type="button" class="pill" data-preset="7d">近 7 天</button>
+            <button type="button" class="pill" data-preset="thisMonth">本月</button>
+            <button type="button" class="pill" data-preset="lastMonth">上月</button>
+            <button type="button" class="pill" data-preset="thisYear">本年度</button>
+          </div>
+          <div class="date-pickers">
+            <input id="rev-start" type="date" class="input" aria-label="起始日期" />
+            <span class="meta">至</span>
+            <input id="rev-end" type="date" class="input" aria-label="结束日期" />
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-lbl">睡眠均值</div>
+          <div id="kpi-sleep" class="kpi-num">-</div>
+          <div id="kpi-sleep-sub" class="kpi-sub">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">综合状态均分</div>
+          <div id="kpi-score" class="kpi-num">-</div>
+          <div id="kpi-score-sub" class="kpi-sub">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">蔬菜达标率</div>
+          <div id="kpi-veg" class="kpi-num">-</div>
+          <div id="kpi-veg-sub" class="kpi-sub">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">运动次数</div>
+          <div id="kpi-ex" class="kpi-num">-</div>
+          <div id="kpi-ex-sub" class="kpi-sub">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">日均饮液量</div>
+          <div id="kpi-fluid" class="kpi-num">-</div>
+          <div id="kpi-fluid-sub" class="kpi-sub">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">航行统计</div>
+          <div id="kpi-flight" class="kpi-num">-</div>
+          <div id="kpi-flight-sub" class="kpi-sub">单人 / 实战</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head" style="flex-wrap:wrap;">
+          <h2 class="card-title">状态分布（点击日期直达「今日」）</h2>
+          <div class="legend-row">
+            <span class="legend-item"><i class="legend-sq tier-5"></i>5/5 极佳</span>
+            <span class="legend-item"><i class="legend-sq tier-4"></i>4/5 良好</span>
+            <span class="legend-item"><i class="legend-sq tier-3"></i>3/5 基准</span>
+            <span class="legend-item"><i class="legend-sq tier-2"></i>2/5 偏低</span>
+            <span class="legend-item"><i class="legend-sq tier-1"></i>1/5 极差</span>
+          </div>
+        </div>
+        <div id="rev-heatmap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head" style="flex-wrap:wrap;">
+          <div>
+            <h2 class="card-title">标准化 AI 数据包（前后台解耦翻译）</h2>
+            <div id="ai-mode-hint" class="meta" style="margin-top:2px;"></div>
+          </div>
+          <button id="btn-copy-ai" type="button" class="btn btn-primary"></button>
+        </div>
+
+        <div class="block" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="meta">分析视角：</span>
+          <div id="ai-lens-row" class="pill-row">
+            <button type="button" class="pill" data-lens="checkup">综合诊断</button>
+            <button type="button" class="pill" data-lens="cut">减脂与线条</button>
+            <button type="button" class="pill" data-lens="sleep">作息与精力排雷</button>
+          </div>
+        </div>
+
+        <pre id="ai-preview" class="ai-pre"></pre>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: 我的 ==================== -->
+    <section id="page-profile" class="profile-wrap stack hidden">
+
+      <!-- 主 Hub -->
+      <div id="prof-hub" class="stack">
+        <div class="card">
+          <div class="hub-hero">
+            <div id="hub-glass-logo" class="hub-glass-badge" aria-label="Loody 玻璃图标"></div>
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span id="hub-nick" style="font-size:16px;font-weight:700;">Loody 机体档案</span>
+                <span id="hub-theme-tag" class="brand-ver"></span>
+              </div>
+              <div id="hub-goal" class="meta" style="margin-top:3px;"></div>
+            </div>
+          </div>
+
+          <div class="hub-stats">
+            <div class="hub-stat">
+              <div class="kpi-lbl">身高</div>
+              <div id="hub-height" class="kpi-num" style="font-size:16px;">-</div>
+            </div>
+            <div class="hub-stat">
+              <div class="kpi-lbl">最新体重</div>
+              <div id="hub-weight" class="kpi-num" style="font-size:16px;">-</div>
+            </div>
+            <div class="hub-stat">
+              <div class="kpi-lbl">BMI</div>
+              <div id="hub-bmi" class="kpi-num" style="font-size:16px;">-</div>
+            </div>
+            <div class="hub-stat">
+              <div class="kpi-lbl">已记天数</div>
+              <div id="hub-days" class="kpi-num" style="font-size:16px;">-</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="prof-menu" class="menu-list"></div>
+      </div>
+
+      <!-- 子页 1: 我的身体档案 -->
+      <div id="sub-body" class="stack hidden">
+        <div class="sub-head">
+          <button type="button" class="btn btn-sm btn-back-hub"></button>
+          <span class="card-title">我的身体档案</span>
+          <span class="meta">自动注入 AI 基线</span>
+        </div>
+
+        <div class="card">
+          <div class="form-2col">
+            <div>
+              <label class="label-row" for="p-nick">称呼 / 昵称</label>
+              <input id="p-nick" type="text" class="input" placeholder="如：Loody 用户" />
+            </div>
+            <div>
+              <label class="label-row" for="p-age">年龄</label>
+              <input id="p-age" type="number" step="1" class="input" placeholder="如 24" />
+            </div>
+            <div>
+              <label class="label-row" for="p-height">身高 (cm)</label>
+              <input id="p-height" type="number" step="0.5" class="input" placeholder="如 178" />
+            </div>
+            <div>
+              <label class="label-row" for="p-goal">现阶段核心目标</label>
+              <input id="p-goal" type="text" class="input" placeholder="如：保持肌肉线条、稳定精力" />
+            </div>
+          </div>
+          <div class="block" style="margin-top:10px;">
+            <label class="label-row" for="p-sens">个人敏感体质 / 忌口</label>
+            <textarea id="p-sens" rows="2" class="textarea" placeholder="如：18点后喝茶或咖啡容易失眠"></textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">体重记录与趋势</h3>
+            <span id="w-delta" class="meta"></span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="w-date" type="date" class="input" style="width:auto;flex:1;min-width:130px;" />
+            <input id="w-val" type="number" step="0.1" class="input" placeholder="体重 (kg)" style="width:auto;flex:1;min-width:110px;" />
+            <button id="btn-w-add" type="button" class="btn btn-primary">记一笔</button>
+          </div>
+          <div id="w-sparkline" class="sparkline-box"></div>
+          <div id="w-list" class="stack" style="gap:6px;"></div>
+        </div>
+      </div>
+
+      <!-- 子页 2: 打卡模块与标签设置 -->
+      <div id="sub-tags" class="stack hidden">
+        <div class="sub-head">
+          <button type="button" class="btn btn-sm btn-back-hub"></button>
+          <span class="card-title">打卡模块与标签设置</span>
+          <span class="meta">实时生效</span>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">模块显示开关</h3>
+          </div>
+          <div id="cfg-mod-toggles" class="stack" style="gap:6px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">白水快捷容量 (ml)</h3>
+          </div>
+          <div class="form-2col" style="grid-template-columns:repeat(3,1fr);">
+            <div>
+              <label class="label-row" for="cfg-w-s">一小杯</label>
+              <input id="cfg-w-s" type="number" step="50" min="50" max="2000" class="input" />
+            </div>
+            <div>
+              <label class="label-row" for="cfg-w-l">一大杯</label>
+              <input id="cfg-w-l" type="number" step="50" min="50" max="2000" class="input" />
+            </div>
+            <div>
+              <label class="label-row" for="cfg-w-b">一整瓶</label>
+              <input id="cfg-w-b" type="number" step="50" min="50" max="2000" class="input" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">自定义标签词库</h3>
+          </div>
+          <div id="cfg-tag-tabs" class="pill-row" style="margin-bottom:10px;">
+            <button type="button" class="pill pill-sm active" data-tgroup="meals">吃饭大类</button>
+            <button type="button" class="pill pill-sm" data-tgroup="exercise">运动项目</button>
+            <button type="button" class="pill pill-sm" data-tgroup="mirrorGood">状态好</button>
+            <button type="button" class="pill pill-sm" data-tgroup="mirrorBad">不对劲</button>
+          </div>
+          <div id="cfg-tag-list" class="stack" style="gap:6px;"></div>
+          <div style="display:flex;gap:6px;margin-top:10px;">
+            <input id="cfg-tag-input" type="text" maxlength="12" class="input" placeholder="输入新标签..." style="flex:1;" />
+            <button id="btn-tag-add" type="button" class="btn btn-primary btn-sm">添加</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 子页 3: 外观与配色（4 套官方玻璃 Logo + 浅/深色切换） -->
+      <div id="sub-theme" class="stack hidden">
+        <div class="sub-head">
+          <button type="button" class="btn btn-sm btn-back-hub"></button>
+          <span class="card-title">外观与配色</span>
+          <span class="meta">同步切换图标</span>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">显示模式</h3>
+            <span class="meta">护眼低饱和度校准</span>
+          </div>
+          <div id="mode-switch-row" class="pill-row">
+            <button type="button" class="pill" data-mode-pick="light">浅色模式</button>
+            <button type="button" class="pill" data-mode-pick="dark">深色模式</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">官方主题配色（点击即时换肤）</h3>
+            <span class="meta">联动 Favicon 与主屏图标</span>
+          </div>
+          <div id="theme-grid" class="theme-grid"></div>
+        </div>
+      </div>
+
+      <!-- 子页 4: 数据备份与云同步 -->
+      <div id="sub-backup" class="stack hidden">
+        <div class="sub-head">
+          <button type="button" class="btn btn-sm btn-back-hub"></button>
+          <span class="card-title">数据备份与云同步</span>
+          <span class="meta">本地优先</span>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">本地 JSON 备份</h3>
+          </div>
+          <div class="pill-row">
+            <button id="btn-export" type="button" class="btn">导出 JSON</button>
+            <label class="btn" style="cursor:pointer;">
+              导入 JSON
+              <input id="in-import" type="file" accept="application/json,.json" class="hidden" />
+            </label>
+            <button id="btn-reset-demo" type="button" class="btn">重置 32 天示例数据</button>
+            <button id="btn-clear-all" type="button" class="btn btn-danger">清空全部数据</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">云同步配置（预留）</h3>
+            <span class="brand-ver">暂未联网</span>
+          </div>
+          <div class="form-2col">
+            <div>
+              <label class="label-row" for="sync-url">同步端点 / Gist ID</label>
+              <input id="sync-url" type="text" class="input" placeholder="如 GitHub Gist ID" />
+            </div>
+            <div>
+              <label class="label-row" for="sync-key">访问令牌</label>
+              <input id="sync-key" type="password" class="input" placeholder="仅存于本机" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- 移动端底栏 -->
+  <nav class="mobile-nav" aria-label="移动端主导航">
+    <button type="button" data-tab="today" class="nav-btn active" id="mnav-today"></button>
+    <button type="button" data-tab="review" class="nav-btn" id="mnav-review"></button>
+    <button type="button" data-tab="profile" class="nav-btn" id="mnav-profile"></button>
+  </nav>
+
+  <script>
+    /**
+     * Loody v0.5 草稿 — 极速人体数据采集端 + 官方 4 色玻璃 Logo 引擎 + 标准化 AI 翻译器
+     */
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'loody_v05_state';
+
+      // =========================================================================
+      // 1. 官方 Logo 几何骨架与 4 套精准配色配置（100% 源码级还原）
+      // =========================================================================
+      const LOGO_BODY_D = 'M 182.00 989.13 C 162.57 982.70 161.27 968.91 177.49 941.45 C 180.08 937.08 188.84 923.83 196.97 912.00 C 233.05 859.50 256.35 818.88 305.99 722.00 C 362.92 610.88 369.54 598.15 396.03 549.00 C 429.30 487.24 443.33 454.92 443.21 440.29 C 443.18 436.53 442.38 433.64 440.38 429.95 C 435.34 420.70 428.56 416.72 408.68 411.32 C 385.87 405.13 381.34 401.13 386.05 391.40 C 392.25 378.59 421.09 365.56 456.50 359.58 C 470.45 357.22 491.99 355.22 521.50 353.54 C 536.35 352.69 553.23 351.53 559.00 350.96 C 594.56 347.45 643.68 336.04 703.00 317.52 C 714.27 314.00 734.30 307.74 747.50 303.62 C 786.38 291.47 818.71 282.86 840.00 278.99 C 854.56 276.33 875.85 275.30 881.91 276.96 C 887.33 278.44 892.00 282.86 892.00 286.52 C 892.00 296.95 881.05 304.02 831.74 325.47 C 771.60 351.64 739.81 370.04 700.50 401.45 C 683.64 414.92 648.93 448.88 636.06 464.50 C 611.38 494.46 588.59 529.19 563.56 575.00 C 552.25 595.71 517.31 665.45 504.45 693.00 C 500.21 702.08 492.94 717.60 488.29 727.50 C 464.82 777.47 442.45 827.99 436.43 844.63 C 432.41 855.72 431.16 864.91 432.93 870.28 C 435.79 878.95 447.83 884.70 468.05 887.06 C 482.21 888.71 541.84 887.73 588.02 885.08 C 752.54 875.67 817.41 871.21 912.50 862.79 C 951.96 859.29 984.09 858.46 991.60 860.75 C 1000.88 863.57 1006.36 869.44 1006.25 876.44 C 1005.99 893.93 978.12 904.49 916.50 910.45 C 907.70 911.30 884.75 913.37 865.50 915.04 C 782.53 922.28 716.99 928.68 655.50 935.55 C 633.50 938.01 604.92 941.13 592.00 942.49 C 418.31 960.71 375.05 965.98 255.00 983.56 C 224.16 988.08 213.32 989.28 200.50 989.58 C 191.70 989.79 183.38 989.58 182.00 989.13 Z';
+      const LOGO_HEAD_D = 'M 535.00 320.08 C 510.61 313.31 492.18 298.35 481.18 276.40 C 468.47 251.03 469.81 221.22 484.78 196.55 C 489.66 188.51 500.85 176.92 508.90 171.57 C 525.28 160.70 545.83 155.61 563.46 158.06 C 594.90 162.43 619.78 181.88 630.55 210.50 C 648.00 256.90 621.54 307.76 573.59 319.98 C 563.14 322.65 544.43 322.69 535.00 320.08 Z';
+
+      const THEMES = {
+        '05': {
+          id: '05',
+          name: '05 青蓝底',
+          desc: '默认主打 · 通透平衡',
+          swatches: ['#63BBD0', '#2B6679', '#1E4A5B'],
+          flat: {
+            bgType: 'solid', bg: '#63BBD0',
+            outer: '#2B6679', outerOp: 1,
+            inner: '#24576B', innerOp: 1,
+            figure: '#152D36'
+          },
+          markLight: { outer: '#2B6679', inner: '#24576B', figure: '#152D36' },
+          markDark:  { outer: '#48A3B9', inner: '#63BBD0', figure: '#90DFEC' },
+          glass: {
+            bgStops: [[0, '#90DFEC'], [0.47, '#63BBD0'], [1, '#419EB9']],
+            bgCoord: ['26%', '0%', '65%', '100%'],
+            outerStops: ['#48A3B9', '#317B92', '#1A566E'], outerOp: 1,
+            innerStops: ['#4699B2', '#2A7089', '#194C65'], innerOp: 1,
+            figureStops: ['#367388', '#1E4A5B', '#0D2C38'],
+            shadow: '#113A52',
+            ambOp: [0.211, 0.229, 0.310],
+            conOp: [0.135, 0.147, 0.198],
+            hi: '#DCF9FF',
+            bounce: '#9ADFEB',
+            topLight: 0.09
+          }
+        },
+        '07': {
+          id: '07',
+          name: '07 灰底水绿',
+          desc: '沉静岩灰 · 柔和耐看',
+          swatches: ['#384E4F', '#57C3C2', '#8CDFD8'],
+          flat: {
+            bgType: 'solid', bg: '#384E4F',
+            outer: '#57C3C2', outerOp: 1,
+            inner: '#57C3C2', innerOp: 1,
+            figure: '#8CDFD8'
+          },
+          markLight: { outer: '#57C3C2', inner: '#3A9494', figure: '#384E4F' },
+          markDark:  { outer: '#57C3C2', inner: '#61CBC6', figure: '#8CDFD8' },
+          glass: {
+            bgStops: [[0, '#4B6669'], [0.47, '#384E4F'], [1, '#253A3C']],
+            bgCoord: ['26%', '0%', '65%', '100%'],
+            outerStops: ['#85E4DF', '#59C6C3', '#329D9E'], outerOp: 1,
+            innerStops: ['#96EFE7', '#61CBC6', '#40A8AA'], innerOp: 1,
+            figureStops: ['#B8F7EC', '#8CDFD8', '#5ABAB8'],
+            shadow: '#061E24',
+            ambOp: [0.258, 0.281, 0.380],
+            conOp: [0.165, 0.180, 0.243],
+            hi: '#DCFDF6',
+            bounce: '#9DE4DA',
+            topLight: 0.09
+          }
+        },
+        '09': {
+          id: '09',
+          name: '09 冰川青',
+          desc: '冷冽清透 · 冰雾质感',
+          swatches: ['#2AC3DE', '#0E8CA8', '#0E7490'],
+          flat: {
+            bgType: 'grad', bg1: '#2AC3DE', bg2: '#0E8CA8',
+            outer: '#EAFCFF', outerOp: 0.63,
+            inner: '#EAFCFF', innerOp: 0.76,
+            figure: '#FFFFFF'
+          },
+          markLight: { outer: '#38C6E0', inner: '#0E8CA8', figure: '#0E7490' },
+          markDark:  { outer: '#2AC3DE', inner: '#7DE2F5', figure: '#EAFCFF' },
+          glass: {
+            bgStops: [[0, '#2AC3DE'], [1, '#0E8CA8']],
+            bgCoord: ['0%', '0%', '100%', '100%'],
+            outerStops: ['#F1FEFF', '#EAFCFF', '#B5E6F2'], outerOp: 0.63,
+            innerStops: ['#FBFFFF', '#ECFCFF', '#CAF0F9'], innerOp: 0.76,
+            figureStops: ['#FFFFFF', '#FFFFFF', '#F1FCFF'],
+            shadow: '#084F66',
+            ambOp: [0.184, 0.200, 0.270],
+            conOp: [0.118, 0.128, 0.173],
+            hi: '#F1FFFF',
+            bounce: '#ABEDFC',
+            topLight: 0.075
+          }
+        },
+        '10': {
+          id: '10',
+          name: '10 暗夜电光青柠',
+          desc: '深松极夜 · 硬核体能',
+          swatches: ['#101E19', '#2B6650', '#A8F53B'],
+          flat: {
+            bgType: 'grad', bg1: '#101E19', bg2: '#09120F',
+            outer: '#2B6650', outerOp: 1,
+            inner: '#36765A', innerOp: 1,
+            figure: '#A8F53B'
+          },
+          markLight: { outer: '#36765A', inner: '#2B6650', figure: '#1A3A2E' },
+          markDark:  { outer: '#2B6650', inner: '#36765A', figure: '#A8F53B' },
+          glass: {
+            bgStops: [[0, '#101E19'], [1, '#09120F']],
+            bgCoord: ['0%', '0%', '100%', '100%'],
+            outerStops: ['#498D70', '#2B6650', '#1E4E3D'], outerOp: 1,
+            innerStops: ['#559B77', '#36765A', '#26563F'], innerOp: 1,
+            figureStops: ['#C9FF77', '#A8F53B', '#8ED62F'],
+            shadow: '#010C09',
+            ambOp: [0.279, 0.303, 0.410],
+            conOp: [0.178, 0.194, 0.262],
+            hi: '#ECFFD7',
+            bounce: '#A9E77E',
+            topLight: 0.075
+          }
+        }
+      };
+
+      // 去底扁平双环 + L 主体（顶栏左上角）
+      function buildMarkSVG(themeId, mode) {
+        const t = THEMES[themeId] || THEMES['05'];
+        const c = mode === 'dark' ? t.markDark : t.markLight;
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="80 100 1080 1020" width="28" height="28">
+          <g fill="none">
+            <circle cx="837" cy="781" r="266" stroke="${c.outer}" stroke-width="48"/>
+            <circle cx="837" cy="781" r="179.5" stroke="${c.inner}" stroke-width="48"/>
+          </g>
+          <g transform="translate(8 6) scale(0.91)" fill="${c.figure}">
+            <path d="${LOGO_BODY_D}"/>
+            <path d="${LOGO_HEAD_D}"/>
+          </g>
+        </svg>`;
+      }
+
+      // 扁平完整版 SVG（用于动态 Favicon）
+      function buildFlatLogoSVG(themeId) {
+        const t = THEMES[themeId] || THEMES['05'];
+        const f = t.flat;
+        const defs = f.bgType === 'grad'
+          ? `<defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0" stop-color="${f.bg1}"/><stop offset="1" stop-color="${f.bg2}"/></linearGradient></defs>`
+          : '';
+        const bgFill = f.bgType === 'grad' ? 'url(#bg)' : f.bg;
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254">
+          ${defs}
+          <rect width="1254" height="1254" rx="260" fill="${bgFill}"/>
+          <g fill="none">
+            <circle cx="837" cy="781" r="266" stroke="${f.outer}" stroke-opacity="${f.outerOp}" stroke-width="44"/>
+            <circle cx="837" cy="781" r="179.5" stroke="${f.inner}" stroke-opacity="${f.innerOp}" stroke-width="44"/>
+          </g>
+          <g transform="translate(8 6) scale(0.91)" fill="${f.figure}">
+            <path d="${LOGO_BODY_D}"/>
+            <path d="${LOGO_HEAD_D}"/>
+          </g>
+        </svg>`;
+      }
+
+      // 100% 源码级还原玻璃质感 SVG（每实例独立 prefix，杜绝滤镜 ID 冲突）
+      function buildGlassLogoSVG(themeId, prefix) {
+        const t = THEMES[themeId] || THEMES['05'];
+        const g = t.glass;
+        const p = prefix;
+        const bgStopsHtml = g.bgStops.map(([off, col]) => `<stop offset="${off}" stop-color="${col}"/>`).join('');
+
+        const makeFilter = (id, blur, dy, amb, con, lipDy, softOp, rimDy, rimOp) => `
+          <filter id="${p}-${id}" x="0" y="0" width="1254" height="1254" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="${blur}" result="am"/>
+            <feOffset in="am" dx=".6" dy="${dy}" result="as"/>
+            <feFlood flood-color="${g.shadow}" flood-opacity="${amb}" result="ac"/>
+            <feComposite in="ac" in2="as" operator="in" result="ambient"/>
+            <feGaussianBlur in="SourceAlpha" stdDeviation="1.7" result="cm"/>
+            <feOffset in="cm" dy="2.7" result="cs"/>
+            <feFlood flood-color="${g.shadow}" flood-opacity="${con}" result="cc"/>
+            <feComposite in="cc" in2="cs" operator="in" result="contact"/>
+            <feOffset in="SourceAlpha" dy="${lipDy}" result="sd"/>
+            <feComposite in="SourceAlpha" in2="sd" operator="out" result="tl"/>
+            <feGaussianBlur in="tl" stdDeviation="2.45" result="rl"/>
+            <feFlood flood-color="${g.hi}" flood-opacity="${softOp}" result="sl"/>
+            <feComposite in="sl" in2="rl" operator="in" result="co"/>
+            <feComposite in="co" in2="SourceAlpha" operator="in" result="clipped"/>
+            <feOffset in="SourceAlpha" dy="${rimDy}" result="sr"/>
+            <feComposite in="SourceAlpha" in2="sr" operator="out" result="tr"/>
+            <feFlood flood-color="${g.hi}" flood-opacity="${rimOp}" result="rlight"/>
+            <feComposite in="rlight" in2="tr" operator="in" result="rim"/>
+            <feOffset in="SourceAlpha" dy="-5.2" result="su"/>
+            <feComposite in="SourceAlpha" in2="su" operator="out" result="bl"/>
+            <feGaussianBlur in="bl" stdDeviation="1.85" result="bf"/>
+            <feFlood flood-color="${g.shadow}" flood-opacity=".16" result="bc"/>
+            <feComposite in="bc" in2="bf" operator="in" result="lr"/>
+            <feComposite in="lr" in2="SourceAlpha" operator="in" result="bottom"/>
+            <feOffset in="SourceAlpha" dx="-1.1" dy="-1.05" result="sb"/>
+            <feComposite in="SourceAlpha" in2="sb" operator="out" result="br"/>
+            <feFlood flood-color="${g.bounce}" flood-opacity=".29" result="bcol"/>
+            <feComposite in="bcol" in2="br" operator="in" result="bounce"/>
+            <feMerge>
+              <feMergeNode in="ambient"/><feMergeNode in="contact"/><feMergeNode in="SourceGraphic"/>
+              <feMergeNode in="bottom"/><feMergeNode in="bounce"/><feMergeNode in="clipped"/><feMergeNode in="rim"/>
+            </feMerge>
+          </filter>`;
+
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" role="img" aria-label="${t.name} 玻璃版">
+          <defs>
+            <linearGradient id="${p}-bg" x1="${g.bgCoord[0]}" y1="${g.bgCoord[1]}" x2="${g.bgCoord[2]}" y2="${g.bgCoord[3]}">${bgStopsHtml}</linearGradient>
+            <linearGradient id="${p}-outer" x1="26%" y1="0%" x2="65%" y2="100%">
+              <stop offset="0" stop-color="${g.outerStops[0]}"/><stop offset=".47" stop-color="${g.outerStops[1]}"/><stop offset="1" stop-color="${g.outerStops[2]}"/>
+            </linearGradient>
+            <linearGradient id="${p}-inner" x1="26%" y1="0%" x2="65%" y2="100%">
+              <stop offset="0" stop-color="${g.innerStops[0]}"/><stop offset=".47" stop-color="${g.innerStops[1]}"/><stop offset="1" stop-color="${g.innerStops[2]}"/>
+            </linearGradient>
+            <linearGradient id="${p}-fig" x1="26%" y1="0%" x2="65%" y2="100%">
+              <stop offset="0" stop-color="${g.figureStops[0]}"/><stop offset=".47" stop-color="${g.figureStops[1]}"/><stop offset="1" stop-color="${g.figureStops[2]}"/>
+            </linearGradient>
+            <radialGradient id="${p}-illum" cx=".42" cy="-.05" r=".83">
+              <stop offset="0" stop-color="#FFFFFF" stop-opacity="${g.topLight}"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+            </radialGradient>
+            ${makeFilter('mo', 3.3, 4.4, g.ambOp[0], g.conOp[0], 7.2, 0.230, 2.15, 0.547)}
+            ${makeFilter('mi', 3.6, 5.5, g.ambOp[1], g.conOp[1], 8.0, 0.259, 2.30, 0.616)}
+            ${makeFilter('mf', 5.4, 7.5, g.ambOp[2], g.conOp[2], 9.8, 0.278, 2.50, 0.661)}
+          </defs>
+          <rect width="1254" height="1254" fill="url(#${p}-bg)"/>
+          <rect width="1254" height="1254" fill="url(#${p}-illum)"/>
+          <circle cx="837" cy="781" r="266" stroke="url(#${p}-outer)" stroke-opacity="${g.outerOp}" stroke-width="44" fill="none" filter="url(#${p}-mo)"/>
+          <circle cx="837" cy="781" r="179.5" stroke="url(#${p}-inner)" stroke-opacity="${g.innerOp}" stroke-width="44" fill="none" filter="url(#${p}-mi)"/>
+          <g transform="translate(8 6) scale(0.91)" fill="url(#${p}-fig)" filter="url(#${p}-mf)">
+            <path d="${LOGO_BODY_D}"/><path d="${LOGO_HEAD_D}"/>
+          </g>
+        </svg>`;
+      }
+
+      // 动态更新 Favicon 与 Apple Touch Icon
+      function syncBrowserIcons(themeId) {
+        try {
+          const flatSvg = buildFlatLogoSVG(themeId);
+          const fav = document.getElementById('dynamic-favicon');
+          fav.href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(flatSvg);
+
+          // 离屏 Canvas 渲染玻璃 SVG 到 PNG 作为 apple-touch-icon
+          const glassSvg = buildGlassLogoSVG(themeId, 'apple');
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = 180;
+              canvas.height = 180;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, 180, 180);
+              document.getElementById('dynamic-apple-icon').href = canvas.toDataURL('image/png');
+            } catch (e) { /* ignore */ }
+          };
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(glassSvg);
+        } catch (e) { /* ignore */ }
+      }
+
+      // =========================================================================
+      // 2. 统一单色线条 SVG 图标库 (stroke-width="1.65", 全站零 Emoji)
+      // =========================================================================
+      const SVG = {
+        navToday: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M9 14.5l2 2 4-4"/>',
+        navReview: '<path d="M4 19h16"/><path d="M7 15v-3M12 15V8M17 15v-5"/>',
+        navProfile: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 19.5c1.2-3.2 3.6-4.5 6.5-4.5s5.3 1.3 6.5 4.5"/>',
+        sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.5 4.5l1.4 1.4M18.1 18.1l1.4 1.4M2.5 12h2M19.5 12h2M4.5 19.5l1.4-1.4M18.1 5.9l1.4-1.4"/>',
+        moon: '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>',
+        all: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+        sleep: '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/><path d="M16 5.5v2M15 6.5h2"/>',
+        meals: '<path d="M4 12h16a7.5 7.5 0 0 1-15 0z"/><path d="M8 20h8"/><path d="M14 4l5 5M11 4l6 6"/>',
+        drinks: '<path d="M6.5 7h11l-1.2 12a2 2 0 0 1-2 1.8H9.7a2 2 0 0 1-2-1.8L6.5 7z"/><path d="M5.5 7h13"/><path d="M12 11.5c1.5 1.8 2 2.8 2 3.7a2 2 0 1 1-4 0c0-.9.5-1.9 2-3.7z"/>',
+        exercise: '<path d="M4 16.5h15.5a1.5 1.5 0 0 0 0-3l-4.2-.8L12 8.5l-2.8 1.5-2.2-1.5L4 12.5v4z"/><path d="M13 11l2.2-1.2M4 19h16"/>',
+        status: '<ellipse cx="12" cy="11" rx="6.5" ry="7.5"/><path d="M8.5 21h7M12 18.5V21"/><path d="M9.5 8.5l2-2M10 11.5l3.5-3.5"/>',
+        flight: '<path d="M10 10.5L20 5l-3.8 10-2.8-2.6L10 10.5z"/><path d="M13.4 12.4L20 5"/><path d="M4.5 19.5c1.5-2.8 3.8-4.5 6.8-5.3" stroke-dasharray="2.2 2.4"/>',
+        flightIdle: '<path d="M5 14l14-4-4 7-3.5-2.5L5 14z"/><path d="M4 19.5h16" stroke-dasharray="2.5 2.5"/>',
+        flightDuo: '<circle cx="9.2" cy="13" r="4.2"/><circle cx="14.8" cy="13" r="4.2"/><path d="M12 4.5v2M8 6.2l1.2 1.2M16 6.2l-1.2 1.2"/>',
+        checkCircle: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/>',
+
+        waterSmall: '<path d="M7.5 9h9l-1 10a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 8.5 19l-1-10z"/><path d="M8.2 14.5c1.8-.8 3.2.8 5 0 1-.4 1.8-.4 2.6 0"/>',
+        waterLarge: '<path d="M6.5 5h11l-1.2 14a1.8 1.8 0 0 1-1.8 1.6h-5A1.8 1.8 0 0 1 7.7 19L6.5 5z"/><path d="M7.3 11c2-.9 3.5.9 5.5 0 1.3-.6 2.5-.5 3.9.1"/>',
+        waterBottle: '<path d="M10 3.5h4M10.5 3.5v2.3L8.5 8v11a1.8 1.8 0 0 0 1.8 1.8h3.4a1.8 1.8 0 0 0 1.8-1.8V8l-2-2.2V3.5"/><path d="M8.5 12h7M8.5 15.5h7"/>',
+        tea: '<path d="M5 10h11v4.5a5.5 5.5 0 0 1-11 0V10z"/><path d="M16 11h1.8a2.2 2.2 0 0 1 0 4.4H16"/><path d="M10.5 7.5c0-2 1.8-3 3.5-3-0.2 1.8-1.2 3-3.5 3z"/>',
+        soup: '<path d="M4 12.5h16a8 8 0 0 1-16 0z"/><path d="M8.5 20.5h7"/><path d="M9 9c0-1.2 1-1.5 1-2.8M12 8.5c0-1.2 1-1.5 1-2.8M15 9c0-1.2 1-1.5 1-2.8"/>',
+        milk: '<path d="M7.5 9.5h9v10a1.5 1.5 0 0 1-1.5 1.5H9a1.5 1.5 0 0 1-1.5-1.5v-10z"/><path d="M7.5 9.5L9.5 6h5l2 3.5"/><path d="M9.5 6V4h5v2"/><path d="M10 14.5h4"/>',
+        milktea: '<path d="M7 9.5h10l-1.1 10a1.5 1.5 0 0 1-1.5 1.3H9.6a1.5 1.5 0 0 1-1.5-1.3L7 9.5z"/><path d="M7 9.5a5 5 0 0 1 10 0"/><path d="M13 4.5l1.2-2.2M12.3 9.5l.7-5"/>',
+        coffee: '<path d="M5.5 9.5h10.5v6a4.5 4.5 0 0 1-4.5 4.5H10a4.5 4.5 0 0 1-4.5-4.5v-6z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2"/><path d="M9 6.5c0-1 .8-1.4.8-2.3M12.5 6.5c0-1 .8-1.4.8-2.3"/>',
+        soda: '<rect x="7.5" y="5" width="9" height="15" rx="2"/><path d="M9.5 3.5h5M7.5 9h9M7.5 16h9"/>',
+        alcohol: '<path d="M7.5 4.5h9l-.7 5.5a3.8 3.8 0 0 1-7.6 0l-.7-5.5z"/><path d="M12 13.8V20M9 20h6"/>',
+
+        chevDown: '<path d="M6 9l6 6 6-6"/>',
+        chevRight: '<path d="M9 6l6 6-6 6"/>',
+        back: '<path d="M15 6l-6 6 6 6"/>',
+        copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/>',
+        sliders: '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.2" fill="var(--card)"/><circle cx="15" cy="17" r="2.2" fill="var(--card)"/>',
+        palette: '<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r="1"/><circle cx="14" cy="9" r="1"/><circle cx="15.5" cy="13.5" r="1"/>',
+        cloud: '<path d="M7 18h10.5a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 8.3 9.2 4 4 0 0 0 7 18z"/>'
+      };
+
+      function icon(name, cls = 'ico') {
+        return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SVG[name] || ''}</svg>`;
+      }
+
+      // =========================================================================
+      // 3. 清洗后的业务词库 + 前后台解耦翻译映射表
+      // =========================================================================
+      const MODULES = [
+        { key: 'sleep',    label: '睡眠', icon: 'sleep',    independent: false },
+        { key: 'meals',    label: '吃饭', icon: 'meals',    independent: false },
+        { key: 'drinks',   label: '饮品', icon: 'drinks',   independent: false },
+        { key: 'exercise', label: '运动', icon: 'exercise', independent: false },
+        { key: 'status',   label: '状态', icon: 'status',   independent: false },
+        { key: 'flight',   label: '航行', icon: 'flight',   independent: true  }
+      ];
+
+      const BEDTIME_OPTS = [
+        { label: '23点前', tone: 'good', late: false },
+        { label: '23-0点', tone: 'accent', late: false },
+        { label: '0-1点',  tone: 'bad',  late: true },
+        { label: '1点后',  tone: 'bad',  late: true }
+      ];
+
+      const WAKE_OPTS = [
+        { label: '很累/没睡醒', tone: 'bad',    val: 1, ai: '1/3(恢复极差)' },
+        { label: '一般',       tone: 'accent', val: 2, ai: '2/3(基本恢复)' },
+        { label: '精神很好',   tone: 'good',   val: 3, ai: '3/3(完全恢复)' }
+      ];
+
+      const MEAL_FLAGS = [
+        { key: 'ateBreakfast', label: '吃了早饭' },
+        { key: 'ateLateSnack', label: '吃了夜宵', tone: 'bad' },
+        { key: 'ateFruit',     label: '吃了水果', tone: 'good' },
+        { key: 'ateSnacks',    label: '吃了零食', tone: 'bad' }
+      ];
+
+      const FULLNESS_OPTS = [
+        { label: '有点偏饿', tone: 'bad',    ai: '偏少(未饱)' },
+        { label: '吃得正好', tone: 'good',   ai: '适中(7~8分饱)' },
+        { label: '吃得很饱', tone: 'accent', ai: '偏多(9~10分饱)' },
+        { label: '撑得难受', tone: 'bad',    ai: '过量(消化负担重)' }
+      ];
+
+      // 彻底清除“凑合一盘”，改为清晰 4 档
+      const VEG_OPTS = [
+        { label: '没见绿',   tone: 'bad',  val: 1, ai: '1/4(几乎无蔬菜)' },
+        { label: '就几根',   tone: 'bad',  val: 2, ai: '2/4(严重不足)' },
+        { label: '正常够吃', tone: 'good', val: 3, ai: '3/4(达标)' },
+        { label: '吃得很足', tone: 'good', val: 4, ai: '4/4(充足)' }
+      ];
+
+      const PROTEIN_OPTS = [
+        { label: '偏少',   tone: 'bad',    val: 1, ai: '1/3(蛋白质不足)' },
+        { label: '正常',   tone: 'accent', val: 2, ai: '2/3(达标)' },
+        { label: '很扎实', tone: 'good',   val: 3, ai: '3/3(高蛋白)' }
+      ];
+
+      const OIL_OPTS = [
+        { label: '偏清淡',   tone: 'good',   ai: '低油盐' },
+        { label: '正常',     tone: 'accent', ai: '常规' },
+        { label: '偏油偏咸', tone: 'bad',    ai: '高油高钠' }
+      ];
+
+      const OTHER_DRINKS = [
+        { type: 'tea',     label: '纯茶',      icon: 'tea',     hasSugar: false, caf: true  },
+        { type: 'soup',    label: '喝汤',      icon: 'soup',    hasSugar: false, caf: false },
+        { type: 'milk',    label: '牛奶/豆浆', icon: 'milk',    hasSugar: false, caf: false },
+        { type: 'milktea', label: '奶茶',      icon: 'milktea', hasSugar: true,  caf: true  },
+        { type: 'coffee',  label: '咖啡',      icon: 'coffee',  hasSugar: true,  caf: true  },
+        { type: 'soda',    label: '甜饮/碳酸', icon: 'soda',    hasSugar: true,  caf: false },
+        { type: 'alcohol', label: '酒',        icon: 'alcohol', hasSugar: false, caf: false }
+      ];
+
+      const DRINK_SIZES = [
+        { label: '小杯',   ml: 200 },
+        { label: '中杯',   ml: 350 },
+        { label: '大杯',   ml: 500 },
+        { label: '超大杯', ml: 700 }
+      ];
+
+      const SUGAR_OPTS = ['无糖', '少糖', '全糖'];
+
+      const CAF_TIMES = [
+        { label: '14点前',  tone: 'good' },
+        { label: '14-18点', tone: 'bad' },
+        { label: '18点后',  tone: 'bad' }
+      ];
+
+      const EX_DURS = ['15m', '30m', '45m', '60m+'];
+
+      const EX_FEELS = [
+        { label: '没啥感觉', tone: 'accent', val: 1, ai: '1/4(极低强度)' },
+        { label: '微汗正好', tone: 'good',   val: 2, ai: '2/4(中低强度/舒适)' },
+        { label: '累得很爽', tone: 'good',   val: 3, ai: '3/4(中高强度/良性刺激)' },
+        { label: '累得要死', tone: 'bad',    val: 4, ai: '4/4(极高负荷/过度疲劳)' }
+      ];
+
+      // 清洗后的 5 档综合状态（1/5 ~ 5/5）
+      const STATUS_TIERS = [
+        { label: '彻底崩了', val: 1, cls: 'tier-1', dot: 'dot-1', act: 'active-bad',  ai: '1/5(极差)' },
+        { label: '有点虚',   val: 2, cls: 'tier-2', dot: 'dot-2', act: 'active-bad',  ai: '2/5(偏低)' },
+        { label: '一般',     val: 3, cls: 'tier-3', dot: 'dot-3', act: 'active',      ai: '3/5(正常基准)' },
+        { label: '状态在线', val: 4, cls: 'tier-4', dot: 'dot-4', act: 'active-good', ai: '4/5(良好)' },
+        { label: '满血巅峰', val: 5, cls: 'tier-5', dot: 'dot-5', act: 'active-good', ai: '5/5(极佳)' }
+      ];
+
+      const FLIGHT_OPTS = [
+        { key: 'none', label: '未起飞',   icon: 'flightIdle' },
+        { key: 'solo', label: '单人起飞', icon: 'flight' },
+        { key: 'duo',  label: '双人实战', icon: 'flightDuo' }
+      ];
+
+      const FLIGHT_FEELS = [
+        { label: '很解压',   tone: 'good', ai: '正向放松/助眠' },
+        { label: '有点掏空', tone: 'bad',  ai: '精力透支/疲乏' }
+      ];
+
+      function tr(list, label) {
+        const hit = list.find((x) => x.label === label);
+        return hit ? hit.ai : (label || '-');
+      }
+
+      function defaultConfig() {
+        return {
+          modules: { sleep: true, meals: true, drinks: true, exercise: true, status: true, flight: true },
+          waterMl: { small: 200, large: 350, bottle: 500 },
+          tags: {
+            meals: ['米饭盖浇', '粉面小吃', '现炒汤菜', '清淡餐', '重口聚餐', '没吃'],
+            exercise: ['跑步', '室内运动', '散步', '力量/器械', '打球/骑行', '没动'],
+            mirrorGood: ['气色好', '精力足', '线条清晰', '脑子清醒'],
+            mirrorBad: ['水肿', '出油冒痘', '大脑起雾', '肩颈紧', '肠胃不适']
+          }
+        };
+      }
+
+      function emptyRecord() {
+        return {
+          sleep: { hours: null, bedtime: '', wake: '' },
+          meals: {
+            ateBreakfast: false, ateLateSnack: false, ateFruit: false, ateSnacks: false,
+            lunch: { cats: [], fullness: '', takeout: false },
+            dinner: { cats: [], fullness: '', takeout: false, lateDinner: false },
+            veg: '', protein: '', oil: ''
+          },
+          drinks: { items: [], caffeineTime: '' },
+          exercise: { types: [], duration: '', feeling: '' },
+          status: { tier: '', goodTags: [], badTags: [], memo: '' },
+          flight: { mode: 'none', count: 1, feeling: '' }
+        };
+      }
+
+      // =========================================================================
+      // 4. 日期与工具函数
+      // =========================================================================
+      function fmtDate(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function parseDate(dk) {
+        const [y, m, d] = dk.split('-').map(Number);
+        return new Date(y, m - 1, d, 12, 0, 0, 0);
+      }
+
+      function addDays(dk, delta) {
+        const d = parseDate(dk);
+        d.setDate(d.getDate() + delta);
+        return fmtDate(d);
+      }
+
+      function todayKey() { return fmtDate(new Date()); }
+      function wkText(dk) { return '周' + ['日', '一', '二', '三', '四', '五', '六'][parseDate(dk).getDay()]; }
+
+      function rangeDates(s, e) {
+        const out = [];
+        let cur = parseDate(s);
+        const end = parseDate(e);
+        let guard = 0;
+        while (cur <= end && guard < 1200) {
+          out.push(fmtDate(cur));
+          cur.setDate(cur.getDate() + 1);
+          guard++;
+        }
+        return out;
+      }
+
+      function totalMl(items) {
+        return (items || []).reduce((sum, it) => sum + (Number(it.ml) || 0), 0);
+      }
+
+      function hasCaf(items) {
+        return (items || []).some((it) => it.type === 'tea' || it.type === 'milktea' || it.type === 'coffee');
+      }
+
+      function isModLogged(rec, key) {
+        if (!rec) return false;
+        if (key === 'sleep') return Boolean(rec.sleep.hours !== null || rec.sleep.bedtime || rec.sleep.wake);
+        if (key === 'meals') {
+          const m = rec.meals;
+          return Boolean(
+            m.ateBreakfast || m.ateLateSnack || m.ateFruit || m.ateSnacks ||
+            m.lunch.cats.length || m.dinner.cats.length || m.veg || m.protein || m.oil
+          );
+        }
+        if (key === 'drinks') return Boolean(rec.drinks.items.length > 0 || rec.drinks.caffeineTime);
+        if (key === 'exercise') return Boolean(rec.exercise.types.length > 0);
+        if (key === 'status') return Boolean(rec.status.tier || rec.status.goodTags.length || rec.status.badTags.length || (rec.status.memo && rec.status.memo.trim()));
+        if (key === 'flight') return Boolean(rec.flight && rec.flight.mode && rec.flight.mode !== 'none');
+        return false;
+      }
+
+      function dayHasData(rec) {
+        if (!rec) return false;
+        return MODULES.some((m) => isModLogged(rec, m.key));
+      }
+
+      // =========================================================================
+      // 5. 预置 32 天真实模拟数据（今天留白）
+      // =========================================================================
+      function buildDemoState() {
+        const today = todayKey();
+        const records = {};
+        const pr = (n) => {
+          const x = Math.sin(n * 9157 + 131071) * 10000;
+          return x - Math.floor(x);
+        };
+
+        let seq = 1;
+        for (let off = -32; off <= -1; off++) {
+          if (off === -21 || off === -11) continue;
+          const dk = addDays(today, off);
+          const s = off + 400;
+          const r = pr(s);
+          const rec = emptyRecord();
+
+          if (r < 0.36) {
+            rec.sleep = { hours: pr(s + 1) > 0.5 ? 8.0 : 7.5, bedtime: '23点前', wake: '精神很好' };
+            rec.meals.ateBreakfast = pr(s + 2) > 0.6;
+            rec.meals.ateFruit = pr(s + 3) > 0.4;
+            rec.meals.lunch = { cats: [pr(s + 4) > 0.5 ? '现炒汤菜' : '清淡餐'], fullness: '吃得正好', takeout: false };
+            rec.meals.dinner = { cats: [pr(s + 5) > 0.5 ? '清淡餐' : '现炒汤菜'], fullness: '吃得正好', takeout: false, lateDinner: false };
+            rec.meals.veg = pr(s + 6) > 0.5 ? '吃得很足' : '正常够吃';
+            rec.meals.protein = '很扎实';
+            rec.meals.oil = pr(s + 7) > 0.5 ? '偏清淡' : '正常';
+            rec.drinks.items = [
+              { id: 'd' + seq++, type: 'water', name: '一整瓶', ml: 500, sugar: '', icon: 'waterBottle' },
+              { id: 'd' + seq++, type: 'water', name: '一大杯', ml: 350, sugar: '', icon: 'waterLarge' },
+              { id: 'd' + seq++, type: 'milk',  name: '牛奶/豆浆', size: '中杯', ml: 350, sugar: '', icon: 'milk' },
+              { id: 'd' + seq++, type: 'soup',  name: '喝汤', size: '中杯', ml: 350, sugar: '', icon: 'soup' },
+              { id: 'd' + seq++, type: 'water', name: '一整瓶', ml: 500, sugar: '', icon: 'waterBottle' }
+            ];
+            if (pr(s + 8) > 0.5) {
+              rec.drinks.items.push({ id: 'd' + seq++, type: 'tea', name: '纯茶', size: '中杯', ml: 350, sugar: '', icon: 'tea' });
+              rec.drinks.caffeineTime = '14点前';
+            }
+            rec.exercise = { types: [pr(s + 9) > 0.5 ? '力量/器械' : '跑步'], duration: pr(s + 10) > 0.5 ? '45m' : '60m+', feeling: pr(s + 11) > 0.4 ? '累得很爽' : '微汗正好' };
+            rec.status = { tier: pr(s + 12) > 0.45 ? '满血巅峰' : '状态在线', goodTags: ['气色好', '线条清晰'], badTags: [], memo: off === -2 ? '早睡加练，恢复很稳' : '' };
+            if (pr(s + 13) > 0.72) rec.flight = { mode: 'duo', count: 1, feeling: '很解压' };
+          } else if (r < 0.76) {
+            rec.sleep = { hours: pr(s + 1) > 0.5 ? 7.0 : 6.5, bedtime: pr(s + 14) > 0.5 ? '23-0点' : '0-1点', wake: '一般' };
+            rec.meals.ateBreakfast = pr(s + 2) > 0.8;
+            rec.meals.lunch = { cats: [pr(s + 3) > 0.5 ? '米饭盖浇' : '粉面小吃'], fullness: pr(s + 4) > 0.6 ? '吃得很饱' : '吃得正好', takeout: true };
+            rec.meals.dinner = { cats: [pr(s + 5) > 0.5 ? '米饭盖浇' : '现炒汤菜'], fullness: '吃得正好', takeout: pr(s + 6) > 0.5, lateDinner: pr(s + 7) > 0.7 };
+            rec.meals.veg = pr(s + 8) > 0.5 ? '就几根' : '正常够吃';
+            rec.meals.protein = '正常';
+            rec.meals.oil = pr(s + 9) > 0.6 ? '偏油偏咸' : '正常';
+            rec.drinks.items = [
+              { id: 'd' + seq++, type: 'water', name: '一大杯', ml: 350, sugar: '', icon: 'waterLarge' },
+              { id: 'd' + seq++, type: 'coffee', name: '咖啡', size: '中杯', ml: 350, sugar: '无糖', icon: 'coffee' },
+              { id: 'd' + seq++, type: 'water', name: '一整瓶', ml: 500, sugar: '', icon: 'waterBottle' }
+            ];
+            rec.drinks.caffeineTime = pr(s + 10) > 0.55 ? '14-18点' : '14点前';
+            rec.exercise = pr(s + 11) > 0.45
+              ? { types: ['散步'], duration: '30m', feeling: '微汗正好' }
+              : { types: ['没动'], duration: '', feeling: '' };
+            rec.status = { tier: pr(s + 12) > 0.5 ? '状态在线' : '一般', goodTags: pr(s + 13) > 0.5 ? ['脑子清醒'] : [], badTags: pr(s + 14) > 0.5 ? ['肩颈紧'] : [], memo: '' };
+            if (pr(s + 15) > 0.65) rec.flight = { mode: 'solo', count: 1, feeling: pr(s + 16) > 0.5 ? '很解压' : '有点掏空' };
+          } else {
+            rec.sleep = { hours: pr(s + 1) > 0.5 ? 5.5 : 5.0, bedtime: '1点后', wake: '很累/没睡醒' };
+            rec.meals.ateLateSnack = pr(s + 2) > 0.45;
+            rec.meals.lunch = { cats: ['米饭盖浇'], fullness: '吃得很饱', takeout: true };
+            rec.meals.dinner = { cats: ['重口聚餐'], fullness: '撑得难受', takeout: true, lateDinner: true };
+            rec.meals.veg = '没见绿';
+            rec.meals.protein = '正常';
+            rec.meals.oil = '偏油偏咸';
+            rec.drinks.items = [
+              { id: 'd' + seq++, type: 'water', name: '一小杯', ml: 200, sugar: '', icon: 'waterSmall' },
+              { id: 'd' + seq++, type: 'milktea', name: '奶茶', size: '超大杯', ml: 700, sugar: '少糖', icon: 'milktea' },
+              { id: 'd' + seq++, type: 'soda', name: '甜饮/碳酸', size: '中杯', ml: 350, sugar: '全糖', icon: 'soda' }
+            ];
+            rec.drinks.caffeineTime = '18点后';
+            rec.exercise = { types: ['没动'], duration: '', feeling: '' };
+            rec.status = { tier: pr(s + 3) > 0.45 ? '有点虚' : '彻底崩了', goodTags: [], badTags: ['水肿', '大脑起雾'], memo: off === -3 ? '晚饭吃撑加晚间奶茶，次日发虚' : '' };
+            if (pr(s + 4) > 0.5) rec.flight = { mode: 'solo', count: pr(s + 5) > 0.8 ? 2 : 1, feeling: '有点掏空' };
+          }
+          records[dk] = rec;
+        }
+
+        return {
+          theme: '05',
+          mode: 'light',
+          profile: {
+            nick: 'Loody 机体档案',
+            height: 178,
+            age: 24,
+            goal: '保持肌肉线条、稳定工作日精力、减少熬夜水肿',
+            sensitivities: '18点后喝茶或咖啡极易晚睡；晚饭吃撑加外卖次日容易浮肿'
+          },
+          weights: [
+            { id: 'w1', date: addDays(today, -30), value: 71.5 },
+            { id: 'w2', date: addDays(today, -22), value: 71.1 },
+            { id: 'w3', date: addDays(today, -15), value: 70.8 },
+            { id: 'w4', date: addDays(today, -8),  value: 70.4 },
+            { id: 'w5', date: addDays(today, -2),  value: 70.1 }
+          ],
+          config: defaultConfig(),
+          cloud: { url: '', key: '' },
+          records
+        };
+      }
+
+      // =========================================================================
+      // 6. 状态管理、主题应用与持久化
+      // =========================================================================
+      let state = null;
+      const tKey = todayKey();
+      const tObj = parseDate(tKey);
+
+      const ui = {
+        tab: 'today',
+        date: tKey,
+        calOpen: false,
+        calY: tObj.getFullYear(),
+        calM: tObj.getMonth(),
+        focusMod: 'all',
+        openDrink: null,
+        drinkSugar: '无糖',
+        revPreset: '7d',
+        revStart: addDays(tKey, -6),
+        revEnd: tKey,
+        aiLens: 'checkup',
+        profSub: null,
+        cfgTagGroup: 'meals',
+        confirmReset: false,
+        confirmClear: false
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && p.records && p.profile && p.config) {
+              if (!THEMES[p.theme]) p.theme = '05';
+              if (p.mode !== 'dark' && p.mode !== 'light') p.mode = 'light';
+              return p;
+            }
+          }
+        } catch (e) { /* fallback */ }
+        const seeded = buildDemoState();
+        saveState(seeded, false);
+        return seeded;
+      }
+
+      function saveState(obj = state, stamp = true) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+          if (stamp) {
+            const now = new Date();
+            const ts = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+            document.getElementById('top-status').textContent = `已保存 ${ts}`;
+          }
+        } catch (e) { /* ignore */ }
+      }
+
+      function applyTheme(syncIcons = true) {
+        const themeId = THEMES[state.theme] ? state.theme : '05';
+        const mode = state.mode === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', themeId);
+        document.documentElement.setAttribute('data-mode', mode);
+
+        document.getElementById('brand-logo').innerHTML = buildMarkSVG(themeId, mode);
+        document.getElementById('btn-mode-toggle').innerHTML = mode === 'dark' ? icon('sun') : icon('moon');
+
+        if (syncIcons) syncBrowserIcons(themeId);
+      }
+
+      let toastTimer = null;
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 1800);
+      }
+
+      function getRec(dk) { return state.records[dk] || emptyRecord(); }
+
+      function mutateRec(dk, fn) {
+        const rec = state.records[dk] ? JSON.parse(JSON.stringify(state.records[dk])) : emptyRecord();
+        fn(rec);
+        if (dayHasData(rec)) state.records[dk] = rec;
+        else delete state.records[dk];
+        saveState();
+      }
+
+      function toneCls(tone) {
+        if (tone === 'good') return 'active-good';
+        if (tone === 'bad') return 'active-bad';
+        return 'active';
+      }
+
+      // =========================================================================
+      // 7. 静态图标初始化与页面切换
+      // =========================================================================
+      function mountIcons() {
+        document.getElementById('dnav-today').innerHTML = `${icon('navToday', 'ico-sm')}今日`;
+        document.getElementById('dnav-review').innerHTML = `${icon('navReview', 'ico-sm')}复盘`;
+        document.getElementById('dnav-profile').innerHTML = `${icon('navProfile', 'ico-sm')}我的`;
+
+        document.getElementById('mnav-today').innerHTML = `${icon('navToday')}<span>今日</span><i class="nav-line"></i>`;
+        document.getElementById('mnav-review').innerHTML = `${icon('navReview')}<span>复盘</span><i class="nav-line"></i>`;
+        document.getElementById('mnav-profile').innerHTML = `${icon('navProfile')}<span>我的</span><i class="nav-line"></i>`;
+
+        document.getElementById('ico-sleep').innerHTML = icon('sleep');
+        document.getElementById('ico-meals').innerHTML = icon('meals');
+        document.getElementById('ico-drinks').innerHTML = icon('drinks');
+        document.getElementById('ico-exercise').innerHTML = icon('exercise');
+        document.getElementById('ico-status').innerHTML = icon('status');
+        document.getElementById('ico-flight').innerHTML = icon('flight');
+
+        document.getElementById('btn-exit-focus').innerHTML = `${icon('back', 'ico-sm')}返回全部`;
+        document.getElementById('btn-copy-ai').innerHTML = `${icon('copy', 'ico-sm')}一键复制给 AI`;
+        document.getElementById('btn-finish-day').innerHTML = `${icon('checkCircle', 'ico-sm')}今日收工`;
+        document.querySelectorAll('.btn-back-hub').forEach((b) => {
+          b.innerHTML = `${icon('back', 'ico-sm')}返回我的`;
+        });
+      }
+
+      function switchTab(tab) {
+        ui.tab = tab;
+        document.getElementById('page-today').classList.toggle('hidden', tab !== 'today');
+        document.getElementById('page-review').classList.toggle('hidden', tab !== 'review');
+        document.getElementById('page-profile').classList.toggle('hidden', tab !== 'profile');
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+
+        if (tab === 'today') renderToday();
+        if (tab === 'review') renderReview();
+        if (tab === 'profile') renderProfile();
+      }
+
+      // =========================================================================
+      // 8. PAGE 1: 今日页面渲染
+      // =========================================================================
+      function renderDateBar() {
+        const cur = todayKey();
+        const selObj = parseDate(ui.date);
+        document.getElementById('btn-month-toggle').innerHTML = `<span>${selObj.getFullYear()}年${selObj.getMonth() + 1}月</span>${icon('chevDown', 'ico-sm')}`;
+        document.getElementById('date-sub-meta').textContent = `${ui.date} ${wkText(ui.date)}${ui.date === cur ? ' · 今天' : ''}`;
+        document.getElementById('btn-back-today').classList.toggle('hidden', ui.date === cur);
+
+        const sevenAgo = addDays(cur, -6);
+        const start = (ui.date < sevenAgo || ui.date > cur) ? addDays(ui.date, -3) : sevenAgo;
+
+        const strip = document.getElementById('week-strip');
+        strip.innerHTML = '';
+        for (let i = 0; i < 7; i++) {
+          const dk = addDays(start, i);
+          const dObj = parseDate(dk);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'day-pill' +
+            (dayHasData(state.records[dk]) ? ' recorded' : '') +
+            (dk === cur ? ' today' : '') +
+            (dk === ui.date ? ' selected' : '');
+          const w = dk === cur ? '今天' : (dk === addDays(cur, -1) ? '昨天' : wkText(dk));
+          btn.innerHTML = `<span class="wk">${w}</span><span class="num">${dObj.getDate()}</span><span class="day-dot"></span>`;
+          btn.addEventListener('click', () => {
+            ui.date = dk;
+            ui.calY = dObj.getFullYear();
+            ui.calM = dObj.getMonth();
+            ui.openDrink = null;
+            renderToday();
+          });
+          strip.appendChild(btn);
+        }
+
+        const calWrap = document.getElementById('cal-expand');
+        calWrap.classList.toggle('hidden', !ui.calOpen);
+        if (ui.calOpen) renderCalGrid();
+      }
+
+      function renderCalGrid() {
+        const ySel = document.getElementById('cal-y-sel');
+        const mSel = document.getElementById('cal-m-sel');
+        const curY = new Date().getFullYear();
+
+        ySel.innerHTML = '';
+        for (let y = curY - 4; y <= curY + 2; y++) {
+          const opt = document.createElement('option');
+          opt.value = String(y);
+          opt.textContent = `${y}年`;
+          if (y === ui.calY) opt.selected = true;
+          ySel.appendChild(opt);
+        }
+        mSel.innerHTML = '';
+        for (let m = 0; m < 12; m++) {
+          const opt = document.createElement('option');
+          opt.value = String(m);
+          opt.textContent = `${m + 1}月`;
+          if (m === ui.calM) opt.selected = true;
+          mSel.appendChild(opt);
+        }
+
+        const grid = document.getElementById('cal-grid');
+        grid.innerHTML = '';
+        const first = new Date(ui.calY, ui.calM, 1);
+        const days = new Date(ui.calY, ui.calM + 1, 0).getDate();
+        const lead = (first.getDay() + 6) % 7;
+
+        for (let i = 0; i < lead; i++) {
+          const e = document.createElement('div');
+          e.className = 'cal-cell empty';
+          grid.appendChild(e);
+        }
+
+        const cur = todayKey();
+        for (let d = 1; d <= days; d++) {
+          const dk = `${ui.calY}-${String(ui.calM + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-cell' +
+            (dayHasData(state.records[dk]) ? ' recorded' : '') +
+            (dk === cur ? ' today' : '') +
+            (dk === ui.date ? ' selected' : '');
+          btn.innerHTML = `<span>${d}</span><span class="day-dot"></span>`;
+          btn.addEventListener('click', () => {
+            ui.date = dk;
+            ui.openDrink = null;
+            renderToday();
+          });
+          grid.appendChild(btn);
+        }
+      }
+
+      function renderQuickNavAndLayout(rec) {
+        if (ui.focusMod !== 'all' && !state.config.modules[ui.focusMod]) ui.focusMod = 'all';
+
+        const grid = document.getElementById('quick-grid');
+        grid.innerHTML = '';
+
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = 'q-pill' + (ui.focusMod === 'all' ? ' focused' : '');
+        allBtn.innerHTML = `${icon('all', 'ico-sm')}<span>全部</span>`;
+        allBtn.addEventListener('click', () => { ui.focusMod = 'all'; renderToday(); });
+        grid.appendChild(allBtn);
+
+        MODULES.forEach((m) => {
+          if (!state.config.modules[m.key]) return;
+          const logged = isModLogged(rec, m.key);
+          const focused = ui.focusMod === m.key;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'q-pill' +
+            (m.independent ? ' flight-pill' : '') +
+            (logged ? ' logged' : '') +
+            (focused ? ' focused' : '');
+          btn.innerHTML = `${icon(m.icon, 'ico-sm')}<span>${m.label}</span>`;
+          btn.addEventListener('click', () => {
+            ui.focusMod = focused ? 'all' : m.key;
+            renderToday();
+          });
+          grid.appendChild(btn);
+        });
+
+        const isFocus = ui.focusMod !== 'all';
+        const stage = document.getElementById('cards-stage');
+        stage.classList.toggle('focus-mode', isFocus);
+        stage.classList.toggle('overview-mode', !isFocus);
+        document.getElementById('focus-bar').classList.toggle('hidden', !isFocus);
+
+        if (isFocus) {
+          const hit = MODULES.find((m) => m.key === ui.focusMod);
+          document.getElementById('focus-hint').textContent = `单卡聚焦 · ${hit ? hit.label : ''}`;
+        }
+
+        const leftKeys = ['sleep', 'meals'];
+        const rightKeys = ['drinks', 'exercise', 'status', 'flight'];
+        let leftVis = false, rightVis = false;
+
+        MODULES.forEach((m) => {
+          const show = state.config.modules[m.key] && (!isFocus || ui.focusMod === m.key);
+          document.getElementById(`card-${m.key}`).classList.toggle('hidden', !show);
+          if (show && leftKeys.includes(m.key)) leftVis = true;
+          if (show && rightKeys.includes(m.key)) rightVis = true;
+        });
+
+        document.getElementById('col-left').classList.toggle('hidden', !leftVis);
+        document.getElementById('col-right').classList.toggle('hidden', !rightVis);
+      }
+
+      // ---- 卡片 1: 睡眠 (0~12h, 0.5h 刻度尺) ----
+      function renderSleep(rec) {
+        const s = rec.sleep;
+        const slider = document.getElementById('sleep-slider');
+        const valEl = document.getElementById('sleep-val-text');
+        const clr = document.getElementById('btn-sleep-clear');
+
+        if (s.hours !== null) {
+          slider.value = s.hours;
+          valEl.textContent = `${Number(s.hours).toFixed(1)} h`;
+          clr.classList.remove('hidden');
+        } else {
+          slider.value = 7.5;
+          valEl.textContent = '未记录';
+          clr.classList.add('hidden');
+        }
+
+        const ruler = document.getElementById('sleep-ruler');
+        ruler.innerHTML = '';
+        for (let i = 0; i <= 24; i++) {
+          const v = i * 0.5;
+          const isInt = i % 2 === 0;
+          const showLbl = i % 4 === 0; // 0, 2, 4, 6, 8, 10, 12 保证移动端不拥挤
+          const active = s.hours !== null && Math.abs(Number(s.hours) - v) < 0.01;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `tick-btn ${isInt ? 'major' : 'minor'}${active ? ' active' : ''}`;
+          b.title = `${v.toFixed(1)}h`;
+          b.innerHTML = `<span class="tick-bar"></span>${showLbl ? `<span class="tick-lbl">${v}</span>` : ''}`;
+          b.addEventListener('click', () => {
+            mutateRec(ui.date, (r) => { r.sleep.hours = v; });
+            renderToday();
+          });
+          ruler.appendChild(b);
+        }
+
+        renderPills('sleep-bed-row', BEDTIME_OPTS, s.bedtime, (v) => {
+          mutateRec(ui.date, (r) => { r.sleep.bedtime = r.sleep.bedtime === v ? '' : v; });
+          renderToday();
+        });
+        renderPills('sleep-wake-row', WAKE_OPTS, s.wake, (v) => {
+          mutateRec(ui.date, (r) => { r.sleep.wake = r.sleep.wake === v ? '' : v; });
+          renderToday();
+        });
+      }
+
+      // ---- 卡片 2: 吃饭 ----
+      function renderMeals(rec) {
+        const flagsRow = document.getElementById('meal-flags-row');
+        flagsRow.innerHTML = '';
+        MEAL_FLAGS.forEach((f) => {
+          const act = Boolean(rec.meals[f.key]);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill pill-sm' + (act ? ' ' + toneCls(f.tone) : '');
+          btn.textContent = f.label;
+          btn.addEventListener('click', () => {
+            mutateRec(ui.date, (r) => { r.meals[f.key] = !r.meals[f.key]; });
+            renderToday();
+          });
+          flagsRow.appendChild(btn);
+        });
+
+        renderMealRow(rec, 'lunch');
+        renderMealRow(rec, 'dinner');
+
+        renderPills('struct-veg', VEG_OPTS, rec.meals.veg, (v) => {
+          mutateRec(ui.date, (r) => { r.meals.veg = r.meals.veg === v ? '' : v; });
+          renderToday();
+        });
+        renderPills('struct-protein', PROTEIN_OPTS, rec.meals.protein, (v) => {
+          mutateRec(ui.date, (r) => { r.meals.protein = r.meals.protein === v ? '' : v; });
+          renderToday();
+        });
+        renderPills('struct-oil', OIL_OPTS, rec.meals.oil, (v) => {
+          mutateRec(ui.date, (r) => { r.meals.oil = r.meals.oil === v ? '' : v; });
+          renderToday();
+        });
+      }
+
+      function renderMealRow(rec, key) {
+        const m = rec.meals[key];
+        const hasReal = m.cats.some((c) => c !== '没吃');
+
+        const catBox = document.getElementById(`${key}-cats`);
+        catBox.innerHTML = '';
+        state.config.tags.meals.forEach((lbl) => {
+          const act = m.cats.includes(lbl);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill pill-sm' + (act ? ' active' : '');
+          btn.textContent = lbl;
+          btn.addEventListener('click', () => {
+            mutateRec(ui.date, (r) => {
+              const t = r.meals[key];
+              if (lbl === '没吃') {
+                if (t.cats.includes('没吃')) t.cats = [];
+                else {
+                  t.cats = ['没吃'];
+                  t.fullness = '';
+                  t.takeout = false;
+                  if (key === 'dinner') t.lateDinner = false;
+                }
+              } else {
+                t.cats = t.cats.filter((c) => c !== '没吃');
+                const i = t.cats.indexOf(lbl);
+                if (i >= 0) t.cats.splice(i, 1);
+                else t.cats.push(lbl);
+                if (!t.cats.length) {
+                  t.fullness = '';
+                  t.takeout = false;
+                  if (key === 'dinner') t.lateDinner = false;
+                }
+              }
+            });
+            renderToday();
+          });
+          catBox.appendChild(btn);
+        });
+
+        const exBox = document.getElementById(`${key}-extras`);
+        exBox.innerHTML = '';
+        document.getElementById(`${key}-prog`).classList.toggle('hidden', !hasReal);
+
+        if (hasReal) {
+          if (key === 'dinner') {
+            const lb = document.createElement('button');
+            lb.type = 'button';
+            lb.className = 'pill pill-sm' + (m.lateDinner ? ' active-bad' : '');
+            lb.textContent = '20:30后';
+            lb.addEventListener('click', () => {
+              mutateRec(ui.date, (r) => { r.meals.dinner.lateDinner = !r.meals.dinner.lateDinner; });
+              renderToday();
+            });
+            exBox.appendChild(lb);
+          }
+
+          const tb = document.createElement('button');
+          tb.type = 'button';
+          tb.className = 'pill pill-sm' + (m.takeout ? ' active-bad' : '');
+          tb.textContent = '点外卖';
+          tb.addEventListener('click', () => {
+            mutateRec(ui.date, (r) => { r.meals[key].takeout = !r.meals[key].takeout; });
+            renderToday();
+          });
+          exBox.appendChild(tb);
+
+          renderPills(`${key}-fullness`, FULLNESS_OPTS, m.fullness, (v) => {
+            mutateRec(ui.date, (r) => { r.meals[key].fullness = r.meals[key].fullness === v ? '' : v; });
+            renderToday();
+          }, true);
+        }
+      }
+
+      // ---- 卡片 3: 饮品账本 ----
+      function renderDrinks(rec) {
+        const items = rec.drinks.items;
+        document.getElementById('drink-total-meta').textContent = `总计 ${totalMl(items)} ml`;
+
+        const wm = state.config.waterMl;
+        const waters = [
+          { label: '一小杯', ml: wm.small,  icon: 'waterSmall' },
+          { label: '一大杯', ml: wm.large,  icon: 'waterLarge' },
+          { label: '一整瓶', ml: wm.bottle, icon: 'waterBottle' }
+        ];
+        const wg = document.getElementById('water-grid');
+        wg.innerHTML = '';
+        waters.forEach((w) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'drink-btn';
+          btn.innerHTML = `${icon(w.icon)}<span class="d-name">${w.label}</span><span class="d-ml">${w.ml}ml</span>`;
+          btn.addEventListener('click', () => {
+            mutateRec(ui.date, (r) => {
+              r.drinks.items.push({
+                id: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                type: 'water', name: w.label, size: '', ml: w.ml, sugar: '', icon: w.icon
+              });
+            });
+            toast(`已记 ${w.label} ${w.ml}ml`);
+            renderToday();
+          });
+          wg.appendChild(btn);
+        });
+
+        const og = document.getElementById('other-drink-grid');
+        og.innerHTML = '';
+        OTHER_DRINKS.forEach((od) => {
+          const isOpen = ui.openDrink === od.type;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'drink-btn' + (isOpen ? ' open' : '');
+          btn.innerHTML = `${icon(od.icon)}<span class="d-name">${od.label}</span>`;
+          btn.addEventListener('click', () => {
+            ui.openDrink = isOpen ? null : od.type;
+            ui.drinkSugar = od.type === 'coffee' ? '无糖' : (od.type === 'soda' ? '全糖' : '少糖');
+            renderDrinks(getRec(ui.date));
+          });
+          og.appendChild(btn);
+        });
+
+        const panel = document.getElementById('drink-panel');
+        const def = OTHER_DRINKS.find((d) => d.type === ui.openDrink);
+        panel.classList.toggle('hidden', !def);
+
+        if (def) {
+          panel.innerHTML = '';
+          const head = document.createElement('div');
+          head.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;';
+          head.innerHTML = `<span style="font-weight:600;font-size:12.5px;">${def.label} · 点杯型直接入账</span>`;
+          const close = document.createElement('button');
+          close.type = 'button';
+          close.className = 'btn btn-sm';
+          close.textContent = '收起';
+          close.addEventListener('click', () => { ui.openDrink = null; renderDrinks(getRec(ui.date)); });
+          head.appendChild(close);
+          panel.appendChild(head);
+
+          if (def.hasSugar) {
+            const sRow = document.createElement('div');
+            sRow.className = 'pill-row';
+            sRow.style.marginBottom = '8px';
+            SUGAR_OPTS.forEach((sg) => {
+              const sb = document.createElement('button');
+              sb.type = 'button';
+              sb.className = 'pill pill-sm' + (ui.drinkSugar === sg ? (sg === '无糖' ? ' active-good' : ' active-bad') : '');
+              sb.textContent = sg;
+              sb.addEventListener('click', () => { ui.drinkSugar = sg; renderDrinks(getRec(ui.date)); });
+              sRow.appendChild(sb);
+            });
+            panel.appendChild(sRow);
+          }
+
+          const szRow = document.createElement('div');
+          szRow.className = 'pill-row';
+          DRINK_SIZES.forEach((sz) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'pill pill-sm';
+            b.textContent = `${sz.label} ${sz.ml}ml`;
+            b.addEventListener('click', () => {
+              mutateRec(ui.date, (r) => {
+                r.drinks.items.push({
+                  id: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                  type: def.type, name: def.label, size: sz.label, ml: sz.ml,
+                  sugar: def.hasSugar ? ui.drinkSugar : '', icon: def.icon
+                });
+              });
+              ui.openDrink = null;
+              toast(`已记 ${def.label} ${sz.ml}ml`);
+              renderToday();
+            });
+            szRow.appendChild(b);
+          });
+          panel.appendChild(szRow);
+        }
+
+        const ledger = document.getElementById('drink-ledger');
+        if (!items.length) {
+          ledger.innerHTML = '<div class="ledger-empty">暂未记录饮品</div>';
+        } else {
+          const wrap = document.createElement('div');
+          wrap.className = 'ledger-chips';
+          items.forEach((it) => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'ledger-chip';
+            chip.title = '点击删除这笔记录';
+            const parts = [it.name, it.size, it.sugar].filter(Boolean).join('·');
+            chip.innerHTML = `${icon(it.icon || 'drinks', 'ico-sm')}<span>${parts} ${it.ml}ml</span><span class="chip-x">×</span>`;
+            chip.addEventListener('click', () => {
+              mutateRec(ui.date, (r) => {
+                r.drinks.items = r.drinks.items.filter((x) => x.id !== it.id);
+                if (!hasCaf(r.drinks.items)) r.drinks.caffeineTime = '';
+              });
+              renderToday();
+            });
+            wrap.appendChild(chip);
+          });
+          ledger.innerHTML = '';
+          ledger.appendChild(wrap);
+        }
+
+        const showCaf = hasCaf(items);
+        document.getElementById('caffeine-prog').classList.toggle('hidden', !showCaf);
+        if (showCaf) {
+          renderPills('caffeine-row', CAF_TIMES, rec.drinks.caffeineTime, (v) => {
+            mutateRec(ui.date, (r) => { r.drinks.caffeineTime = r.drinks.caffeineTime === v ? '' : v; });
+            renderToday();
+          }, true);
+        }
+      }
+
+      // ---- 卡片 4: 运动 ----
+      function renderExercise(rec) {
+        const ex = rec.exercise;
+        const hasReal = ex.types.some((t) => t !== '没动');
+        const box = document.getElementById('exercise-types');
+        box.innerHTML = '';
+
+        state.config.tags.exercise.forEach((lbl) => {
+          const act = ex.types.includes(lbl);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill' + (act ? ' active' : '');
+          btn.textContent = lbl;
+          btn.addEventListener('click', () => {
+            mutateRec(ui.date, (r) => {
+              if (lbl === '没动') {
+                if (r.exercise.types.includes('没动')) r.exercise.types = [];
+                else { r.exercise.types = ['没动']; r.exercise.duration = ''; r.exercise.feeling = ''; }
+              } else {
+                r.exercise.types = r.exercise.types.filter((t) => t !== '没动');
+                const i = r.exercise.types.indexOf(lbl);
+                if (i >= 0) r.exercise.types.splice(i, 1);
+                else r.exercise.types.push(lbl);
+                if (!r.exercise.types.length) { r.exercise.duration = ''; r.exercise.feeling = ''; }
+              }
+            });
+            renderToday();
+          });
+          box.appendChild(btn);
+        });
+
+        document.getElementById('exercise-prog').classList.toggle('hidden', !hasReal);
+        if (hasReal) {
+          renderPills('exercise-durs', EX_DURS, ex.duration, (v) => {
+            mutateRec(ui.date, (r) => { r.exercise.duration = r.exercise.duration === v ? '' : v; });
+            renderToday();
+          });
+          renderPills('exercise-feels', EX_FEELS, ex.feeling, (v) => {
+            mutateRec(ui.date, (r) => { r.exercise.feeling = r.exercise.feeling === v ? '' : v; });
+            renderToday();
+          });
+        }
+      }
+
+      // ---- 卡片 5: 状态 ----
+      function renderStatus(rec) {
+        const st = rec.status;
+        const hit = STATUS_TIERS.find((t) => t.label === st.tier);
+        document.getElementById('status-score-meta').textContent = hit ? `导出量纲 ${hit.ai}` : '5 档体感';
+
+        const tBox = document.getElementById('status-tiers');
+        tBox.innerHTML = '';
+        STATUS_TIERS.forEach((t) => {
+          const act = st.tier === t.label;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill' + (act ? ' ' + t.act : '');
+          btn.textContent = t.label;
+          btn.addEventListener('click', () => {
+            mutateRec(ui.date, (r) => { r.status.tier = r.status.tier === t.label ? '' : t.label; });
+            renderToday();
+          });
+          tBox.appendChild(btn);
+        });
+
+        const gBox = document.getElementById('mirror-good');
+        gBox.innerHTML = '';
+        state.config.tags.mirrorGood.forEach((lbl) => {
+          const act = st.goodTags.includes(lbl);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill pill-sm' + (act ? ' active-good' : '');
+          btn.textContent = lbl;
+          btn.addEventListener('click', () => {
+            mutateRec(ui.date, (r) => {
+              const i = r.status.goodTags.indexOf(lbl);
+              if (i >= 0) r.status.goodTags.splice(i, 1);
+              else r.status.goodTags.push(lbl);
+            });
+            renderToday();
+          });
+          gBox.appendChild(btn);
+        });
+
+        const bBox = document.getElementById('mirror-bad');
+        bBox.innerHTML = '';
+        state.config.tags.mirrorBad.forEach((lbl) => {
+          const act = st.badTags.includes(lbl);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill pill-sm' + (act ? ' active-bad' : '');
+          btn.textContent = lbl;
+          btn.addEventListener('click', () => {
+            mutateRec(ui.date, (r) => {
+              const i = r.status.badTags.indexOf(lbl);
+              if (i >= 0) r.status.badTags.splice(i, 1);
+              else r.status.badTags.push(lbl);
+            });
+            renderToday();
+          });
+          bBox.appendChild(btn);
+        });
+
+        const memo = document.getElementById('input-memo');
+        if (document.activeElement !== memo) memo.value = st.memo || '';
+      }
+
+      // ---- 卡片 6: 航行 ----
+      function renderFlight(rec) {
+        const fl = rec.flight || { mode: 'none', count: 1, feeling: '' };
+        const grid = document.getElementById('flight-grid');
+        grid.innerHTML = '';
+
+        FLIGHT_OPTS.forEach((fo) => {
+          const act = fl.mode === fo.key;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'flight-opt' + (act ? ' active' : '');
+          btn.innerHTML = `${icon(fo.icon, 'ico-lg')}<span>${fo.label}</span>`;
+          btn.addEventListener('click', () => {
+            mutateRec(ui.date, (r) => {
+              r.flight.mode = fo.key;
+              if (fo.key === 'none') { r.flight.count = 1; r.flight.feeling = ''; }
+              else if (!r.flight.count) r.flight.count = 1;
+            });
+            renderToday();
+          });
+          grid.appendChild(btn);
+        });
+
+        const launched = fl.mode === 'solo' || fl.mode === 'duo';
+        document.getElementById('flight-prog').classList.toggle('hidden', !launched);
+        if (launched) {
+          const cnt = fl.count || 1;
+          const cBtn = document.getElementById('btn-flight-plus');
+          cBtn.className = 'pill pill-sm' + (cnt > 1 ? ' active' : '');
+          cBtn.textContent = `次数：${cnt} 次 (+1)`;
+          document.getElementById('btn-flight-reset').classList.toggle('hidden', cnt <= 1);
+
+          renderPills('flight-feels', FLIGHT_FEELS, fl.feeling, (v) => {
+            mutateRec(ui.date, (r) => { r.flight.feeling = r.flight.feeling === v ? '' : v; });
+            renderToday();
+          }, true);
+        }
+      }
+
+      function renderPills(elId, opts, current, onClick, small = false) {
+        const box = document.getElementById(elId);
+        box.innerHTML = '';
+        opts.forEach((o) => {
+          const label = typeof o === 'string' ? o : o.label;
+          const tone = typeof o === 'string' ? 'accent' : (o.tone || 'accent');
+          const act = current === label;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `pill${small ? ' pill-sm' : ''}${act ? ' ' + toneCls(tone) : ''}`;
+          btn.textContent = label;
+          btn.addEventListener('click', () => onClick(label));
+          box.appendChild(btn);
+        });
+      }
+
+      function renderToday() {
+        const rec = getRec(ui.date);
+        renderDateBar();
+        renderQuickNavAndLayout(rec);
+        renderSleep(rec);
+        renderMeals(rec);
+        renderDrinks(rec);
+        renderExercise(rec);
+        renderStatus(rec);
+        renderFlight(rec);
+      }
+
+      // =========================================================================
+      // 9. PAGE 2: 复盘与前后台解耦标准化 AI 翻译引擎
+      // =========================================================================
+      function applyRevPreset(preset) {
+        const cur = todayKey();
+        const d = parseDate(cur);
+        ui.revPreset = preset;
+        if (preset === '7d') {
+          ui.revStart = addDays(cur, -6);
+          ui.revEnd = cur;
+        } else if (preset === 'thisMonth') {
+          ui.revStart = fmtDate(new Date(d.getFullYear(), d.getMonth(), 1));
+          ui.revEnd = cur;
+        } else if (preset === 'lastMonth') {
+          ui.revStart = fmtDate(new Date(d.getFullYear(), d.getMonth() - 1, 1));
+          ui.revEnd = fmtDate(new Date(d.getFullYear(), d.getMonth(), 0));
+        } else if (preset === 'thisYear') {
+          ui.revStart = `${d.getFullYear()}-01-01`;
+          ui.revEnd = cur;
+        }
+        renderReview();
+      }
+
+      function valOf(list, label) {
+        const hit = list.find((x) => x.label === label);
+        return hit ? hit.val : null;
+      }
+
+      function computeStats(start, end) {
+        const all = rangeDates(start, end);
+        const recs = [];
+        let sleepSum = 0, sleepN = 0, afterMidN = 0, poorWakeN = 0;
+        let vegSum = 0, vegN = 0, vegPassN = 0;
+        let proSum = 0, proN = 0;
+        let highOilN = 0, dinnerOverN = 0, lateDinnerN = 0, takeoutN = 0;
+        let fluidSum = 0, fluidN = 0, cafAfternoonN = 0, cafNightN = 0, sugaryN = 0;
+        let exDays = 0, exGoodN = 0, exOverN = 0;
+        let scoreSum = 0, scoreN = 0;
+        let soloN = 0, duoN = 0, flRelax = 0, flDrain = 0;
+        const goodMap = {}, badMap = {};
+        const highs = [], lows = [];
+
+        all.forEach((dk) => {
+          const rec = state.records[dk];
+          if (!dayHasData(rec)) return;
+          recs.push({ dk, rec });
+
+          if (rec.sleep.hours !== null) { sleepSum += Number(rec.sleep.hours); sleepN++; }
+          if (rec.sleep.bedtime === '0-1点' || rec.sleep.bedtime === '1点后') afterMidN++;
+          if (rec.sleep.wake === '很累/没睡醒') poorWakeN++;
+
+          const vv = valOf(VEG_OPTS, rec.meals.veg);
+          if (vv !== null) { vegSum += vv; vegN++; if (vv >= 3) vegPassN++; }
+          const pv = valOf(PROTEIN_OPTS, rec.meals.protein);
+          if (pv !== null) { proSum += pv; proN++; }
+          if (rec.meals.oil === '偏油偏咸') highOilN++;
+          if (rec.meals.dinner.fullness === '撑得难受') dinnerOverN++;
+          if (rec.meals.dinner.lateDinner) lateDinnerN++;
+          if (rec.meals.lunch.takeout) takeoutN++;
+          if (rec.meals.dinner.takeout) takeoutN++;
+
+          const ml = totalMl(rec.drinks.items);
+          if (ml > 0) { fluidSum += ml; fluidN++; }
+          if (rec.drinks.caffeineTime === '14-18点') cafAfternoonN++;
+          if (rec.drinks.caffeineTime === '18点后') cafNightN++;
+          rec.drinks.items.forEach((it) => { if (it.sugar === '少糖' || it.sugar === '全糖') sugaryN++; });
+
+          if (rec.exercise.types.some((t) => t !== '没动')) {
+            exDays++;
+            if (rec.exercise.feeling === '累得很爽') exGoodN++;
+            if (rec.exercise.feeling === '累得要死') exOverN++;
+          }
+
+          const sv = valOf(STATUS_TIERS, rec.status.tier);
+          if (sv !== null) {
+            scoreSum += sv;
+            scoreN++;
+            if (sv >= 5) highs.push({ dk, rec });
+            if (sv <= 2) lows.push({ dk, rec });
+          }
+          rec.status.goodTags.forEach((t) => goodMap[t] = (goodMap[t] || 0) + 1);
+          rec.status.badTags.forEach((t) => badMap[t] = (badMap[t] || 0) + 1);
+
+          if (rec.flight && rec.flight.mode === 'solo') soloN += (rec.flight.count || 1);
+          if (rec.flight && rec.flight.mode === 'duo') duoN += (rec.flight.count || 1);
+          if (rec.flight && rec.flight.mode !== 'none') {
+            if (rec.flight.feeling === '很解压') flRelax++;
+            if (rec.flight.feeling === '有点掏空') flDrain++;
+          }
+        });
+
+        const sortedW = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
+        return {
+          start, end, span: all.length, all, recs,
+          sleepAvg: sleepN ? sleepSum / sleepN : null, afterMidN, poorWakeN,
+          vegAvg: vegN ? vegSum / vegN : null, vegPassRate: vegN ? Math.round((vegPassN / vegN) * 100) : null, vegN,
+          proAvg: proN ? proSum / proN : null,
+          highOilN, dinnerOverN, lateDinnerN, takeoutN,
+          fluidAvg: fluidN ? Math.round(fluidSum / fluidN) : null, cafAfternoonN, cafNightN, sugaryN,
+          exDays, exGoodN, exOverN,
+          scoreAvg: scoreN ? scoreSum / scoreN : null,
+          soloN, duoN, flRelax, flDrain,
+          goodMap, badMap, highs, lows, sortedW
+        };
+      }
+
+      function topStr(map, n = 3) {
+        const arr = Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, n);
+        return arr.length ? arr.map(([k, v]) => `${k}(${v}次)`).join('、') : '无';
+      }
+
+      // 严格解耦翻译：禁止把前台口语原样塞给 AI
+      function buildStandardizedReport(a, lens) {
+        const p = state.profile;
+        const lw = a.sortedW.length ? a.sortedW[a.sortedW.length - 1] : null;
+        const bmi = (p.height && lw) ? (lw.value / Math.pow(p.height / 100, 2)).toFixed(1) : null;
+
+        let prompt = '';
+        if (lens === 'checkup') {
+          prompt = '请作为我的私人健康与体能数据分析师，基于以下标准化量化数据做交叉归因。严禁输出“多喝水早睡”这类正确废话，请直接输出：1.【核心相关性】找出影响综合状态(x/5)与异常体征的最大正向/负向变量；2.【隐性失衡点】指出恢复、营养结构或负荷节奏的失衡；3.【下周期 1~2 个最小可行微调】。';
+        } else if (lens === 'cut') {
+          prompt = '请聚焦“减脂与肌肉线条保持”，重点分析午晚饭饱腹感(过量/适中)、外卖、20:30后晚食、蔬菜(x/4)与蛋白(x/3)结构、含糖饮品及运动良性刺激频率之间的协同或冲突，给出 2 条高性价比调整建议。';
+        } else {
+          prompt = '请作为“作息与精力排雷专家”，重点追踪 0 点后入睡、睡眠时长、恢复极差(1/3)、14点/18点后咖啡因摄取、以及生理释放事后透支与次日异常体征(大脑起雾/水肿/发虚)的因果链，给出止损红线。';
+        }
+
+        const lines = [
+          `# Loody 标准化身体状态数据包（${a.start} 至 ${a.end}）`,
+          '',
+          '## 0. 给 AI 的分析指令',
+          prompt,
+          '',
+          '## 1. 机体基线',
+          `- 身高：${p.height || '-'}cm ｜ 年龄：${p.age || '-'} ｜ 最新体重：${lw ? lw.value.toFixed(1) + 'kg (' + lw.date + ')' : '未记'}${bmi ? ' ｜ BMI：' + bmi : ''}`,
+          `- 现阶段目标：${p.goal || '未填'}`,
+          `- 敏感体质/忌口：${p.sensitivities || '无'}`,
+          '',
+          '## 2. 周期量化汇总（程序预计算）',
+          `- 记录完整度：${a.recs.length}/${a.span} 天`,
+          `- 睡眠恢复：均值 ${a.sleepAvg !== null ? a.sleepAvg.toFixed(1) + 'h' : '-'} ｜ 0点后入睡 ${a.afterMidN} 次 ｜ 恢复极差(1/3) ${a.poorWakeN} 天`,
+          `- 营养结构：蔬菜达标率 ${a.vegPassRate !== null ? a.vegPassRate + '%' : '-'} (均分 ${a.vegAvg !== null ? a.vegAvg.toFixed(1) + '/4' : '-'}) ｜ 蛋白均分 ${a.proAvg !== null ? a.proAvg.toFixed(1) + '/3' : '-'}`,
+          `- 饮食负荷：高油高钠 ${a.highOilN} 天 ｜ 晚饭过量 ${a.dinnerOverN} 次 ｜ 20:30后晚食 ${a.lateDinnerN} 次 ｜ 外卖 ${a.takeoutN} 顿`,
+          `- 饮品液体：日均 ${a.fluidAvg !== null ? a.fluidAvg + ' ml' : '-'} ｜ 含糖饮品 ${a.sugaryN} 杯 ｜ 午后/晚间咖啡因 ${a.cafAfternoonN}/${a.cafNightN} 天`,
+          `- 运动负荷：总计 ${a.exDays} 天 ｜ 良性刺激(3/4) ${a.exGoodN} 次 ｜ 过度疲劳(4/4) ${a.exOverN} 次`,
+          `- 综合状态：均分 ${a.scoreAvg !== null ? a.scoreAvg.toFixed(1) + '/5' : '-'} ｜ 正向体征高频：${topStr(a.goodMap)} ｜ 异常体征高频：${topStr(a.badMap)}`,
+          `- 航行记录：单人起飞 ${a.soloN} 次 / 双人实战 ${a.duoN} 次（正向放松 ${a.flRelax} 天，精力透支 ${a.flDrain} 天）`,
+          '',
+          '## 3. 明细数据'
+        ];
+
+        if (a.span <= 14) {
+          lines.push('| 日期 | 睡眠与恢复 | 饮食结构与负荷 | 饮品与提神 | 运动与负荷 | 综合状态与体征 | 航行记录 | 备注 |');
+          lines.push('|---|---|---|---|---|---|---|---|');
+          if (!a.recs.length) {
+            lines.push('| 暂无记录 | - | - | - | - | - | - | - |');
+          } else {
+            a.recs.forEach(({ dk, rec }) => {
+              const sl = [
+                rec.sleep.hours !== null ? `${Number(rec.sleep.hours).toFixed(1)}h` : '',
+                rec.sleep.bedtime ? `入睡:${rec.sleep.bedtime}` : '',
+                rec.sleep.wake ? `恢复:${tr(WAKE_OPTS, rec.sleep.wake)}` : ''
+              ].filter(Boolean).join(', ') || '-';
+
+              const mParts = [];
+              if (rec.meals.lunch.cats.length) {
+                const lMeta = [rec.meals.lunch.fullness ? tr(FULLNESS_OPTS, rec.meals.lunch.fullness) : '', rec.meals.lunch.takeout ? '外卖' : ''].filter(Boolean).join('/');
+                mParts.push(`午[${rec.meals.lunch.cats.join('+')}${lMeta ? ',' + lMeta : ''}]`);
+              }
+              if (rec.meals.dinner.cats.length) {
+                const dMeta = [rec.meals.dinner.fullness ? tr(FULLNESS_OPTS, rec.meals.dinner.fullness) : '', rec.meals.dinner.lateDinner ? '20:30后' : '', rec.meals.dinner.takeout ? '外卖' : ''].filter(Boolean).join('/');
+                mParts.push(`晚[${rec.meals.dinner.cats.join('+')}${dMeta ? ',' + dMeta : ''}]`);
+              }
+              if (rec.meals.veg) mParts.push(`菜:${tr(VEG_OPTS, rec.meals.veg)}`);
+              if (rec.meals.protein) mParts.push(`蛋白:${tr(PROTEIN_OPTS, rec.meals.protein)}`);
+              if (rec.meals.oil) mParts.push(`油盐:${tr(OIL_OPTS, rec.meals.oil)}`);
+              const mealStr = mParts.join('；') || '-';
+
+              const ml = totalMl(rec.drinks.items);
+              const drStr = ml > 0
+                ? `${ml}ml${rec.drinks.caffeineTime ? ' (最晚提神:' + rec.drinks.caffeineTime + ')' : ''}`
+                : '-';
+
+              const exStr = rec.exercise.types.length
+                ? `${rec.exercise.types.join('+')}${rec.exercise.duration ? ' ' + rec.exercise.duration : ''}${rec.exercise.feeling ? ' ' + tr(EX_FEELS, rec.exercise.feeling) : ''}`
+                : '-';
+
+              const stParts = [];
+              if (rec.status.tier) stParts.push(tr(STATUS_TIERS, rec.status.tier));
+              if (rec.status.goodTags.length) stParts.push(`正向体征[${rec.status.goodTags.join(',')}]`);
+              if (rec.status.badTags.length) stParts.push(`异常体征[${rec.status.badTags.join(',')}]`);
+              const stStr = stParts.join(' ') || '-';
+
+              const flStr = rec.flight && rec.flight.mode !== 'none'
+                ? `${rec.flight.mode === 'solo' ? '单人起飞' : '双人实战'}×${rec.flight.count || 1}${rec.flight.feeling ? '(' + tr(FLIGHT_FEELS, rec.flight.feeling) + ')' : ''}`
+                : '-';
+
+              lines.push(`| ${dk.slice(5)} | ${sl} | ${mealStr} | ${drStr} | ${exStr} | ${stStr} | ${flStr} | ${(rec.status.memo || '-').replace(/\|/g, '｜')} |`);
+            });
+          }
+        } else {
+          const byMonth = a.span > 60;
+          lines.push(`### ${byMonth ? '按月' : '按周'}量化趋势（>${a.span > 60 ? 60 : 14}天自动聚合）`);
+          lines.push(`| ${byMonth ? '月份' : '周区间'} | 已记 | 睡眠均值 | 蔬菜均分 | 运动 | 状态均分 | 航行(单/实) |`);
+          lines.push('|---|---|---|---|---|---|---|');
+
+          const groups = new Map();
+          a.recs.forEach(({ dk, rec }) => {
+            let key = dk.slice(0, 7);
+            if (!byMonth) {
+              const d = parseDate(dk);
+              const mon = addDays(dk, -((d.getDay() + 6) % 7));
+              key = `${mon.slice(5)}~${addDays(mon, 6).slice(5)}`;
+            }
+            if (!groups.has(key)) groups.set(key, []);
+            groups.get(key).push({ dk, rec });
+          });
+
+          groups.forEach((arr, label) => {
+            let sS = 0, sN = 0, vS = 0, vN = 0, ex = 0, scS = 0, scN = 0, so = 0, du = 0;
+            arr.forEach(({ rec }) => {
+              if (rec.sleep.hours !== null) { sS += Number(rec.sleep.hours); sN++; }
+              const vv = valOf(VEG_OPTS, rec.meals.veg);
+              if (vv !== null) { vS += vv; vN++; }
+              if (rec.exercise.types.some((t) => t !== '没动')) ex++;
+              const sv = valOf(STATUS_TIERS, rec.status.tier);
+              if (sv !== null) { scS += sv; scN++; }
+              if (rec.flight && rec.flight.mode === 'solo') so += (rec.flight.count || 1);
+              if (rec.flight && rec.flight.mode === 'duo') du += (rec.flight.count || 1);
+            });
+            lines.push(`| ${label} | ${arr.length}天 | ${sN ? (sS / sN).toFixed(1) + 'h' : '-'} | ${vN ? (vS / vN).toFixed(1) + '/4' : '-'} | ${ex}天 | ${scN ? (scS / scN).toFixed(1) + '/5' : '-'} | ${so}/${du} |`);
+          });
+
+          if (a.highs.length) {
+            lines.push('', '### 极佳状态高光日 (5/5)');
+            a.highs.slice(-4).forEach(({ dk, rec }) => {
+              lines.push(`- [${dk} ${tr(STATUS_TIERS, rec.status.tier)}] 睡${rec.sleep.hours ?? '-'}h(${rec.sleep.bedtime || '-'}), 菜:${tr(VEG_OPTS, rec.meals.veg)}, 运动:${rec.exercise.types.join('+') || '-'}, 正向体征[${rec.status.goodTags.join(',') || '-'}]`);
+            });
+          }
+          if (a.lows.length) {
+            lines.push('', '### 低谷异常日清单 (≤2/5)');
+            a.lows.slice(-8).forEach(({ dk, rec }) => {
+              lines.push(`- [${dk} ${tr(STATUS_TIERS, rec.status.tier)}] 睡${rec.sleep.hours ?? '-'}h(${rec.sleep.bedtime || '-'}, 恢复:${tr(WAKE_OPTS, rec.sleep.wake)}), 提神:${rec.drinks.caffeineTime || '-'}, 异常体征[${rec.status.badTags.join(',') || '-'}]${rec.status.memo ? '｜' + rec.status.memo : ''}`);
+            });
+          }
+        }
+        return lines.join('\n');
+      }
+
+      function renderReview() {
+        document.querySelectorAll('#rev-presets button').forEach((b) => b.classList.toggle('active', b.dataset.preset === ui.revPreset));
+        document.getElementById('rev-start').value = ui.revStart;
+        document.getElementById('rev-end').value = ui.revEnd;
+        document.querySelectorAll('#ai-lens-row button').forEach((b) => b.classList.toggle('active', b.dataset.lens === ui.aiLens));
+
+        const a = computeStats(ui.revStart, ui.revEnd);
+        document.getElementById('kpi-sleep').textContent = a.sleepAvg !== null ? `${a.sleepAvg.toFixed(1)} h` : '--';
+        document.getElementById('kpi-sleep-sub').textContent = `0点后 ${a.afterMidN} 次 · 极差 ${a.poorWakeN} 天`;
+        document.getElementById('kpi-score').textContent = a.scoreAvg !== null ? `${a.scoreAvg.toFixed(1)} / 5` : '--';
+        document.getElementById('kpi-score-sub').textContent = `已记 ${a.recs.length}/${a.span} 天`;
+        document.getElementById('kpi-veg').textContent = a.vegPassRate !== null ? `${a.vegPassRate}%` : '--';
+        document.getElementById('kpi-veg-sub').textContent = a.vegAvg !== null ? `均分 ${a.vegAvg.toFixed(1)} / 4` : '暂无记录';
+        document.getElementById('kpi-ex').textContent = `${a.exDays} 次`;
+        document.getElementById('kpi-ex-sub').textContent = `良性 ${a.exGoodN} · 过载 ${a.exOverN}`;
+        document.getElementById('kpi-fluid').textContent = a.fluidAvg !== null ? `${a.fluidAvg} ml` : '--';
+        document.getElementById('kpi-fluid-sub').textContent = `18点后提神 ${a.cafNightN} 天`;
+        document.getElementById('kpi-flight').textContent = `${a.soloN} / ${a.duoN}`;
+
+        const board = document.getElementById('rev-heatmap');
+        board.innerHTML = '';
+
+        if (a.span <= 14) {
+          const grid = document.createElement('div');
+          grid.className = 'short-dist';
+          a.all.forEach((dk) => {
+            const rec = state.records[dk];
+            const has = dayHasData(rec);
+            const tier = has ? STATUS_TIERS.find((t) => t.label === rec.status.tier) : null;
+            const c = document.createElement('button');
+            c.type = 'button';
+            c.className = 'dist-card';
+            c.innerHTML = `
+              <div class="dist-top"><span>${dk.slice(5)} ${wkText(dk)}</span><span class="s-dot ${tier ? tier.dot : ''}"></span></div>
+              <div style="font-weight:600;font-size:12.5px;">${has ? (tier ? `${tier.val}/5 ${tier.label}` : '已记录') : '未记录'}</div>
+              <div class="kpi-sub">睡 ${has && rec.sleep.hours !== null ? Number(rec.sleep.hours).toFixed(1) + 'h' : '-'} · 饮 ${has ? totalMl(rec.drinks.items) + 'ml' : '-'}</div>
+            `;
+            c.addEventListener('click', () => jumpDate(dk));
+            grid.appendChild(c);
+          });
+          board.appendChild(grid);
+        } else {
+          const months = new Map();
+          a.all.forEach((dk) => {
+            const ym = dk.slice(0, 7);
+            if (!months.has(ym)) months.set(ym, []);
+            months.get(ym).push(dk);
+          });
+          months.forEach((dates, ym) => {
+            const [y, m] = ym.split('-');
+            const block = document.createElement('div');
+            block.className = 'month-block';
+            block.innerHTML = `<div class="month-title">${y}年${Number(m)}月</div>`;
+            const row = document.createElement('div');
+            row.className = 'heat-row';
+            dates.forEach((dk) => {
+              const rec = state.records[dk];
+              const has = dayHasData(rec);
+              const tier = has ? STATUS_TIERS.find((t) => t.label === rec.status.tier) : null;
+              const cell = document.createElement('button');
+              cell.type = 'button';
+              cell.className = 'heat-day ' + (has ? (tier ? tier.cls : 'tier-rec') : '');
+              cell.textContent = String(Number(dk.slice(8)));
+              cell.title = `${dk} ${has ? (tier ? tier.ai : '已记') : '未记'}`;
+              cell.addEventListener('click', () => jumpDate(dk));
+              row.appendChild(cell);
+            });
+            block.appendChild(row);
+            board.appendChild(block);
+          });
+        }
+
+        document.getElementById('ai-mode-hint').textContent = a.span <= 14
+          ? `区间 ${a.span} 天：输出标准化逐日 Markdown 表`
+          : `区间 ${a.span} 天：自动折叠为${a.span > 60 ? '按月' : '按周'}量化趋势 + 异常日清单`;
+        document.getElementById('ai-preview').textContent = buildStandardizedReport(a, ui.aiLens);
+      }
+
+      function jumpDate(dk) {
+        const d = parseDate(dk);
+        ui.date = dk;
+        ui.calY = d.getFullYear();
+        ui.calM = d.getMonth();
+        ui.focusMod = 'all';
+        switchTab('today');
+      }
+
+      // =========================================================================
+      // 10. PAGE 3: 我的（Hub + 4 个二级子页面）
+      // =========================================================================
+      function renderProfile() {
+        const s = ui.profSub;
+        document.getElementById('prof-hub').classList.toggle('hidden', s !== null);
+        document.getElementById('sub-body').classList.toggle('hidden', s !== 'body');
+        document.getElementById('sub-tags').classList.toggle('hidden', s !== 'tags');
+        document.getElementById('sub-theme').classList.toggle('hidden', s !== 'theme');
+        document.getElementById('sub-backup').classList.toggle('hidden', s !== 'backup');
+
+        if (s === null) renderProfHub();
+        if (s === 'body') renderSubBody();
+        if (s === 'tags') renderSubTags();
+        if (s === 'theme') renderSubTheme();
+        if (s === 'backup') renderSubBackup();
+      }
+
+      function renderProfHub() {
+        const p = state.profile;
+        const asc = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
+        const lw = asc.length ? asc[asc.length - 1] : null;
+        const bmi = (p.height && lw) ? (lw.value / Math.pow(p.height / 100, 2)).toFixed(1) : '--';
+        const days = Object.keys(state.records).filter((dk) => dayHasData(state.records[dk])).length;
+
+        document.getElementById('hub-glass-logo').innerHTML = buildGlassLogoSVG(state.theme, 'hub');
+        document.getElementById('hub-nick').textContent = p.nick || 'Loody 机体档案';
+        document.getElementById('hub-theme-tag').textContent = `${THEMES[state.theme].name} · ${state.mode === 'dark' ? '深色' : '浅色'}`;
+        document.getElementById('hub-goal').textContent = p.goal ? `目标：${p.goal}` : '未设定目标';
+        document.getElementById('hub-height').textContent = p.height ? `${p.height} cm` : '--';
+        document.getElementById('hub-weight').textContent = lw ? `${lw.value.toFixed(1)} kg` : '--';
+        document.getElementById('hub-bmi').textContent = bmi;
+        document.getElementById('hub-days').textContent = `${days} 天`;
+
+        const entries = [
+          { key: 'body',   icon: 'navProfile', title: '我的身体档案',       sub: '身高、年龄、核心目标、敏感体质与体重折线' },
+          { key: 'tags',   icon: 'sliders',    title: '打卡模块与标签设置', sub: '开关模块（含航行）、白水容量、自定义标签' },
+          { key: 'theme',  icon: 'palette',    title: '外观与配色',         sub: '4 套官方玻璃 Logo 主题与浅/深色模式切换' },
+          { key: 'backup', icon: 'cloud',      title: '数据备份与云同步',   sub: '本地 JSON 导出导入、重置示例、云同步预留' }
+        ];
+        const menu = document.getElementById('prof-menu');
+        menu.innerHTML = '';
+        entries.forEach((e) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'menu-item';
+          b.innerHTML = `
+            <div class="menu-left">
+              <div class="menu-icon-box">${icon(e.icon)}</div>
+              <div>
+                <div class="menu-title">${e.title}</div>
+                <div class="menu-sub">${e.sub}</div>
+              </div>
+            </div>
+            <span style="color:var(--faint);">${icon('chevRight')}</span>
+          `;
+          b.addEventListener('click', () => { ui.profSub = e.key; renderProfile(); });
+          menu.appendChild(b);
+        });
+      }
+
+      function renderSubBody() {
+        document.getElementById('p-nick').value = state.profile.nick || '';
+        document.getElementById('p-height').value = state.profile.height || '';
+        document.getElementById('p-age').value = state.profile.age || '';
+        document.getElementById('p-goal').value = state.profile.goal || '';
+        document.getElementById('p-sens').value = state.profile.sensitivities || '';
+        const dIn = document.getElementById('w-date');
+        if (!dIn.value) dIn.value = todayKey();
+
+        const asc = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
+        const delta = document.getElementById('w-delta');
+        if (asc.length >= 2) {
+          const diff = asc[asc.length - 1].value - asc[0].value;
+          delta.textContent = `${asc[0].value.toFixed(1)} → ${asc[asc.length - 1].value.toFixed(1)} kg (${diff >= 0 ? '+' : ''}${diff.toFixed(1)})`;
+        } else {
+          delta.textContent = `${asc.length} 笔`;
+        }
+
+        const sp = document.getElementById('w-sparkline');
+        if (asc.length < 2) {
+          sp.innerHTML = '<div class="meta" style="text-align:center;padding:10px 0;">记录 2 笔以上体重后显示趋势线</div>';
+        } else {
+          const W = 500, H = 90, px = 26, py = 14;
+          const vals = asc.map((w) => Number(w.value));
+          const minV = Math.min(...vals), maxV = Math.max(...vals);
+          const span = Math.max(0.4, maxV - minV);
+          const pts = asc.map((w, i) => ({
+            x: px + (i / (asc.length - 1)) * (W - px * 2),
+            y: H - py - ((Number(w.value) - minV) / span) * (H - py * 2),
+            w
+          }));
+          const poly = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+          const dots = pts.map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="var(--card)" stroke="var(--accent)" stroke-width="1.8"><title>${p.w.date}: ${p.w.value}kg</title></circle>`).join('');
+          sp.innerHTML = `
+            <svg viewBox="0 0 ${W} ${H}" width="100%" height="90" style="display:block;">
+              <line x1="${px}" y1="${py}" x2="${W - px}" y2="${py}" stroke="var(--border)" stroke-dasharray="3 3"/>
+              <line x1="${px}" y1="${H - py}" x2="${W - px}" y2="${H - py}" stroke="var(--border)" stroke-dasharray="3 3"/>
+              <polyline fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${poly}"/>
+              ${dots}
+              <text x="${px}" y="10" font-size="10" fill="var(--muted)">${maxV.toFixed(1)} kg</text>
+              <text x="${px}" y="${H - 2}" font-size="10" fill="var(--muted)">${minV.toFixed(1)} kg</text>
+            </svg>
+          `;
+        }
+
+        const list = document.getElementById('w-list');
+        list.innerHTML = '';
+        [...asc].reverse().forEach((w) => {
+          const row = document.createElement('div');
+          row.className = 'list-row';
+          row.innerHTML = `<span><strong>${Number(w.value).toFixed(1)} kg</strong><span class="meta" style="margin-left:8px;">${w.date}</span></span>`;
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'btn btn-sm';
+          del.textContent = '删除';
+          del.addEventListener('click', () => {
+            state.weights = state.weights.filter((x) => x.id !== w.id);
+            saveState();
+            renderSubBody();
+          });
+          row.appendChild(del);
+          list.appendChild(row);
+        });
+      }
+
+      function renderSubTags() {
+        const modBox = document.getElementById('cfg-mod-toggles');
+        modBox.innerHTML = '';
+        MODULES.forEach((m) => {
+          const row = document.createElement('div');
+          row.className = 'list-row';
+          row.innerHTML = `<span style="display:inline-flex;align-items:center;gap:7px;font-weight:500;">${icon(m.icon, 'ico-sm')}${m.label}${m.independent ? '（独立模块）' : ''}</span>`;
+          const chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.checked = Boolean(state.config.modules[m.key]);
+          chk.style.cssText = 'width:16px;height:16px;cursor:pointer;';
+          chk.addEventListener('change', () => {
+            state.config.modules[m.key] = chk.checked;
+            saveState();
+            toast(`${chk.checked ? '已开启' : '已隐藏'}「${m.label}」`);
+          });
+          row.appendChild(chk);
+          modBox.appendChild(row);
+        });
+
+        document.getElementById('cfg-w-s').value = state.config.waterMl.small;
+        document.getElementById('cfg-w-l').value = state.config.waterMl.large;
+        document.getElementById('cfg-w-b').value = state.config.waterMl.bottle;
+
+        document.querySelectorAll('#cfg-tag-tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tgroup === ui.cfgTagGroup));
+        const list = document.getElementById('cfg-tag-list');
+        list.innerHTML = '';
+        const arr = state.config.tags[ui.cfgTagGroup];
+        arr.forEach((lbl) => {
+          const fixed = (ui.cfgTagGroup === 'meals' && lbl === '没吃') || (ui.cfgTagGroup === 'exercise' && lbl === '没动');
+          const row = document.createElement('div');
+          row.className = 'list-row';
+          row.innerHTML = `<span style="font-weight:500;">${lbl}</span>`;
+          if (!fixed) {
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'btn btn-sm';
+            del.textContent = '删除';
+            del.addEventListener('click', () => {
+              state.config.tags[ui.cfgTagGroup] = arr.filter((x) => x !== lbl);
+              saveState();
+              renderSubTags();
+            });
+            row.appendChild(del);
+          } else {
+            row.innerHTML += '<span class="meta">保留项</span>';
+          }
+          list.appendChild(row);
+        });
+      }
+
+      function renderSubTheme() {
+        document.querySelectorAll('#mode-switch-row button').forEach((b) => {
+          b.classList.toggle('active', b.dataset.modePick === state.mode);
+        });
+
+        const grid = document.getElementById('theme-grid');
+        grid.innerHTML = '';
+        Object.values(THEMES).forEach((t) => {
+          const act = state.theme === t.id;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'theme-card' + (act ? ' active' : '');
+          const dots = t.swatches.map((c) => `<span class="swatch-dot" style="background:${c};"></span>`).join('');
+          card.innerHTML = `
+            <div class="theme-thumb">${buildGlassLogoSVG(t.id, 'th' + t.id)}</div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:600;font-size:13.5px;">${t.name}${act ? ' · 当前' : ''}</div>
+              <div class="meta" style="margin-top:2px;">${t.desc}</div>
+              <div class="swatch-row">${dots}</div>
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            state.theme = t.id;
+            saveState();
+            applyTheme(true);
+            renderSubTheme();
+            toast(`已切换至「${t.name}」`);
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      function renderSubBackup() {
+        ui.confirmReset = false;
+        ui.confirmClear = false;
+        document.getElementById('btn-reset-demo').textContent = '重置 32 天示例数据';
+        document.getElementById('btn-clear-all').textContent = '清空全部数据';
+        document.getElementById('sync-url').value = state.cloud.url || '';
+        document.getElementById('sync-key').value = state.cloud.key || '';
+      }
+
+      // =========================================================================
+      // 11. 剪贴板复制与事件绑定
+      // =========================================================================
+      function copyText(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) return Promise.resolve(true);
+        } catch (e) { /* fallback */ }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
+        }
+        return Promise.resolve(false);
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('.nav-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            if (b.dataset.tab === 'profile') ui.profSub = null;
+            switchTab(b.dataset.tab);
+          });
+        });
+
+        // 顶栏浅/深色切换
+        document.getElementById('btn-mode-toggle').addEventListener('click', () => {
+          state.mode = state.mode === 'dark' ? 'light' : 'dark';
+          saveState();
+          applyTheme(false);
+          if (ui.tab === 'profile') renderProfile();
+          toast(`已切换至${state.mode === 'dark' ? '深色' : '浅色'}模式`);
+        });
+
+        // 日期展开与月历
+        document.getElementById('btn-month-toggle').addEventListener('click', () => {
+          ui.calOpen = !ui.calOpen;
+          if (ui.calOpen) {
+            const d = parseDate(ui.date);
+            ui.calY = d.getFullYear();
+            ui.calM = d.getMonth();
+          }
+          renderDateBar();
+        });
+
+        const goToday = () => {
+          const cur = todayKey();
+          const d = parseDate(cur);
+          ui.date = cur;
+          ui.calY = d.getFullYear();
+          ui.calM = d.getMonth();
+          ui.openDrink = null;
+          renderToday();
+        };
+        document.getElementById('btn-back-today').addEventListener('click', goToday);
+        document.getElementById('cal-today-btn').addEventListener('click', goToday);
+
+        document.getElementById('cal-prev-m').addEventListener('click', () => {
+          ui.calM--;
+          if (ui.calM < 0) { ui.calM = 11; ui.calY--; }
+          renderCalGrid();
+        });
+        document.getElementById('cal-next-m').addEventListener('click', () => {
+          ui.calM++;
+          if (ui.calM > 11) { ui.calM = 0; ui.calY++; }
+          renderCalGrid();
+        });
+        document.getElementById('cal-y-sel').addEventListener('change', (e) => { ui.calY = Number(e.target.value); renderCalGrid(); });
+        document.getElementById('cal-m-sel').addEventListener('change', (e) => { ui.calM = Number(e.target.value); renderCalGrid(); });
+
+        document.getElementById('btn-exit-focus').addEventListener('click', () => { ui.focusMod = 'all'; renderToday(); });
+
+        // 睡眠滑块
+        document.getElementById('sleep-slider').addEventListener('input', (e) => {
+          const v = parseFloat(e.target.value);
+          mutateRec(ui.date, (r) => { r.sleep.hours = v; });
+          renderSleep(getRec(ui.date));
+          renderDateBar();
+          renderQuickNavAndLayout(getRec(ui.date));
+        });
+        document.getElementById('btn-sleep-clear').addEventListener('click', () => {
+          mutateRec(ui.date, (r) => { r.sleep.hours = null; });
+          renderToday();
+        });
+
+        // 状态备注
+        document.getElementById('input-memo').addEventListener('input', (e) => {
+          const v = e.target.value;
+          mutateRec(ui.date, (r) => { r.status.memo = v; });
+          renderDateBar();
+          renderQuickNavAndLayout(getRec(ui.date));
+        });
+
+        // 航行次数
+        document.getElementById('btn-flight-plus').addEventListener('click', () => {
+          mutateRec(ui.date, (r) => { r.flight.count = (r.flight.count || 1) + 1; });
+          renderToday();
+        });
+        document.getElementById('btn-flight-reset').addEventListener('click', () => {
+          mutateRec(ui.date, (r) => { r.flight.count = 1; });
+          renderToday();
+        });
+
+        // 今日收工轻反馈
+        document.getElementById('btn-finish-day').addEventListener('click', () => {
+          saveState();
+          ui.focusMod = 'all';
+          renderToday();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          toast(`${ui.date} 记录已归档`);
+        });
+
+        // 复盘页
+        document.querySelectorAll('#rev-presets button').forEach((b) => b.addEventListener('click', () => applyRevPreset(b.dataset.preset)));
+        const onDateChange = () => {
+          const s = document.getElementById('rev-start').value;
+          const e = document.getElementById('rev-end').value;
+          if (!s || !e) return;
+          ui.revPreset = 'custom';
+          ui.revStart = s <= e ? s : e;
+          ui.revEnd = s <= e ? e : s;
+          renderReview();
+        };
+        document.getElementById('rev-start').addEventListener('change', onDateChange);
+        document.getElementById('rev-end').addEventListener('change', onDateChange);
+
+        document.querySelectorAll('#ai-lens-row button').forEach((b) => {
+          b.addEventListener('click', () => { ui.aiLens = b.dataset.lens; renderReview(); });
+        });
+
+        document.getElementById('btn-copy-ai').addEventListener('click', () => {
+          copyText(document.getElementById('ai-preview').textContent).then((ok) => {
+            toast(ok ? '已复制标准化 Markdown 报告，直接粘贴给 AI 即可' : '复制受限，请手动全选复制');
+          });
+        });
+
+        // 我的：返回与表单
+        document.querySelectorAll('.btn-back-hub').forEach((b) => {
+          b.addEventListener('click', () => { ui.profSub = null; renderProfile(); });
+        });
+
+        const bindP = (id, key, num) => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            const v = e.target.value.trim();
+            state.profile[key] = num ? (v ? Number(v) : '') : v;
+            saveState();
+          });
+        };
+        bindP('p-nick', 'nick', false);
+        bindP('p-height', 'height', true);
+        bindP('p-age', 'age', true);
+        bindP('p-goal', 'goal', false);
+        bindP('p-sens', 'sensitivities', false);
+
+        document.getElementById('btn-w-add').addEventListener('click', () => {
+          const dk = document.getElementById('w-date').value || todayKey();
+          const v = parseFloat(document.getElementById('w-val').value);
+          if (isNaN(v) || v < 25 || v > 250) return toast('请输入有效体重');
+          state.weights.push({ id: 'w_' + Date.now(), date: dk, value: v });
+          document.getElementById('w-val').value = '';
+          saveState();
+          renderSubBody();
+          toast(`已记体重 ${v.toFixed(1)} kg`);
+        });
+
+        const bindW = (id, key) => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            const v = parseInt(e.target.value, 10);
+            if (!isNaN(v) && v >= 50 && v <= 2000) { state.config.waterMl[key] = v; saveState(); }
+          });
+        };
+        bindW('cfg-w-s', 'small');
+        bindW('cfg-w-l', 'large');
+        bindW('cfg-w-b', 'bottle');
+
+        document.querySelectorAll('#cfg-tag-tabs button').forEach((b) => {
+          b.addEventListener('click', () => { ui.cfgTagGroup = b.dataset.tgroup; renderSubTags(); });
+        });
+
+        document.getElementById('btn-tag-add').addEventListener('click', () => {
+          const inp = document.getElementById('cfg-tag-input');
+          const val = inp.value.trim();
+          if (!val) return toast('请输入标签名');
+          const arr = state.config.tags[ui.cfgTagGroup];
+          if (arr.includes(val)) return toast('该标签已存在');
+          const lastFixed = (ui.cfgTagGroup === 'meals' && arr[arr.length - 1] === '没吃') || (ui.cfgTagGroup === 'exercise' && arr[arr.length - 1] === '没动');
+          if (lastFixed) arr.splice(arr.length - 1, 0, val);
+          else arr.push(val);
+          inp.value = '';
+          saveState();
+          renderSubTags();
+          toast(`已添加「${val}」`);
+        });
+
+        // 外观子页：浅/深色切换
+        document.querySelectorAll('#mode-switch-row button').forEach((b) => {
+          b.addEventListener('click', () => {
+            state.mode = b.dataset.modePick;
+            saveState();
+            applyTheme(false);
+            renderSubTheme();
+            toast(`已切换至${state.mode === 'dark' ? '深色' : '浅色'}模式`);
+          });
+        });
+
+        // 备份与重置
+        document.getElementById('btn-export').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `loody-v05-${todayKey()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          toast('已导出 JSON 备份');
+        });
+
+        document.getElementById('in-import').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const p = JSON.parse(String(reader.result));
+              if (!p || !p.records || !p.profile) return toast('文件格式不匹配');
+              state = p;
+              if (!THEMES[state.theme]) state.theme = '05';
+              if (state.mode !== 'dark' && state.mode !== 'light') state.mode = 'light';
+              if (!state.config) state.config = defaultConfig();
+              if (!state.weights) state.weights = [];
+              if (!state.cloud) state.cloud = { url: '', key: '' };
+              saveState();
+              applyTheme(true);
+              renderProfile();
+              toast('已恢复本地备份');
+            } catch (err) {
+              toast('JSON 解析失败');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('btn-reset-demo').addEventListener('click', (e) => {
+          if (!ui.confirmReset) {
+            ui.confirmReset = true;
+            ui.confirmClear = false;
+            document.getElementById('btn-clear-all').textContent = '清空全部数据';
+            e.target.textContent = '再次点击确认重置';
+            return;
+          }
+          const curTheme = state.theme, curMode = state.mode;
+          state = buildDemoState();
+          state.theme = curTheme;
+          state.mode = curMode;
+          saveState();
+          renderSubBackup();
+          toast('已重置 32 天示例数据');
+        });
+
+        document.getElementById('btn-clear-all').addEventListener('click', (e) => {
+          if (!ui.confirmClear) {
+            ui.confirmClear = true;
+            ui.confirmReset = false;
+            document.getElementById('btn-reset-demo').textContent = '重置 32 天示例数据';
+            e.target.textContent = '再次点击确认清空';
+            return;
+          }
+          state = {
+            theme: state.theme,
+            mode: state.mode,
+            profile: { nick: 'Loody 机体档案', height: '', age: '', goal: '', sensitivities: '' },
+            weights: [],
+            config: defaultConfig(),
+            cloud: state.cloud,
+            records: {}
+          };
+          saveState();
+          renderSubBackup();
+          toast('已清空全部记录');
+        });
+
+        document.getElementById('sync-url').addEventListener('input', (e) => { state.cloud.url = e.target.value; saveState(); });
+        document.getElementById('sync-key').addEventListener('input', (e) => { state.cloud.key = e.target.value; saveState(); });
+      }
+
+      // 启动
+      state = loadState();
+      mountIcons();
+      applyTheme(true);
+      bindEvents();
+      switchTab('today');
+    })();
+  </script>
+</body>
+</html>
