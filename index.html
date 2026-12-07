@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Loody · 个人身体节律</title>
   <meta id="dynamic-theme-color" name="theme-color" content="#F3F7F8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta id="dynamic-status-bar" name="apple-mobile-web-app-status-bar-style" content="default" />
   <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="" />
   <link id="dynamic-apple-icon" rel="apple-touch-icon" href="" />
   <style>
     /* ==========================================================================
-       Loody v1.1 Design Tokens — 低饱和克制质感 · 浅/深色全栈适配
+       Loody v1.1.1 Design Tokens — 低饱和克制质感 · 浅/深色全栈适配
        ========================================================================== */
     :root {
       color-scheme: light;
@@ -71,10 +74,15 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+    html {
+      min-height: 100%;
+      background-color: var(--bg);
+    }
+
     html, body {
       margin: 0;
       padding: 0;
-      background: var(--bg);
+      background-color: var(--bg);
       color: var(--ink);
       font-family: var(--font);
       font-size: 14px;
@@ -82,12 +90,15 @@
       overflow-x: hidden;
       font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
-      transition: background 0.25s ease, color 0.25s ease;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
       background-image: radial-gradient(ellipse 95% 42% at 50% -6%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 72%);
-      background-attachment: fixed;
+      background-repeat: no-repeat;
     }
 
     button, input, select, textarea {
@@ -255,31 +266,29 @@
     @media (min-width: 768px) { .kbd-btn { display: inline-flex; } }
 
     .app-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
       max-width: 1120px;
       width: 100%;
       margin: 0 auto;
-      padding: 10px 14px calc(84px + env(safe-area-inset-bottom));
+      padding: 10px 14px calc(82px + env(safe-area-inset-bottom));
     }
     @media (min-width: 768px) {
       .app-main { padding: 18px 22px 104px; }
     }
 
-    /* 手机端首页磁贴态：纯 Flex 弹性一屏贴合（自动适配灵动岛与微实验条） */
+    /* 手机端「今日」页（含磁贴态与单卡展开态）自然撑满视口，底部控制条稳稳落在 Dock 上方，消除大块空洞 */
     @media (max-width: 767px) {
-      body.today-tiles-fit {
-        min-height: 100dvh;
-        display: flex;
-        flex-direction: column;
-      }
-      body.today-tiles-fit .app-main {
+      #page-today {
         flex: 1;
         display: flex;
         flex-direction: column;
+      }
+      #page-today .cmd-bar {
+        margin-top: auto;
       }
       body.today-tiles-fit #page-today.tiles-mode {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
         justify-content: space-between;
       }
       body.today-tiles-fit #page-today.tiles-mode .bento-tiles {
@@ -474,7 +483,8 @@
       .pill-sm { min-height: 36px; padding: 7px 12px; font-size: 12.5px; }
       .pill-row { gap: 8px; }
       .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 12.5px; }
-      .input, .select { min-height: 40px; font-size: 14px; }
+      /* 16px 彻底防止 iOS Safari 聚焦输入框时强制放大整个页面 */
+      .input, .select, textarea.input { min-height: 42px; font-size: 16px; }
       .ledger-chip { min-height: 34px; padding: 6px 11px; }
       .water-btn { min-height: 52px; }
       .preset-btn { min-height: 44px; padding: 9px 12px; }
@@ -807,11 +817,9 @@
       filter: drop-shadow(0 3px 6px rgba(10, 28, 36, 0.12));
     }
     .card-hero-mini svg, .card-hero-mini img { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .card-hero-mini.is-line-art path,
-    .card-hero-mini.is-line-art circle,
-    .card-hero-mini.is-line-art ellipse {
+    .card-hero-mini.is-line-art [stroke] {
       vector-effect: non-scaling-stroke;
-      stroke-width: 1.55px;
+      stroke-width: 1.65px;
     }
 
     /* 饮品活物感液面 + 柔和波浪顶边 */
@@ -1089,6 +1097,20 @@
       border: 1px solid var(--border);
       outline: none;
       cursor: pointer;
+      transition: opacity 0.2s ease, border-color 0.2s ease;
+    }
+    .sleep-range.unlogged {
+      border-style: dashed;
+      border-color: var(--border-strong);
+      opacity: 0.72;
+    }
+    .sleep-range.unlogged::-webkit-slider-thumb {
+      background: var(--muted);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+    .sleep-range.unlogged::-moz-range-thumb {
+      background: var(--muted);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
     }
     .sleep-range::-webkit-slider-thumb {
       -webkit-appearance: none;
@@ -2979,41 +3001,41 @@
         }
 
         if (key === 'flight_duo') {
-          // 方向 2：法式双焦点近景特写（彻底告别小人驼背）
-          // 上半区：左上方男性分明下颌角、喉结与修长颈线俯身靠近右上方女性微仰侧颈、锁骨与发丝（身高差与掌控感）
-          // 下半区：右侧纤细腰窝滑落至饱满双弧蜜桃臀（带水彩绯晕），左侧骨节分明的男性大掌稳稳扣住细腰与臀线上沿
+          // 方向 2 精修：丝滑法式近景双焦点特写（消除直折“闪电”锯齿与硬手爪）
+          // 上半区：左上方男性顺滑挺拔的额鼻颌侧颜与颈肌，从高处俯身贴近右上方女性微仰的修长颈窝与锁骨
+          // 下半区：右侧纤细腰窝滑落至饱满双弧蜜桃臀（带水彩绯晕），左侧修长骨感大掌轻扣细腰与臀线上沿
           return `
             <defs>
-              <radialGradient id="${uid}-duotop" cx="48%" cy="28%" r="32%">
-                <stop offset="0%" stop-color="#EBA378" stop-opacity="0.26"/>
+              <radialGradient id="${uid}-duotop" cx="48%" cy="28%" r="34%">
+                <stop offset="0%" stop-color="#EBA378" stop-opacity="0.28"/>
                 <stop offset="100%" stop-color="#EBA378" stop-opacity="0"/>
               </radialGradient>
-              <radialGradient id="${uid}-duobot" cx="60%" cy="68%" r="40%">
-                <stop offset="0%" stop-color="#E25872" stop-opacity="0.30"/>
-                <stop offset="56%" stop-color="#EA9478" stop-opacity="0.10"/>
+              <radialGradient id="${uid}-duobot" cx="60%" cy="68%" r="42%">
+                <stop offset="0%" stop-color="#E25872" stop-opacity="0.32"/>
+                <stop offset="56%" stop-color="#EA9478" stop-opacity="0.11"/>
                 <stop offset="100%" stop-color="#E25872" stop-opacity="0"/>
               </radialGradient>
             </defs>
 
-            <!-- 双焦点弥散暖光晕（颈侧呼吸处 + 腰臀扣握处） -->
-            <circle cx="94" cy="44" r="42" fill="url(#${uid}-duotop)"/>
-            <circle cx="122" cy="118" r="56" fill="url(#${uid}-duobot)"/>
+            <!-- 双焦点弥散暖光晕（颈侧呼吸交错处 + 腰臀扣握处） -->
+            <circle cx="94" cy="44" r="44" fill="url(#${uid}-duotop)"/>
+            <circle cx="122" cy="118" r="58" fill="url(#${uid}-duobot)"/>
 
-            <!-- ===== 上半特写：男性锋利下颌线与颈肌 俯身贴近 女性柔美仰颈与锁骨 ===== -->
-            <!-- 男性微低眉骨、挺直鼻梁暗示与锋利下颌角（明显高于右侧，形成笼罩感） -->
-            <path d="M56 10 L76 23 L73 28 L81 36 L75 43 L62 56 L42 52"
-              fill="none" stroke="var(--flight-line-b)" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- 男性紧实颈线（含微凸喉结转折）与平直刚劲肩线 -->
-            <path d="M62 56 L58 63 L61 67 L55 76"
-              fill="none" stroke="var(--flight-line-b)" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M40 53 L26 62 L14 68"
-              fill="none" stroke="var(--flight-line-b)" stroke-width="2.15" stroke-linecap="round" opacity="0.86"/>
-            <!-- 胸锁乳突肌轻描一笔（男性荷尔蒙骨感） -->
-            <path d="M50 56 L42 70" fill="none" stroke="var(--flight-line-b)" stroke-width="1.25" stroke-linecap="round" opacity="0.58"/>
+            <!-- ===== 上半特写：男性顺滑刚毅侧颜与颈线 俯身贴近 女性柔美仰颈 ===== -->
+            <!-- 男性额头 -> 挺直鼻梁 -> 饱满唇线 -> 清晰温润下颌角（全贝塞尔顺滑曲线，零锯齿） -->
+            <path d="M52 10 C62 12, 70 17, 73 23 C76 28, 80 32, 79 35 C78 37, 75 38, 76 41 C77 44, 74 48, 67 51 C61 54, 54 55, 46 53"
+              fill="none" stroke="var(--flight-line-b)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- 男性紧实颈线与微斜刚劲肩线 -->
+            <path d="M59 54 C58 61, 56 68, 52 75"
+              fill="none" stroke="var(--flight-line-b)" stroke-width="1.95" stroke-linecap="round"/>
+            <path d="M44 54 C33 58, 23 63, 15 69"
+              fill="none" stroke="var(--flight-line-b)" stroke-width="2.05" stroke-linecap="round" opacity="0.86"/>
+            <path d="M48 56 C45 62, 42 67, 38 72"
+              fill="none" stroke="var(--flight-line-b)" stroke-width="1.2" stroke-linecap="round" opacity="0.52"/>
 
             <!-- 女性微仰下巴、修长颈窝与柔和锁骨（向他倾靠呼吸交错） -->
-            <path d="M104 26 C110 21, 120 21, 126 27 C120 35, 114 44, 112 56 C111 63, 114 68, 118 72"
-              fill="none" stroke="var(--flight-line-a)" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M103 27 C110 21, 120 21, 126 27 C119 35, 113 44, 111 56 C110 63, 113 68, 118 72"
+              fill="none" stroke="var(--flight-line-a)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
             <!-- 柔美锁骨与微扬肩线 -->
             <path d="M106 67 C124 66, 144 65, 162 71"
               fill="none" stroke="var(--flight-line-a)" stroke-width="1.75" stroke-linecap="round" opacity="0.88"/>
@@ -3023,7 +3045,7 @@
             <path d="M132 32 C145 37, 152 47, 150 59"
               fill="none" stroke="var(--flight-line-soft)" stroke-width="1.25" stroke-linecap="round" opacity="0.62"/>
 
-            <!-- ===== 下半特写：男性骨节分明大掌 稳稳扣住 女性纤腰与饱满蜜桃臀 ===== -->
+            <!-- ===== 下半特写：男性修长骨感大掌 稳稳扣住 女性纤腰与饱满蜜桃臀 ===== -->
             <!-- 饱满蜜桃臀内侧淡绯水彩腮红 -->
             <path d="M114 86 C136 88, 166 98, 165 122 C164 142, 144 154, 126 150 C110 154, 90 144, 90 124 C90 105, 100 92, 114 86 Z"
               fill="var(--flight-blush)"/>
@@ -3044,18 +3066,13 @@
             <path d="M121 151 C120 159, 119 165, 119 172"
               fill="none" stroke="var(--flight-line-a)" stroke-width="1.8" stroke-linecap="round" opacity="0.86"/>
 
-            <!-- 左侧男性骨感强劲大掌：利落腕线 + 虎口大拇指扣入细腰 + 三道有力指节稳按腰臀曲线 -->
-            <path d="M14 122 L52 105 C66 96, 80 87, 94 85 C102 84, 107 89, 102 95 C96 101, 86 104, 78 107"
-              fill="none" stroke="var(--flight-line-b)" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- 左侧男性修长自然大掌（与左侧独处手势同源的流畅曲线语言：腕背 -> 拇指扣细腰 -> 三道修长手指贴合腰臀） -->
+            <path d="M16 125 C34 116, 52 108, 68 98 C78 90, 88 85, 95 88 C99 90, 97 96, 89 101 C102 99, 120 100, 129 105 C133 107, 131 112, 122 113 C111 114, 99 113, 89 113 C102 114, 120 116, 125 121 C128 124, 125 128, 116 128 C105 128, 94 126, 84 126 C70 128, 52 135, 28 145"
+              fill="none" stroke="var(--flight-line-b)" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- 掌指贴合腰臀流光线 -->
             <path class="flight-flow-line" pathLength="100"
-              d="M82 106 C99 102, 119 102, 130 107"
-              fill="none" stroke="var(--flight-line-b)" stroke-width="2.45" stroke-linecap="round"/>
-            <path d="M76 115 C95 112, 116 113, 127 119"
-              fill="none" stroke="var(--flight-line-b)" stroke-width="2.15" stroke-linecap="round"/>
-            <path d="M22 142 L62 126 C78 123, 98 124, 115 129"
-              fill="none" stroke="var(--flight-line-b)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- 手背微显指骨张力一笔 -->
-            <path d="M52 117 L69 112" fill="none" stroke="var(--flight-line-b)" stroke-width="1.2" stroke-linecap="round" opacity="0.56"/>
+              d="M89 103 C103 102, 118 103, 127 107"
+              fill="none" stroke="var(--flight-line-a)" stroke-width="1.45" stroke-linecap="round" opacity="0.85"/>
 
             <!-- 细碎氛围星点 -->
             <circle cx="94" cy="36" r="2.0" fill="var(--flight-line-b)" opacity="0.78"/>
@@ -4049,8 +4066,20 @@
         root.style.colorScheme = isDark ? 'dark' : 'light';
         Object.keys(vars).forEach((k) => root.style.setProperty(k, vars[k]));
 
-        const tc = document.getElementById('dynamic-theme-color');
-        if (tc) tc.setAttribute('content', vars['--bg']);
+        root.style.backgroundColor = vars['--bg'];
+        if (document.body) document.body.style.backgroundColor = vars['--bg'];
+
+        // 强制替换 theme-color 节点（解决 iOS Safari 动态改属性不重绘顶部安全区颜色的缓存 Bug）
+        const oldTc = document.getElementById('dynamic-theme-color');
+        const newTc = document.createElement('meta');
+        newTc.id = 'dynamic-theme-color';
+        newTc.name = 'theme-color';
+        newTc.content = vars['--bg'];
+        if (oldTc && oldTc.parentNode) oldTc.parentNode.replaceChild(newTc, oldTc);
+        else document.head.appendChild(newTc);
+
+        const sb = document.getElementById('dynamic-status-bar');
+        if (sb) sb.setAttribute('content', isDark ? 'black-translucent' : 'default');
 
         document.getElementById('brand-logo').innerHTML = buildLogoSVG(t.id, 'borderless', 'top');
         document.getElementById('hero-glass-logo').innerHTML = buildLogoSVG(t.id, 'glass', 'hero');
@@ -4637,7 +4666,9 @@
         const hrs = rec.sleep.hours;
         document.getElementById('sleep-hours-val').textContent = hrs !== null ? `${Number(hrs).toFixed(1)} h` : '未记录';
         document.getElementById('btn-sleep-clear').classList.toggle('hidden', hrs === null);
-        document.getElementById('sleep-slider').value = hrs !== null ? hrs : 7.5;
+        const slEl = document.getElementById('sleep-slider');
+        slEl.value = hrs !== null ? hrs : 7.5;
+        slEl.classList.toggle('unlogged', hrs === null);
 
         // 昨夜线索回声（T-1 前置提示）
         const t1 = getT1Factors(ui.date);
@@ -4811,7 +4842,11 @@
           b.type = 'button';
           b.className = 'pill pill-sm' + (ui.openDrink === dt.name ? ' active' : '');
           b.textContent = dt.name;
-          b.addEventListener('click', () => { ui.openDrink = ui.openDrink === dt.name ? null : dt.name; ui.drinkSugar = ''; renderDrinks(getRec(ui.date)); });
+          b.addEventListener('click', () => {
+            ui.openDrink = ui.openDrink === dt.name ? null : dt.name;
+            ui.drinkSugar = (ui.openDrink && dt.hasSugar) ? '无糖' : '';
+            renderDrinks(getRec(ui.date));
+          });
           (dt.primary ? pTypesBox : oTypesBox).appendChild(b);
         });
 
@@ -4821,6 +4856,7 @@
           const def = DRINK_TYPES.find((x) => x.name === ui.openDrink);
           drawer.classList.remove('hidden'); drawer.innerHTML = '';
           if (def.hasSugar) {
+            if (!ui.drinkSugar) ui.drinkSugar = '无糖';
             const sr = document.createElement('div'); sr.className = 'pill-row'; sr.style.marginBottom = '8px';
             ['无糖', '少糖', '正常糖'].forEach((sg) => {
               const b = document.createElement('button'); b.type = 'button';
@@ -4839,7 +4875,7 @@
               mutateRec(ui.date, (r) => {
                 r.drinks.items.push({ id: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: `${sz.label}${def.name}`, cat: def.name, ml: sz.ml, sugar: def.hasSugar ? (ui.drinkSugar || '无糖') : '', caf: def.caf });
               });
-              ui.openDrink = null; ui.otherDrinksOpen = false; renderToday();
+              ui.openDrink = null; renderToday();
             });
             szRow.appendChild(b);
           });
@@ -5704,7 +5740,7 @@
         const fw = ws.length >= 2 ? ws[0] : null;
         const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
         const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasData(state.records[k])).length;
-        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.1';
+        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.1.1';
         document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
         document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
 
@@ -6082,6 +6118,7 @@
             lastSliderVal = v;
             triggerHaptic();
           }
+          sleepSlider.classList.remove('unlogged');
           document.getElementById('sleep-hours-val').textContent = `${v.toFixed(1)} h`;
           document.getElementById('btn-sleep-clear').classList.remove('hidden');
           document.querySelectorAll('#sleep-ticks .tick-btn').forEach((b) => {
@@ -6092,6 +6129,14 @@
           lastSliderVal = null;
           mutateRec(ui.date, (r) => { r.sleep.hours = Number(e.target.value); }, 'sleep');
           renderToday();
+        });
+        // 若当前未记录且直接轻点滑块默认 7.5h 位置（未拖动不触发 change），松手直接落盘 7.5h
+        sleepSlider.addEventListener('pointerup', () => {
+          if (getRec(ui.date).sleep.hours === null) {
+            triggerHaptic();
+            mutateRec(ui.date, (r) => { r.sleep.hours = Number(sleepSlider.value); }, 'sleep');
+            renderToday();
+          }
         });
         const stepSleep = (delta) => {
           triggerHaptic();
@@ -6133,20 +6178,27 @@
 
         document.getElementById('btn-day-done').addEventListener('click', () => {
           const rec = getRec(ui.date);
-          if (dayHasData(rec)) {
-            mutateRec(ui.date, (r) => { r.doneAt = Date.now(); });
-          } else if (!isSyncConfigured()) {
+          if (!isSyncConfigured() && !dayHasData(rec)) {
             return toast('今天还没记录任何数据');
           }
           triggerHaptic();
           if (isSyncConfigured()) {
+            if (dayHasData(rec)) {
+              mutateRec(ui.date, (r) => { r.doneAt = Date.now(); });
+            }
             ghPush({ silent: false }).then((ok) => {
               if (ok) triggerCalibrationSweep();
             });
           } else {
+            const wasDone = Boolean(rec.doneAt);
+            mutateRec(ui.date, (r) => { r.doneAt = wasDone ? 0 : Date.now(); });
             renderToday();
-            triggerCalibrationSweep();
-            toast('今日记录已收工存档');
+            if (!wasDone) {
+              triggerCalibrationSweep();
+              toast('今日记录已收工存档');
+            } else {
+              toast('已取消收工标记');
+            }
           }
         });
 
@@ -6329,7 +6381,7 @@
         document.getElementById('btn-export-json').addEventListener('click', () => {
           const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
           const url = URL.createObjectURL(blob);
-          const a = document.createElement('a'); a.href = url; a.download = `loody-v1.1-${todayKey().replace(/-/g, '')}.json`;
+          const a = document.createElement('a'); a.href = url; a.download = `loody-v1.1.1-${todayKey().replace(/-/g, '')}.json`;
           document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
           toast('已导出 JSON 备份');
         });
