@@ -40,7 +40,7 @@
   </script>
   <style>
     /* ==========================================================================
-       Loody v1.1.3 Design Tokens — 低饱和克制质感 · 浅/深色全栈适配
+       Loody v1.1.5 Design Tokens — 低饱和克制质感 · 浅/深色全栈适配
        ========================================================================== */
     :root {
       color-scheme: light;
@@ -1612,7 +1612,85 @@
 
     .sync-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; background: var(--good-ink); }
     .sync-dot.pending { background: #D98A2B; box-shadow: 0 0 0 0 rgba(217, 138, 43, 0.55); animation: loodyPulse 2s infinite; }
-    .sync-dot.syncing { background: var(--accent-ink); animation: loodyPulse 1s infinite; }
+    .sync-dot.remote { background: var(--accent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); animation: loodyPulse 2s infinite; }
+    .sync-dot.syncing { background: var(--accent); animation: loodyPulse 1s infinite; }
+
+    .top-status-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .top-status-btn.interactive {
+      cursor: pointer;
+    }
+    .top-status-btn.interactive:hover {
+      background: var(--surface-soft);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+    .top-status-btn.has-remote {
+      background: var(--accent-soft);
+      border-color: var(--accent-soft-border);
+      color: var(--accent-soft-ink);
+      font-weight: 600;
+    }
+
+    .input-eye-wrap { position: relative; display: flex; align-items: center; }
+    .input-eye-wrap .input { padding-right: 38px; }
+    .input-eye-btn {
+      position: absolute;
+      right: 5px;
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .input-eye-btn:hover { background: var(--surface-soft); color: var(--ink); }
+
+    .gist-bound-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-soft-border);
+      color: var(--accent-soft-ink);
+      font-size: 12.5px;
+    }
+    .sync-diff-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+    .sync-diff-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .sync-diff-box.highlight {
+      border-color: var(--accent-soft-border);
+      background: color-mix(in srgb, var(--accent-soft) 55%, var(--bg));
+    }
     @keyframes loodyPulse {
       0% { box-shadow: 0 0 0 0 rgba(217, 138, 43, 0.55); }
       70% { box-shadow: 0 0 0 6px rgba(217, 138, 43, 0); }
@@ -1896,7 +1974,7 @@
         <span class="brand-name">Loody</span>
       </div>
       <div class="top-right">
-        <span id="top-status" class="meta">Schema v2 · 已就绪</span>
+        <button id="top-status" type="button" class="top-status-btn" title="同步与保存状态">准备就绪</button>
         <button id="btn-top-mode" type="button" class="top-mode-btn" title="切换浅色 / 深色模式" aria-label="切换浅色或深色模式"></button>
         <button type="button" class="kbd-btn" data-tip="快捷键：0/Esc回磁贴 · 1~6直达模块 · ←/→切日期 · T回今天" data-tip-pos="bottom-right" aria-label="快捷键提示">?</button>
       </div>
@@ -2465,13 +2543,73 @@
         <div class="card-head" style="margin-bottom:0;">
           <button type="button" class="btn btn-sm btn-sub-back"></button>
           <span class="card-title">数据备份与云同步</span>
-          <span class="meta">Schema v2</span>
+          <span class="meta">Schema v2 · 分模块合并</span>
         </div>
         <div id="schema-health" class="kpi-grid" style="grid-template-columns:repeat(2,1fr);"></div>
+
+        <!-- 私有 Secret Gist 零配置云同步 -->
         <div class="card stack">
-          <div class="card-head" style="margin-bottom:0;"><h3 class="card-title">本地 JSON 备份与按天智能合并</h3></div>
+          <div class="card-head" style="margin-bottom:0;flex-wrap:wrap;">
+            <h3 class="card-title">GitHub Secret Gist 私有云同步</h3>
+            <span id="gh-status-badge" class="badge">未配置</span>
+          </div>
+          <div class="meta">仅需 1 个勾选 <strong>gist</strong> 权限的 Token，自动识别或创建私有 <code>loody-sync-v2.json</code>；内置公开 Gist 硬熔断、分模块独立合并、拉取前差异预览与自动回滚快照。Token 仅存本机浏览器。</div>
+
+          <!-- 已绑定态折叠状态条 -->
+          <div id="gist-bound-bar" class="gist-bound-bar hidden">
+            <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1;">
+              <span id="gist-bound-dot" class="sync-dot"></span>
+              <span id="gist-bound-text" style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">已绑定私有 Gist</span>
+            </div>
+            <button id="btn-gh-edit-cfg" type="button" class="btn btn-sm">修改配置</button>
+          </div>
+
+          <!-- 配置表单（未绑定或点击修改配置时展开） -->
+          <div id="gist-cfg-form" class="stack" style="gap:10px;">
+            <div>
+              <label class="label-row" for="gh-token"><span>GitHub Token (需勾选 gist 权限)</span><span class="meta">必填</span></label>
+              <div class="input-eye-wrap">
+                <input id="gh-token" type="password" autocomplete="off" class="input" placeholder="ghp_... 或 github_pat_..." />
+                <button id="btn-gh-eye" type="button" class="input-eye-btn" title="显示或隐藏 Token" aria-label="显示或隐藏 Token"></button>
+              </div>
+            </div>
+            <div>
+              <label class="label-row" for="gh-gist-id"><span>Gist ID（选填）</span><span class="meta">留空将自动查找或创建私有 Gist</span></label>
+              <input id="gh-gist-id" type="text" autocomplete="off" class="input" placeholder="留空即可自动绑定 loody-sync-v2.json" />
+            </div>
+            <div class="pill-row">
+              <button id="btn-gh-save" type="button" class="btn btn-primary btn-sm">保存配置</button>
+              <button id="btn-gh-test" type="button" class="btn btn-sm">验证并自动查找</button>
+              <button id="btn-gh-clear" type="button" class="btn btn-sm">清除配置</button>
+            </div>
+          </div>
+
+          <!-- 同步操作栏 -->
+          <div id="gist-action-row" class="pill-row" style="padding-top:4px;">
+            <button id="btn-gh-pull" type="button" class="btn btn-sm">拉取并预览差异</button>
+            <button id="btn-gh-push" type="button" class="btn btn-primary btn-sm">推送至私有 Gist</button>
+            <button id="btn-gh-test-quick" type="button" class="btn btn-sm">检查状态</button>
+          </div>
+          <div id="gh-sync-log" class="sync-log hidden"></div>
+        </div>
+
+        <!-- 自动回滚安全区（有快照时高亮显示） -->
+        <div id="rollback-card" class="card stack hidden" style="border-color:var(--accent-soft-border);">
+          <div class="card-head" style="margin-bottom:0;flex-wrap:wrap;">
+            <h3 class="card-title">安全回滚快照</h3>
+            <span id="rollback-meta" class="meta"></span>
+          </div>
+          <div class="meta">每次执行云端合并或本地覆盖前，系统都会自动冻结一份完整本机快照，发现异常可随时一键还原。</div>
           <div class="pill-row">
-            <button type="button" class="pill active" data-imp="merge">按天时间戳智能合并（推荐）</button>
+            <button id="btn-rollback-restore" type="button" class="btn btn-sm">恢复上次同步/导入前</button>
+          </div>
+        </div>
+
+        <!-- 本地 JSON 备份与严格校验导入 -->
+        <div class="card stack">
+          <div class="card-head" style="margin-bottom:0;"><h3 class="card-title">本地 JSON 备份与分模块智能合并</h3></div>
+          <div class="pill-row">
+            <button type="button" class="pill active" data-imp="merge">分模块时间戳智能合并（推荐）</button>
             <button type="button" class="pill" data-imp="overwrite">整包覆盖导入</button>
           </div>
           <div class="pill-row">
@@ -2483,38 +2621,6 @@
             <button id="btn-reset-demo" type="button" class="btn btn-sm">加载 42 天演示数据</button>
             <button id="btn-clear-all" type="button" class="btn btn-sm btn-danger">清空全部数据</button>
           </div>
-        </div>
-        <div class="card stack">
-          <div class="card-head" style="margin-bottom:0;flex-wrap:wrap;">
-            <h3 class="card-title">GitHub PAT 双向云同步</h3>
-            <span id="gh-status-badge" class="badge">未配置</span>
-          </div>
-          <div class="meta">配置后，启动或切回页面自动静默拉取并按天合并；「今日」底部按钮将升级为「保存并同步云端」。Token 仅存于本机浏览器，绝不写入云端文件。</div>
-          <div class="form-2col">
-            <div>
-              <label class="label-row" for="gh-token">GitHub Token (PAT)</label>
-              <input id="gh-token" type="password" autocomplete="off" class="input" placeholder="ghp_... 或 github_pat_..." />
-            </div>
-            <div>
-              <label class="label-row" for="gh-repo">仓库 (owner/repo)</label>
-              <input id="gh-repo" type="text" class="input" placeholder="例如：yourname/loody-data" />
-            </div>
-            <div>
-              <label class="label-row" for="gh-branch">分支</label>
-              <input id="gh-branch" type="text" class="input" placeholder="main" />
-            </div>
-            <div>
-              <label class="label-row" for="gh-path">数据文件路径</label>
-              <input id="gh-path" type="text" class="input" placeholder="loody-data.json" />
-            </div>
-          </div>
-          <div class="pill-row">
-            <button id="btn-gh-test" type="button" class="btn btn-sm">测试连接</button>
-            <button id="btn-gh-pull" type="button" class="btn btn-sm">立即拉取</button>
-            <button id="btn-gh-push" type="button" class="btn btn-primary btn-sm">立即推送</button>
-            <button id="btn-gh-clear" type="button" class="btn btn-sm">清除配置</button>
-          </div>
-          <div id="gh-sync-log" class="sync-log hidden"></div>
         </div>
       </div>
     </section>
@@ -2533,6 +2639,20 @@
         <input id="phase-custom-in" type="text" maxlength="12" class="input" placeholder="自定义状态（如：感冒、通宵赶稿）" />
         <button id="btn-phase-custom" type="button" class="btn btn-primary btn-sm" style="flex-shrink:0;">标记今日</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 云同步差异预览 / 冲突确认 / 本地覆盖确认弹层 -->
+  <div id="sync-preview-mask" class="sheet-mask hidden" role="dialog" aria-modal="true" aria-label="同步与导入确认">
+    <div class="sheet-box">
+      <div class="card-head" style="margin-bottom:0;">
+        <div class="card-title-wrap"><span id="ico-sync-modal"></span><h3 id="sync-modal-title" class="card-title">云端数据差异预览</h3></div>
+        <button id="btn-sync-modal-close" type="button" class="btn btn-sm">取消</button>
+      </div>
+      <div id="sync-modal-desc" class="meta" style="line-height:1.55;"></div>
+      <div id="sync-modal-grid" class="sync-diff-grid"></div>
+      <div id="sync-modal-summary" class="sub-box" style="margin-top:0;font-size:12.5px;line-height:1.55;"></div>
+      <div id="sync-modal-actions" class="pill-row" style="justify-content:flex-end;"></div>
     </div>
   </div>
 
@@ -2558,8 +2678,10 @@
       const STORAGE_KEY = 'loody_v10_data';
       const LEGACY_KEYS = ['loody_v08_data', 'loody_data_v2', 'loody_v06_state', 'loody_v05_state'];
       const SYNC_CFG_KEY = 'loody_github_sync_cfg';
+      const ROLLBACK_KEY = 'loody_sync_rollback_v1';
       const CUSTOM_ASSETS_KEY = 'loody_custom_assets_v1';
       const LOCAL_DARK_KEY = 'loody_local_dark_mode';
+      const GIST_DEFAULT_FILE = 'loody-sync-v2.json';
 
       // 可选：部署到 GitHub Pages 时，若在仓库同级放置 assets/sleep.webp 等文件，直接在此填相对路径即可生效
       const STATIC_ASSET_PATHS = {
@@ -2803,7 +2925,9 @@
         x: '<path d="M7 7l10 10M17 7L7 17"/>',
         target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
         bookmark: '<path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.8L6 21V4.5z"/>',
-        sync: '<path d="M7 18h10a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 8.3 9.2 4 4 0 0 0 7 18z"/><path d="M12 15v-5M9.8 12.2L12 10l2.2 2.2"/>'
+        sync: '<path d="M7 18h10a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 8.3 9.2 4 4 0 0 0 7 18z"/><path d="M12 15v-5M9.8 12.2L12 10l2.2 2.2"/>',
+        eye: '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/>',
+        eyeOff: '<path d="M3 3l18 18"/><path d="M10.6 10.6a2.5 2.5 0 0 0 2.8 2.8"/><path d="M9.5 5.4A10.2 10.2 0 0 1 12 5c6 0 9.5 7 9.5 7a16 16 0 0 1-3.1 4.1"/><path d="M6.3 6.7A16.5 16.5 0 0 0 2.5 12s3.5 7 9.5 7c1.6 0 3.1-.4 4.4-1.1"/>'
       };
 
       function ico(name, cls = '') {
@@ -3048,7 +3172,7 @@
       // v1.1.2 精选融合版法式书法简笔遮罩资源（已去白底填充、精简手部指甲/脉络细节、融合脊背与蜜桃暖绯红晕）
       const FLIGHT_ART_MASKS = {
         flight_solo: 'data:image/webp;base64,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',
-        flight_duo: 'data:image/webp;base64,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'
+        flight_duo: 'data:image/webp;base64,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'
       };
 
       function renderFlightMaskedStage(key) {
@@ -3282,9 +3406,16 @@
         };
       }
 
+      const REC_MOD_KEYS = ['sleep', 'food', 'drinks', 'exercise', 'status', 'flight', 'phase'];
+
+      function emptyModTimestamps() {
+        return { sleep: 0, food: 0, drinks: 0, exercise: 0, status: 0, flight: 0, phase: 0 };
+      }
+
       function emptyRecord(dk) {
         return {
           date: dk, updatedAt: 0, doneAt: 0, phase: '',
+          modUpdatedAt: emptyModTimestamps(),
           sleep: { hours: null, bedtime: '', wake: '' },
           food: {
             breakfast: false, lateSnack: false, fruit: false, snacks: false,
@@ -3292,7 +3423,7 @@
             dinner: { cats: [], fullness: '', takeout: false, lateDinner: false },
             veg: '', protein: '', oil: ''
           },
-          drinks: { items: [], caffeineTime: '' },
+          drinks: { items: [], caffeineTime: '', deletedDrinkIds: {} },
           exercise: { types: [], duration: '', effort: '' },
           status: { tier: '', goodTags: [], badTags: [], note: '' },
           flight: { mode: 'none', count: 1, feeling: '' }
@@ -3472,6 +3603,35 @@
         };
       }
 
+      function validateImportPayload(raw) {
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+          return { ok: false, reason: '文件内容不是有效的 JSON 对象。' };
+        }
+        if (raw.app !== 'Loody') {
+          return { ok: false, reason: '缺少 Loody 应用标识（app !== "Loody"），已拦截无关或空 JSON 文件。' };
+        }
+        if (!raw.records || typeof raw.records !== 'object' || Array.isArray(raw.records)) {
+          return { ok: false, reason: '缺少合法的 records 日记数据对象，已拒绝导入。' };
+        }
+        return { ok: true };
+      }
+
+      function ensureModUpdatedAt(rec, fallbackTs) {
+        const base = emptyModTimestamps();
+        const src = (rec && rec.modUpdatedAt && typeof rec.modUpdatedAt === 'object') ? rec.modUpdatedAt : null;
+        REC_MOD_KEYS.forEach((k) => {
+          if (src && typeof src[k] === 'number' && src[k] > 0) {
+            base[k] = src[k];
+          } else if (rec && !rec.deleted) {
+            const logged = k === 'phase' ? Boolean(rec.phase) : isModLogged(rec, k);
+            base[k] = logged ? (Number(rec.updatedAt) || fallbackTs || 0) : 0;
+          } else if (rec && rec.deleted) {
+            base[k] = Number(rec.updatedAt) || fallbackTs || 0;
+          }
+        });
+        return base;
+      }
+
       function normalizeData(raw) {
         const now = Date.now();
         const def = defaultSettings();
@@ -3499,6 +3659,7 @@
           },
           reviews: Array.isArray(raw?.reviews) ? raw.reviews : [],
           experiment: raw?.experiment && typeof raw.experiment === 'object' ? raw.experiment : null,
+          experimentHistory: Array.isArray(raw?.experimentHistory) ? raw.experimentHistory : [],
           records: {}
         };
         if (!Array.isArray(out.settings.drinkPresets)) out.settings.drinkPresets = def.drinkPresets;
@@ -3512,25 +3673,46 @@
           Object.keys(raw.records).forEach((dk) => {
             const src = raw.records[dk];
             if (!src) return;
+            const recTs = Number(src.updatedAt) || now;
             if (src.deleted) {
-              out.records[dk] = { date: dk, updatedAt: Number(src.updatedAt) || now, deleted: true };
+              const delObj = {
+                date: dk,
+                updatedAt: recTs,
+                deleted: true,
+                modUpdatedAt: ensureModUpdatedAt(src, recTs),
+                drinks: {
+                  items: [],
+                  caffeineTime: '',
+                  deletedDrinkIds: Object.assign({}, src.drinks?.deletedDrinkIds || {})
+                }
+              };
+              out.records[dk] = delObj;
               return;
             }
             const base = emptyRecord(dk);
             const lCats = Array.isArray(src.food?.lunch?.cats) ? src.food.lunch.cats : (src.food?.lunch?.cat ? [src.food.lunch.cat] : []);
             const dCats = Array.isArray(src.food?.dinner?.cats) ? src.food.dinner.cats : (src.food?.dinner?.cat ? [src.food.dinner.cat] : []);
-            out.records[dk] = Object.assign(base, src, {
-              date: dk, updatedAt: Number(src.updatedAt) || now,
+            const normItems = Array.isArray(src.drinks?.items)
+              ? src.drinks.items.map((it) => Object.assign({ timeSlot: '', createdAt: recTs }, it))
+              : [];
+            const rec = Object.assign(base, src, {
+              date: dk,
+              updatedAt: recTs,
               sleep: Object.assign(base.sleep, src.sleep || {}),
               food: Object.assign(base.food, src.food || {}, {
                 lunch: Object.assign(base.food.lunch, src.food?.lunch || {}, { cats: lCats }),
                 dinner: Object.assign(base.food.dinner, src.food?.dinner || {}, { cats: dCats })
               }),
-              drinks: Object.assign(base.drinks, src.drinks || {}),
+              drinks: Object.assign(base.drinks, src.drinks || {}, {
+                items: normItems,
+                deletedDrinkIds: Object.assign({}, src.drinks?.deletedDrinkIds || {})
+              }),
               exercise: Object.assign(base.exercise, src.exercise || {}),
               status: Object.assign(base.status, src.status || {}),
               flight: Object.assign(base.flight, src.flight || {})
             });
+            rec.modUpdatedAt = ensureModUpdatedAt(rec, recTs);
+            out.records[dk] = rec;
           });
         }
         // 兼容旧版区间式 phases，自动平铺迁移到按天 rec.phase
@@ -3540,8 +3722,11 @@
             rangeDates(ph.start, ph.end).forEach((dk) => {
               if (!out.records[dk] || out.records[dk].deleted) out.records[dk] = emptyRecord(dk);
               if (!out.records[dk].phase) {
+                const ts = ph.updatedAt || now;
                 out.records[dk].phase = ph.name;
-                if (!out.records[dk].updatedAt) out.records[dk].updatedAt = ph.updatedAt || now;
+                if (!out.records[dk].updatedAt) out.records[dk].updatedAt = ts;
+                if (!out.records[dk].modUpdatedAt) out.records[dk].modUpdatedAt = emptyModTimestamps();
+                out.records[dk].modUpdatedAt.phase = Math.max(out.records[dk].modUpdatedAt.phase || 0, ts);
               }
             });
           });
@@ -3550,27 +3735,147 @@
         return out;
       }
 
+      function getEffectiveModTs(rec, modKey) {
+        if (!rec) return 0;
+        const explicit = rec.modUpdatedAt && typeof rec.modUpdatedAt[modKey] === 'number' ? rec.modUpdatedAt[modKey] : 0;
+        if (explicit > 0) return explicit;
+        if (rec.deleted) return Number(rec.updatedAt) || 0;
+        const logged = modKey === 'phase' ? Boolean(rec.phase) : isModLogged(rec, modKey);
+        return logged ? (Number(rec.updatedAt) || 0) : 0;
+      }
+
+      function mergeDayRecord(dk, locRec, incRec) {
+        const locNorm = (locRec && !locRec.deleted) ? JSON.parse(JSON.stringify(locRec)) : emptyRecord(dk);
+        const incNorm = (incRec && !incRec.deleted) ? JSON.parse(JSON.stringify(incRec)) : emptyRecord(dk);
+        if (locRec) {
+          locNorm.deleted = !!locRec.deleted;
+          locNorm.updatedAt = Number(locRec.updatedAt) || 0;
+          locNorm.modUpdatedAt = ensureModUpdatedAt(locRec, locNorm.updatedAt);
+          if (locRec.drinks?.deletedDrinkIds) locNorm.drinks.deletedDrinkIds = Object.assign({}, locRec.drinks.deletedDrinkIds);
+        }
+        if (incRec) {
+          incNorm.deleted = !!incRec.deleted;
+          incNorm.updatedAt = Number(incRec.updatedAt) || 0;
+          incNorm.modUpdatedAt = ensureModUpdatedAt(incRec, incNorm.updatedAt);
+          if (incRec.drinks?.deletedDrinkIds) incNorm.drinks.deletedDrinkIds = Object.assign({}, incRec.drinks.deletedDrinkIds);
+        }
+
+        const merged = emptyRecord(dk);
+        merged.modUpdatedAt = emptyModTimestamps();
+        let anyFromInc = false;
+        let anyFromLoc = false;
+
+        // 1. 独立模块逐项比对时间戳（sleep / food / exercise / status / flight / phase）
+        ['sleep', 'food', 'exercise', 'status', 'flight', 'phase'].forEach((k) => {
+          const lTs = getEffectiveModTs(locNorm, k);
+          const iTs = getEffectiveModTs(incNorm, k);
+          if (iTs > lTs) {
+            merged[k] = JSON.parse(JSON.stringify(incNorm[k]));
+            merged.modUpdatedAt[k] = iTs;
+            if (JSON.stringify(incNorm[k]) !== JSON.stringify(locNorm[k])) anyFromInc = true;
+          } else {
+            merged[k] = JSON.parse(JSON.stringify(locNorm[k]));
+            merged.modUpdatedAt[k] = lTs;
+            if (lTs > iTs) anyFromLoc = true;
+          }
+        });
+
+        // 2. 饮品按单笔 id 合并 + deletedDrinkIds 墓碑防复活
+        const delMap = Object.assign({}, locNorm.drinks?.deletedDrinkIds || {});
+        Object.entries(incNorm.drinks?.deletedDrinkIds || {}).forEach(([id, ts]) => {
+          if (ts > (delMap[id] || 0)) delMap[id] = ts;
+        });
+
+        const itemMap = new Map();
+        const locItems = locNorm.deleted ? [] : (locNorm.drinks?.items || []);
+        const incItems = incNorm.deleted ? [] : (incNorm.drinks?.items || []);
+        const lDrTs = getEffectiveModTs(locNorm, 'drinks');
+        const iDrTs = getEffectiveModTs(incNorm, 'drinks');
+
+        locItems.forEach((it) => {
+          if (!it || !it.id) return;
+          const delTs = delMap[it.id] || 0;
+          const itemTs = Number(it.updatedAt || it.createdAt || lDrTs) || 0;
+          if (delTs > itemTs) {
+            anyFromInc = true;
+            return;
+          }
+          itemMap.set(it.id, JSON.parse(JSON.stringify(it)));
+        });
+
+        incItems.forEach((it) => {
+          if (!it || !it.id) return;
+          const delTs = delMap[it.id] || 0;
+          const itemTs = Number(it.updatedAt || it.createdAt || iDrTs) || 0;
+          if (delTs > itemTs) return;
+          const ex = itemMap.get(it.id);
+          if (!ex) {
+            itemMap.set(it.id, JSON.parse(JSON.stringify(it)));
+            anyFromInc = true;
+          } else {
+            const exTs = Number(ex.updatedAt || ex.createdAt || lDrTs) || 0;
+            if (itemTs > exTs) {
+              itemMap.set(it.id, JSON.parse(JSON.stringify(it)));
+              if (JSON.stringify(it) !== JSON.stringify(ex)) anyFromInc = true;
+            }
+          }
+        });
+
+        const mergedItems = Array.from(itemMap.values());
+        let mergedCaf = iDrTs > lDrTs ? (incNorm.drinks?.caffeineTime || '') : (locNorm.drinks?.caffeineTime || '');
+        if (!hasCaffeine(mergedItems)) mergedCaf = '';
+        if (mergedCaf !== (locNorm.drinks?.caffeineTime || '')) anyFromInc = true;
+
+        merged.drinks = {
+          items: mergedItems,
+          caffeineTime: mergedCaf,
+          deletedDrinkIds: delMap
+        };
+        merged.modUpdatedAt.drinks = Math.max(lDrTs, iDrTs);
+        merged.doneAt = Math.max(Number(locNorm.doneAt) || 0, Number(incNorm.doneAt) || 0);
+        merged.updatedAt = Math.max(Number(locNorm.updatedAt) || 0, Number(incNorm.updatedAt) || 0, ...Object.values(merged.modUpdatedAt));
+
+        if (!dayHasData(merged)) {
+          return {
+            rec: {
+              date: dk,
+              updatedAt: merged.updatedAt || Date.now(),
+              deleted: true,
+              modUpdatedAt: merged.modUpdatedAt,
+              drinks: { items: [], caffeineTime: '', deletedDrinkIds: delMap }
+            },
+            anyFromInc,
+            anyFromLoc
+          };
+        }
+        return { rec: merged, anyFromInc, anyFromLoc };
+      }
+
       function mergeLoodyData(local, incomingRaw) {
         const inc = normalizeData(incomingRaw);
         const merged = JSON.parse(JSON.stringify(local));
         if (!merged.deletedIds) merged.deletedIds = { weights: {}, reviews: {} };
         if (!merged.deletedIds.weights) merged.deletedIds.weights = {};
         if (!merged.deletedIds.reviews) merged.deletedIds.reviews = {};
+        if (!Array.isArray(merged.experimentHistory)) merged.experimentHistory = [];
 
         let added = 0, updated = 0, keptLocal = 0;
 
-        // 1. 按天记录合并（支持墓碑删除防复活）
+        // 1. 按天、按模块独立合并（含饮品单笔 id 合并与墓碑防复活）
         Object.keys(inc.records).forEach((dk) => {
           const incRec = inc.records[dk];
           const locRec = merged.records[dk];
           if (!locRec) {
             merged.records[dk] = incRec;
             if (!incRec.deleted) added++;
-          } else if ((incRec.updatedAt || 0) > (locRec.updatedAt || 0)) {
-            merged.records[dk] = incRec;
-            updated++;
           } else {
-            keptLocal++;
+            const wasEmpty = !dayHasData(locRec);
+            const res = mergeDayRecord(dk, locRec, incRec);
+            merged.records[dk] = res.rec;
+            const nowHas = dayHasData(res.rec);
+            if (wasEmpty && nowHas) added++;
+            else if (res.anyFromInc) updated++;
+            else if (res.anyFromLoc) keptLocal++;
           }
         });
 
@@ -3598,10 +3903,17 @@
           .filter((r) => (r.updatedAt || r.createdAt || 0) >= (merged.deletedIds.reviews[r.id] || 0))
           .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-        // 5. 合并本周微实验
+        // 5. 合并本周微实验与微实验历史
         if (inc.experiment && (!merged.experiment || (inc.experiment.updatedAt || 0) > (merged.experiment.updatedAt || 0))) {
           merged.experiment = inc.experiment;
         }
+        const expHistMap = new Map((merged.experimentHistory || []).map((x) => [x.id, x]));
+        (inc.experimentHistory || []).forEach((x) => {
+          if (!x || !x.id) return;
+          const ex = expHistMap.get(x.id);
+          if (!ex || (x.updatedAt || 0) > (ex.updatedAt || 0)) expHistMap.set(x.id, x);
+        });
+        merged.experimentHistory = Array.from(expHistMap.values()).sort((a, b) => (b.endedAt || b.updatedAt || 0) - (a.endedAt || a.updatedAt || 0));
 
         // 6. 合并个人档案与体重流水（剔除已删体重 ID）
         if ((inc.profile?.updatedAt || 0) > (merged.profile?.updatedAt || 0)) {
@@ -3617,7 +3929,7 @@
           .filter((w) => !merged.deletedIds.weights[w.id])
           .sort((a, b) => a.date.localeCompare(b.date));
 
-        merged.updatedAt = Date.now();
+        merged.updatedAt = Math.max(Number(local.updatedAt) || 0, Number(inc.updatedAt) || 0, (added > 0 || updated > 0) ? Date.now() : 0);
         return { merged, added, updated, keptLocal };
       }
 
@@ -3681,6 +3993,9 @@
         profSub: null,
         tagGroup: 'meals',
         importMode: 'merge',
+        weightDate: tKey,
+        gistEditOpen: false,
+        confirmRollback: false,
         confirmReset: false,
         confirmClear: false
       };
@@ -3703,6 +4018,7 @@
           deletedIds: { weights: {}, reviews: {} },
           reviews: [],
           experiment: null,
+          experimentHistory: [],
           records: {}
         };
       }
@@ -3732,20 +4048,33 @@
       }
 
       // =========================================================================
-      // 6.5 GitHub PAT 双向防冲突云同步引擎（Token 仅存本机，绝不入云）
+      // 6.5 GitHub Secret Gist 私有云同步引擎 + 安全三件套（差异预览 · 基线防覆 · 自动回滚）
       // =========================================================================
       let syncBusy = false;
-      let lastAutoPullAt = 0;
+      let lastAutoCheckAt = 0;
+      let remoteHasUpdate = false;
+      let latestRemoteMeta = null;
+      let pendingModalCtx = null;
 
       function loadSyncCfg() {
         try {
           const raw = localStorage.getItem(SYNC_CFG_KEY);
           if (raw) {
             const c = JSON.parse(raw);
-            return Object.assign({ token: '', repo: '', branch: 'main', path: 'loody-data.json', lastSyncAt: 0, lastSha: '' }, c);
+            return Object.assign({
+              token: '',
+              gistId: '',
+              fileName: GIST_DEFAULT_FILE,
+              lastSyncedAt: Number(c.lastSyncedAt || c.lastSyncAt || 0),
+              lastCloudTs: Number(c.lastCloudTs || 0)
+            }, {
+              token: c.token || '',
+              gistId: c.gistId || '',
+              fileName: c.fileName || GIST_DEFAULT_FILE
+            });
           }
         } catch (e) { /* ignore */ }
-        return { token: '', repo: '', branch: 'main', path: 'loody-data.json', lastSyncAt: 0, lastSha: '' };
+        return { token: '', gistId: '', fileName: GIST_DEFAULT_FILE, lastSyncedAt: 0, lastCloudTs: 0 };
       }
 
       let syncCfg = loadSyncCfg();
@@ -3755,36 +4084,67 @@
       }
 
       function isSyncConfigured() {
-        return Boolean(syncCfg.token && syncCfg.token.trim() && parseRepoSlug(syncCfg.repo));
+        return Boolean(syncCfg.token && syncCfg.token.trim());
       }
 
       function hasPendingSync() {
-        return isSyncConfigured() && (state?.updatedAt || 0) > (syncCfg.lastSyncAt || 0);
+        return isSyncConfigured() && (state?.updatedAt || 0) > (syncCfg.lastSyncedAt || 0);
       }
 
-      function parseRepoSlug(repoStr) {
-        const clean = (repoStr || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
-        const parts = clean.split('/').filter(Boolean);
-        if (parts.length !== 2) return null;
-        return { owner: parts[0], repo: parts[1] };
+      function fmtFullTime(ts) {
+        if (!ts) return '暂无';
+        const d = new Date(ts);
+        return `${fmtDate(d)} ${fmtHM(ts)}`;
       }
 
-      function toBase64UTF8(str) {
-        const bytes = new TextEncoder().encode(str);
-        let bin = '';
-        const chunk = 0x8000;
-        for (let i = 0; i < bytes.length; i += chunk) {
-          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      function getDataStats(dataObj) {
+        const recs = Object.keys(dataObj?.records || {}).filter((k) => dayHasData(dataObj.records[k])).sort();
+        return {
+          days: recs.length,
+          first: recs.length ? recs[0] : '-',
+          last: recs.length ? recs[recs.length - 1] : '-',
+          updatedAt: Number(dataObj?.updatedAt) || 0
+        };
+      }
+
+      // 自动回滚快照：写入失败直接中止操作，绝不裸奔覆盖
+      function createRollbackSnapshot(reason) {
+        try {
+          const snap = {
+            savedAt: Date.now(),
+            reason: reason || '同步/导入前',
+            days: getDataStats(state).days,
+            data: state
+          };
+          localStorage.setItem(ROLLBACK_KEY, JSON.stringify(snap));
+          return true;
+        } catch (err) {
+          toast('本地存储空间不足，无法创建回滚快照，操作已安全中止');
+          setSyncLog('安全中止：浏览器存储空间已满，无法保存回滚快照，未改动现有数据。', 'err');
+          return false;
         }
-        return btoa(bin);
       }
 
-      function fromBase64UTF8(b64) {
-        const clean = (b64 || '').replace(/\s+/g, '');
-        const bin = atob(clean);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return new TextDecoder().decode(bytes);
+      function getRollbackSnapshot() {
+        try {
+          const raw = localStorage.getItem(ROLLBACK_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.data && parsed.data.app === 'Loody') return parsed;
+        } catch (e) { /* ignore */ }
+        return null;
+      }
+
+      function restoreRollbackSnapshot() {
+        const snap = getRollbackSnapshot();
+        if (!snap) return toast('没有可恢复的回滚快照');
+        state = normalizeData(snap.data);
+        saveState(state, true);
+        applyTheme();
+        if (ui.tab === 'today') renderToday();
+        if (ui.tab === 'review') renderReview();
+        if (ui.tab === 'profile') renderProfile();
+        toast(`已还原至 ${fmtHM(snap.savedAt)} 的快照（${getDataStats(state).days} 天记录）`);
       }
 
       function ghHeaders() {
@@ -3795,12 +4155,13 @@
         };
       }
 
-      function ghFileUrl() {
-        const slug = parseRepoSlug(syncCfg.repo);
-        if (!slug) throw new Error('仓库格式应为 owner/repo');
-        const path = (syncCfg.path || 'loody-data.json').trim().replace(/^\/+/, '');
-        const encodedPath = path.split('/').map(encodeURIComponent).join('/');
-        return { slug, path, url: `https://api.github.com/repos/${encodeURIComponent(slug.owner)}/${encodeURIComponent(slug.repo)}/contents/${encodedPath}` };
+      function translateGhError(status, fallbackMsg = '') {
+        if (status === 401) return 'Token 无效或已过期（HTTP 401），请重新生成并勾选 gist 权限。';
+        if (status === 403) return '权限不足或触发 GitHub 接口频率限制（HTTP 403），请确认 Token 已勾选 gist 权限。';
+        if (status === 404) return '未找到目标 Gist（HTTP 404），请清空 Gist ID 栏并点击「验证并自动查找」。';
+        if (status === 422) return '云端数据校验未通过（HTTP 422），请稍后重试。';
+        if (status >= 500) return `GitHub 服务暂时异常（HTTP ${status}），请稍后再试。`;
+        return fallbackMsg || `网络请求失败（HTTP ${status || '未知'}），请检查网络连接。`;
       }
 
       function setSyncLog(msg, tone = '') {
@@ -3815,188 +4176,424 @@
       function updateSyncIndicators() {
         const topEl = document.getElementById('top-status');
         if (topEl) {
-          if (syncBusy) topEl.textContent = '同步中...';
-          else if (isSyncConfigured()) {
-            topEl.textContent = hasPendingSync()
-              ? '待同步'
-              : (syncCfg.lastSyncAt ? `已同步 ${fmtHM(syncCfg.lastSyncAt)}` : '云同步就绪');
+          topEl.classList.remove('interactive', 'has-remote');
+          if (syncBusy) {
+            topEl.innerHTML = '<span class="sync-dot syncing"></span><span>同步中...</span>';
+          } else if (isSyncConfigured()) {
+            topEl.classList.add('interactive');
+            if (remoteHasUpdate) {
+              topEl.classList.add('has-remote');
+              topEl.innerHTML = '<span class="sync-dot remote"></span><span>云端有更新</span>';
+              topEl.title = '检测到云端私有 Gist 有新修改，点击预览差异';
+            } else if (hasPendingSync()) {
+              topEl.innerHTML = '<span class="sync-dot pending"></span><span>待同步</span>';
+              topEl.title = '本机有尚未推送的新记录，点击前往云同步';
+            } else {
+              topEl.innerHTML = `<span class="sync-dot"></span><span>${syncCfg.lastSyncedAt ? '已同步 ' + fmtHM(syncCfg.lastSyncedAt) : 'Gist 就绪'}</span>`;
+              topEl.title = '点击打开私有 Gist 云同步设置';
+            }
           } else if (state?.updatedAt) {
             topEl.textContent = `已保存 ${fmtHM(state.updatedAt)}`;
+            topEl.title = '已自动保存在本机浏览器';
           } else {
             topEl.textContent = '准备就绪';
+            topEl.title = '本地记录准备就绪';
           }
         }
         const badge = document.getElementById('gh-status-badge');
         if (badge) {
           if (!isSyncConfigured()) badge.textContent = '未配置';
           else if (syncBusy) badge.textContent = '同步中...';
+          else if (remoteHasUpdate) badge.textContent = '云端有更新';
           else if (hasPendingSync()) badge.textContent = '待推送';
-          else badge.textContent = syncCfg.lastSyncAt ? `已同步 ${fmtHM(syncCfg.lastSyncAt)}` : '已配置';
+          else badge.textContent = syncCfg.lastSyncedAt ? `已同步 ${fmtHM(syncCfg.lastSyncedAt)}` : '已就绪';
+        }
+        const boundDot = document.getElementById('gist-bound-dot');
+        const boundTxt = document.getElementById('gist-bound-text');
+        if (boundDot && boundTxt && isSyncConfigured()) {
+          boundDot.className = 'sync-dot' + (syncBusy ? ' syncing' : (remoteHasUpdate ? ' remote' : (hasPendingSync() ? ' pending' : '')));
+          const shortId = syncCfg.gistId ? `${syncCfg.gistId.slice(0, 6)}…${syncCfg.gistId.slice(-4)}` : '自动识别';
+          const timePart = syncCfg.lastSyncedAt ? `上次同步 ${fmtHM(syncCfg.lastSyncedAt)}` : '尚未同步';
+          boundTxt.textContent = `已绑定私有 Gist (${shortId}) · ${timePart}`;
         }
       }
 
-      async function ghFetchRemote() {
-        const { url } = ghFileUrl();
-        const branch = (syncCfg.branch || 'main').trim() || 'main';
-        const resp = await fetch(`${url}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`, {
-          method: 'GET',
-          headers: ghHeaders(),
-          cache: 'no-store'
+      // 隐私硬熔断：严禁读写任何 public Gist
+      function assertPrivateGist(gistObj) {
+        if (gistObj && gistObj.public === true) {
+          throw new Error('安全熔断：目标 Gist 为公开状态（Public），为保护您的隐私作息与亲密记录，已强制中止读写！请改用私有（Secret）Gist。');
+        }
+      }
+
+      async function ghResolveGist() {
+        const fileName = (syncCfg.fileName || GIST_DEFAULT_FILE).trim() || GIST_DEFAULT_FILE;
+        const id = (syncCfg.gistId || '').trim();
+        if (id) {
+          const resp = await fetch(`https://api.github.com/gists/${encodeURIComponent(id)}?_t=${Date.now()}`, {
+            method: 'GET', headers: ghHeaders(), cache: 'no-store'
+          });
+          if (!resp.ok) {
+            const errObj = await resp.json().catch(() => ({}));
+            throw new Error(translateGhError(resp.status, errObj.message));
+          }
+          const gist = await resp.json();
+          assertPrivateGist(gist);
+          return { exists: true, gist, fileName };
+        }
+        // 自动扫描当前账号下最新的私有 loody-sync-v2.json Gist
+        const resp = await fetch(`https://api.github.com/gists?per_page=100&_t=${Date.now()}`, {
+          method: 'GET', headers: ghHeaders(), cache: 'no-store'
         });
-        if (resp.status === 404) return { exists: false, sha: '', data: null };
         if (!resp.ok) {
           const errObj = await resp.json().catch(() => ({}));
-          throw new Error(errObj.message || `HTTP ${resp.status}`);
+          throw new Error(translateGhError(resp.status, errObj.message));
         }
-        const json = await resp.json();
-        const decoded = fromBase64UTF8(json.content || '');
-        const parsed = JSON.parse(decoded);
-        return { exists: true, sha: json.sha || '', data: parsed };
+        const list = await resp.json();
+        const found = (Array.isArray(list) ? list : []).find((g) => g && g.files && g.files[fileName]);
+        if (!found) return { exists: false, gist: null, fileName };
+        assertPrivateGist(found);
+        // 拉取完整单条 Gist 详情（列表接口不含完整 content）
+        const detResp = await fetch(`https://api.github.com/gists/${encodeURIComponent(found.id)}?_t=${Date.now()}`, {
+          method: 'GET', headers: ghHeaders(), cache: 'no-store'
+        });
+        if (!detResp.ok) {
+          const errObj = await detResp.json().catch(() => ({}));
+          throw new Error(translateGhError(detResp.status, errObj.message));
+        }
+        const fullGist = await detResp.json();
+        assertPrivateGist(fullGist);
+        syncCfg.gistId = fullGist.id;
+        saveSyncCfg();
+        return { exists: true, gist: fullGist, fileName };
+      }
+
+      async function ghFetchRemote() {
+        const { exists, gist, fileName } = await ghResolveGist();
+        if (!exists || !gist) return { exists: false, gistId: '', cloudTs: 0, data: null };
+        assertPrivateGist(gist);
+        const fileObj = gist.files && gist.files[fileName];
+        if (!fileObj) return { exists: true, gistId: gist.id, cloudTs: Date.parse(gist.updated_at || '') || 0, data: null };
+
+        let contentText = '';
+        if (fileObj.truncated && fileObj.raw_url) {
+          // 大体积文件（>1MB）走 raw_url 全量拉取并绕过缓存
+          const sep = fileObj.raw_url.includes('?') ? '&' : '?';
+          const rawResp = await fetch(`${fileObj.raw_url}${sep}_t=${Date.now()}`, { cache: 'no-store' });
+          if (!rawResp.ok) throw new Error(translateGhError(rawResp.status, '拉取大体积云端存档失败'));
+          contentText = await rawResp.text();
+        } else {
+          contentText = fileObj.content || '';
+        }
+
+        if (!contentText.trim()) return { exists: true, gistId: gist.id, cloudTs: Date.parse(gist.updated_at || '') || 0, data: null };
+        let parsed = null;
+        try { parsed = JSON.parse(contentText); } catch (e) { throw new Error('云端 Gist 文件内容不是合法的 JSON 格式。'); }
+        const v = validateImportPayload(parsed);
+        if (!v.ok) throw new Error(`云端数据校验失败：${v.reason}`);
+
+        const gistUpdatedMs = Date.parse(gist.updated_at || '') || 0;
+        const dataUpdatedMs = Number(parsed.updatedAt) || 0;
+        const cloudTs = Math.max(gistUpdatedMs, dataUpdatedMs);
+        return { exists: true, gistId: gist.id, cloudTs, data: parsed };
+      }
+
+      // 静默探活检查：只检查云端是否有更新，绝不悄悄覆盖本地数据
+      async function ghCheckRemoteUpdate() {
+        if (!isSyncConfigured() || syncBusy) return;
+        lastAutoCheckAt = Date.now();
+        try {
+          const remote = await ghFetchRemote();
+          latestRemoteMeta = remote;
+          if (remote.exists && remote.data) {
+            const baseline = Math.max(syncCfg.lastCloudTs || 0, syncCfg.lastSyncedAt || 0);
+            const preview = mergeLoodyData(state, remote.data);
+            remoteHasUpdate = (remote.cloudTs > baseline && (preview.added > 0 || preview.updated > 0));
+          } else {
+            remoteHasUpdate = false;
+          }
+          updateSyncIndicators();
+        } catch (e) { /* 静默探活不打扰用户 */ }
+      }
+
+      // 统一弹窗控制器（拉取差异预览 / 推送冲突确认 / 本地覆盖确认）
+      function openSyncModal({ title, desc, leftTitle, leftMain, leftSub, rightTitle, rightMain, rightSub, summaryHtml, actions }) {
+        document.getElementById('sync-modal-title').textContent = title;
+        document.getElementById('sync-modal-desc').textContent = desc;
+        document.getElementById('sync-modal-grid').innerHTML = `
+          <div class="sync-diff-box highlight">
+            <span class="meta">${escHtml(leftTitle)}</span>
+            <strong style="font-size:17px;">${escHtml(leftMain)}</strong>
+            <span class="meta">${escHtml(leftSub)}</span>
+          </div>
+          <div class="sync-diff-box">
+            <span class="meta">${escHtml(rightTitle)}</span>
+            <strong style="font-size:17px;">${escHtml(rightMain)}</strong>
+            <span class="meta">${escHtml(rightSub)}</span>
+          </div>
+        `;
+        document.getElementById('sync-modal-summary').innerHTML = summaryHtml;
+        const actRow = document.getElementById('sync-modal-actions');
+        actRow.innerHTML = '';
+        actions.forEach((a) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-sm ' + (a.cls || '');
+          btn.textContent = a.label;
+          btn.addEventListener('click', () => {
+            closeSyncModal();
+            a.onClick();
+          });
+          actRow.appendChild(btn);
+        });
+        document.getElementById('sync-preview-mask').classList.remove('hidden');
+      }
+
+      function closeSyncModal() {
+        document.getElementById('sync-preview-mask').classList.add('hidden');
+        pendingModalCtx = null;
       }
 
       async function ghTestConnection() {
         if (!isSyncConfigured()) {
-          setSyncLog('请先填写有效的 GitHub Token 与仓库名（owner/repo）。', 'err');
-          return toast('请先完善云同步配置');
+          setSyncLog('请先填写有效的 GitHub Token（需勾选 gist 权限）。', 'err');
+          return toast('请先填写 GitHub Token');
         }
         syncBusy = true; updateSyncIndicators();
-        setSyncLog('正在验证仓库连接与数据文件状态...');
+        setSyncLog('正在验证 Token 权限并查找私有 Gist...');
         try {
-          const { slug, path } = ghFileUrl();
-          const repoResp = await fetch(`https://api.github.com/repos/${encodeURIComponent(slug.owner)}/${encodeURIComponent(slug.repo)}`, {
-            headers: ghHeaders(), cache: 'no-store'
-          });
-          if (!repoResp.ok) {
-            const errObj = await repoResp.json().catch(() => ({}));
-            throw new Error(errObj.message || `无法访问仓库 (HTTP ${repoResp.status})`);
-          }
           const remote = await ghFetchRemote();
-          const msg = remote.exists
-            ? `连接成功：已找到云端文件 ${path}（含 ${Object.values(remote.data?.records || {}).filter((r) => r && !r.deleted).length} 天记录），可直接拉取或推送。`
-            : `连接成功：仓库可访问，云端尚无 ${path}，点击「立即推送」即可自动初始化。`;
-          setSyncLog(msg, 'ok');
-          toast('GitHub 连接验证通过');
+          if (remote.exists && remote.data) {
+            const st = getDataStats(remote.data);
+            setSyncLog(`验证成功：已自动绑定私有 Gist（${remote.gistId}），云端含 ${st.days} 天记录（最后修改 ${fmtFullTime(remote.cloudTs)}）。`, 'ok');
+            ui.gistEditOpen = false;
+            if (ui.tab === 'profile' && ui.profSub === 'backup') renderSubBackup();
+            toast('私有 Gist 连接验证通过');
+          } else {
+            setSyncLog(`验证成功：Token 权限正常，账号下尚无私有 ${GIST_DEFAULT_FILE}，点击「推送至私有 Gist」即可自动创建。`, 'ok');
+            toast('Token 验证通过，可推送初始化');
+          }
         } catch (err) {
-          setSyncLog(`连接失败：${err.message}`, 'err');
-          toast('连接验证失败');
+          setSyncLog(err.message, 'err');
+          toast('验证失败，请查看下方提示');
         } finally {
           syncBusy = false; updateSyncIndicators();
         }
       }
 
-      async function ghPull({ silent = false } = {}) {
-        if (!isSyncConfigured() || syncBusy) return false;
+      // 拉取云端：先展示差异预览弹窗，用户确认后再执行合并或覆盖
+      async function ghPullWithPreview() {
+        if (!isSyncConfigured()) return toast('请先配置 GitHub Token');
+        if (syncBusy) return;
         syncBusy = true; updateSyncIndicators();
-        if (!silent) setSyncLog('正在从云端拉取并按天智能合并...');
+        setSyncLog('正在读取私有 Gist 并比对差异...');
         try {
           const remote = await ghFetchRemote();
-          lastAutoPullAt = Date.now();
-          if (!remote.exists) {
-            if (!silent) {
-              setSyncLog('云端尚无数据文件，可点击「立即推送」初始化云端副本。');
-              toast('云端尚无数据文件');
-            }
-            return false;
+          lastAutoCheckAt = Date.now();
+          if (!remote.exists || !remote.data) {
+            setSyncLog('云端尚无数据文件，可先点击「推送至私有 Gist」创建私有云端副本。');
+            toast('云端尚无数据文件');
+            return;
           }
-          const prevUpdated = state.updatedAt;
-          const res = mergeLoodyData(state, remote.data);
-          state = res.merged;
-          // 若远端无更新且本地也无新改，不把 updatedAt 抬高于 lastSyncAt
-          const remoteNewer = res.added > 0 || res.updated > 0;
-          syncCfg.lastSha = remote.sha;
-          if (!remoteNewer && prevUpdated <= (syncCfg.lastSyncAt || 0)) {
-            state.updatedAt = prevUpdated || Date.now();
-            syncCfg.lastSyncAt = Math.max(syncCfg.lastSyncAt || 0, state.updatedAt);
-          } else if (remoteNewer && prevUpdated <= (syncCfg.lastSyncAt || 0)) {
-            syncCfg.lastSyncAt = state.updatedAt;
+          const rStat = getDataStats(remote.data);
+          const lStat = getDataStats(state);
+          const dry = mergeLoodyData(state, remote.data);
+
+          const summaryHtml = (dry.added === 0 && dry.updated === 0)
+            ? '<strong>分模块预演：</strong>云端与本机内容已基本一致，无需改动本机较新记录。'
+            : `<strong>分模块合并预演：</strong>将新增 <strong>${dry.added}</strong> 天 · 按模块更新 <strong>${dry.updated}</strong> 天 · 保留本机较新 <strong>${dry.keptLocal}</strong> 天（操作前会自动生成回滚快照）。`;
+
+          openSyncModal({
+            title: '云端差异预览（拉取前确认）',
+            desc: '已安全校验目标为私有 Secret Gist。请核对两侧记录概况后选择执行方式：',
+            leftTitle: '云端私有 Gist',
+            leftMain: `${rStat.days} 天记录`,
+            leftSub: `更新于 ${fmtFullTime(remote.cloudTs)}`,
+            rightTitle: '当前本机数据',
+            rightMain: `${lStat.days} 天记录`,
+            rightSub: `更新于 ${fmtFullTime(lStat.updatedAt)}`,
+            summaryHtml,
+            actions: [
+              {
+                label: '云端覆盖本机',
+                cls: 'btn-danger',
+                onClick: () => {
+                  if (!createRollbackSnapshot('云端覆盖本机前')) return;
+                  state = normalizeData(remote.data);
+                  const nowTs = Date.now();
+                  syncCfg.gistId = remote.gistId;
+                  syncCfg.lastSyncedAt = nowTs;
+                  syncCfg.lastCloudTs = Math.max(remote.cloudTs, state.updatedAt || 0);
+                  remoteHasUpdate = false;
+                  saveSyncCfg();
+                  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                  applyTheme();
+                  if (ui.tab === 'today') renderToday();
+                  if (ui.tab === 'review') renderReview();
+                  if (ui.tab === 'profile') renderProfile();
+                  setSyncLog(`已用云端覆盖本机（${rStat.days} 天），原本地快照已保存。`, 'ok');
+                  toast('已覆盖本机数据（支持一键回滚）');
+                }
+              },
+              {
+                label: '按模块智能合并（推荐）',
+                cls: 'btn-primary',
+                onClick: () => {
+                  if (!createRollbackSnapshot('云端分模块合并前')) return;
+                  const res = mergeLoodyData(state, remote.data);
+                  const prevLocalUpdated = state.updatedAt || 0;
+                  state = res.merged;
+                  syncCfg.gistId = remote.gistId;
+                  syncCfg.lastCloudTs = remote.cloudTs;
+                  // 若本地本来就没有未推改动，合并后视作与云端对齐
+                  if (prevLocalUpdated <= (syncCfg.lastSyncedAt || 0)) {
+                    syncCfg.lastSyncedAt = state.updatedAt || Date.now();
+                  }
+                  remoteHasUpdate = false;
+                  saveSyncCfg();
+                  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                  applyTheme();
+                  if (ui.tab === 'today') renderToday();
+                  if (ui.tab === 'review') renderReview();
+                  if (ui.tab === 'profile') renderProfile();
+                  const msg = `分模块合并完成：新增 ${res.added} 天 · 更新 ${res.updated} 天 · 保留本地较新 ${res.keptLocal} 天`;
+                  setSyncLog(msg, 'ok');
+                  toast('云端分模块合并完成');
+                }
+              }
+            ]
+          });
+        } catch (err) {
+          setSyncLog(err.message, 'err');
+          toast('拉取失败，请查看提示');
+        } finally {
+          syncBusy = false; updateSyncIndicators();
+        }
+      }
+
+      async function executeGistWrite(payloadObj, gistIdToUse, mergeNote = '') {
+        syncBusy = true; updateSyncIndicators();
+        try {
+          const fileName = (syncCfg.fileName || GIST_DEFAULT_FILE).trim() || GIST_DEFAULT_FILE;
+          const nowTs = Date.now();
+          const toUpload = JSON.parse(JSON.stringify(payloadObj));
+          toUpload.schemaVersion = 2;
+          toUpload.app = 'Loody';
+          toUpload.updatedAt = nowTs;
+          const contentStr = JSON.stringify(toUpload, null, 2);
+
+          let resp;
+          if (gistIdToUse) {
+            resp = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistIdToUse)}`, {
+              method: 'PATCH',
+              headers: Object.assign({ 'Content-Type': 'application/json' }, ghHeaders()),
+              body: JSON.stringify({
+                description: `Loody Private Sync · ${todayKey()} ${fmtHM(nowTs)}`,
+                files: { [fileName]: { content: contentStr } }
+              })
+            });
+          } else {
+            resp = await fetch('https://api.github.com/gists', {
+              method: 'POST',
+              headers: Object.assign({ 'Content-Type': 'application/json' }, ghHeaders()),
+              body: JSON.stringify({
+                description: `Loody Private Sync · ${todayKey()} ${fmtHM(nowTs)}`,
+                public: false,
+                files: { [fileName]: { content: contentStr } }
+              })
+            });
           }
+          if (!resp.ok) {
+            const errObj = await resp.json().catch(() => ({}));
+            throw new Error(translateGhError(resp.status, errObj.message));
+          }
+          const savedGist = await resp.json();
+          const cloudUpdatedMs = Math.max(Date.parse(savedGist.updated_at || '') || 0, nowTs);
+
+          // 上传成功后再更新本机与云端基线时间戳（弱网失败绝不污染时间戳）
+          state = toUpload;
+          syncCfg.gistId = savedGist.id || gistIdToUse;
+          syncCfg.lastSyncedAt = nowTs;
+          syncCfg.lastCloudTs = cloudUpdatedMs;
+          remoteHasUpdate = false;
+          ui.gistEditOpen = false;
           saveSyncCfg();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          applyTheme();
+
+          setSyncLog(`私有 Gist 推送成功（${fmtHM(nowTs)}）${mergeNote}`, 'ok');
+          toast(`已同步至私有 Gist${mergeNote}`);
           if (ui.tab === 'today') renderToday();
           if (ui.tab === 'review') renderReview();
           if (ui.tab === 'profile') renderProfile();
-
-          const summary = `拉取合并完成：新增 ${res.added} 天 · 更新 ${res.updated} 天 · 保留本地较新 ${res.keptLocal} 天`;
-          if (!silent) {
-            setSyncLog(summary, 'ok');
-            toast(remoteNewer ? `云端已合并（+${res.added} / 更新${res.updated}）` : '本地已是最新');
-          } else if (remoteNewer) {
-            toast(`已静默同步云端新记录（+${res.added} / 更新${res.updated}）`);
-          }
-          return true;
-        } catch (err) {
-          if (!silent) {
-            setSyncLog(`拉取失败：${err.message}`, 'err');
-            toast('云端拉取失败');
-          }
-          return false;
-        } finally {
-          syncBusy = false; updateSyncIndicators();
-          if (ui.tab === 'today') renderToday();
-        }
-      }
-
-      async function ghPush({ silent = false } = {}) {
-        if (!isSyncConfigured() || syncBusy) return false;
-        syncBusy = true; updateSyncIndicators();
-        if (ui.tab === 'today') renderToday();
-        if (!silent) setSyncLog('正在检查云端最新版本并防冲突合并...');
-        try {
-          const { url } = ghFileUrl();
-          const branch = (syncCfg.branch || 'main').trim() || 'main';
-          const remote = await ghFetchRemote();
-          let payload = state;
-          let mergeNote = '';
-          if (remote.exists && remote.data) {
-            const res = mergeLoodyData(state, remote.data);
-            payload = res.merged;
-            state = payload;
-            if (res.added > 0 || res.updated > 0) {
-              mergeNote = `（推送前已合并云端 +${res.added}/更新${res.updated} 天）`;
-            }
-          }
-          const nowTs = Date.now();
-          payload.schemaVersion = 2;
-          payload.updatedAt = nowTs;
-          const body = {
-            message: `Loody sync ${todayKey()} ${fmtHM(nowTs)}`,
-            content: toBase64UTF8(JSON.stringify(payload, null, 2)),
-            branch
-          };
-          if (remote.exists && remote.sha) body.sha = remote.sha;
-
-          const putResp = await fetch(url, {
-            method: 'PUT',
-            headers: Object.assign({ 'Content-Type': 'application/json' }, ghHeaders()),
-            body: JSON.stringify(body)
-          });
-          if (!putResp.ok) {
-            const errObj = await putResp.json().catch(() => ({}));
-            throw new Error(errObj.message || `推送失败 (HTTP ${putResp.status})`);
-          }
-          const putJson = await putResp.json();
-          syncCfg.lastSha = putJson?.content?.sha || remote.sha || '';
-          syncCfg.lastSyncAt = nowTs;
-          lastAutoPullAt = nowTs;
-          saveSyncCfg();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-
-          const msg = `云端推送成功 ${fmtHM(nowTs)}${mergeNote}`;
-          setSyncLog(msg, 'ok');
-          if (!silent) toast(`已保存并同步云端${mergeNote}`);
           return true;
         } catch (err) {
           setSyncLog(`推送失败：${err.message}`, 'err');
-          if (!silent) toast(`同步失败：${err.message}`);
+          toast('推送失败，本机数据不受影响');
           return false;
         } finally {
           syncBusy = false; updateSyncIndicators();
-          if (ui.tab === 'today') renderToday();
-          if (ui.tab === 'profile' && ui.profSub === 'backup') renderSubBackup();
         }
       }
 
+      // 推送云端：带基线冲突检查，发现其他设备更新先弹窗确认
+      async function ghPushWithCheck() {
+        if (!isSyncConfigured()) return toast('请先配置 GitHub Token');
+        if (syncBusy) return;
+        syncBusy = true; updateSyncIndicators();
+        setSyncLog('正在检查云端基线与隐私权限...');
+        try {
+          const remote = await ghFetchRemote();
+          syncBusy = false; updateSyncIndicators();
+
+          // 情况 1：云端尚无文件 -> 直接创建私有 Gist
+          if (!remote.exists || !remote.data) {
+            return await executeGistWrite(state, remote.gistId || '');
+          }
+
+          // 情况 2：检测基线冲突（其他设备在上次同步后推过新数据）
+          const hasRemoteNewer = remote.cloudTs > (syncCfg.lastCloudTs || 0);
+          const dry = mergeLoodyData(state, remote.data);
+          if (hasRemoteNewer && (dry.added > 0 || dry.updated > 0)) {
+            const rStat = getDataStats(remote.data);
+            const lStat = getDataStats(state);
+            openSyncModal({
+              title: '检测到云端有其他设备的新改动',
+              desc: '在您上次同步之后，其他设备已向该私有 Gist 推送过新记录。直接强制覆盖可能丢失另一端的打卡，建议先合并再推送。',
+              leftTitle: '云端最新数据',
+              leftMain: `${rStat.days} 天记录`,
+              leftSub: `推送于 ${fmtFullTime(remote.cloudTs)}`,
+              rightTitle: '本机待推数据',
+              rightMain: `${lStat.days} 天记录`,
+              rightSub: `修改于 ${fmtFullTime(lStat.updatedAt)}`,
+              summaryHtml: `<strong>先合并再推送：</strong>将吸收云端新增 <strong>${dry.added}</strong> 天、按模块更新 <strong>${dry.updated}</strong> 天，同时保留本机较新 <strong>${dry.keptLocal}</strong> 天后一并上传（本地自动保留回滚快照）。`,
+              actions: [
+                {
+                  label: '强制覆盖云端',
+                  cls: 'btn-danger',
+                  onClick: () => { executeGistWrite(state, remote.gistId, '（已强制覆盖云端）'); }
+                },
+                {
+                  label: '先合并再推送（推荐）',
+                  cls: 'btn-primary',
+                  onClick: () => {
+                    if (!createRollbackSnapshot('推送前分模块合并')) return;
+                    const res = mergeLoodyData(state, remote.data);
+                    const note = `（已合并云端 +${res.added}/更新${res.updated} 天）`;
+                    executeGistWrite(res.merged, remote.gistId, note);
+                  }
+                }
+              ]
+            });
+            return;
+          }
+
+          // 无冲突（云端未变或本机完全领先）-> 直接安全推送
+          await executeGistWrite(state, remote.gistId);
+        } catch (err) {
+          syncBusy = false; updateSyncIndicators();
+          setSyncLog(err.message, 'err');
+          toast('云端检查失败');
+        }
+      }
 
       const SEMANTIC_TOKENS = {
         light: {
@@ -4105,16 +4702,62 @@
       }
 
       function mutateRec(dk, fn, modHint = null) {
+        const now = Date.now();
         const cur = state.records[dk];
         const rec = (cur && !cur.deleted) ? JSON.parse(JSON.stringify(cur)) : emptyRecord(dk);
+        if (cur && cur.modUpdatedAt) {
+          rec.modUpdatedAt = Object.assign(emptyModTimestamps(), cur.modUpdatedAt);
+        } else if (cur) {
+          rec.modUpdatedAt = ensureModUpdatedAt(cur, cur.updatedAt || now);
+        }
+        if (cur && cur.drinks && cur.drinks.deletedDrinkIds) {
+          rec.drinks.deletedDrinkIds = Object.assign({}, cur.drinks.deletedDrinkIds);
+        }
+
+        // 记录修改前各模块快照与饮品 ID 集合，精准更新变动模块的独立时间戳
+        const beforeSnap = {};
+        REC_MOD_KEYS.forEach((k) => { beforeSnap[k] = JSON.stringify(rec[k]); });
+        const beforeDrinkIds = new Set((rec.drinks?.items || []).map((x) => x && x.id).filter(Boolean));
+
         fn(rec);
+
+        // 补齐新饮品时间戳 & 记录被删饮品的墓碑时间戳
+        const afterDrinkIds = new Set();
+        (rec.drinks?.items || []).forEach((it) => {
+          if (!it || !it.id) return;
+          afterDrinkIds.add(it.id);
+          if (!beforeDrinkIds.has(it.id) && !it.createdAt) it.createdAt = now;
+          if (!it.updatedAt) it.updatedAt = it.createdAt || now;
+        });
+        if (!rec.drinks.deletedDrinkIds) rec.drinks.deletedDrinkIds = {};
+        beforeDrinkIds.forEach((id) => {
+          if (!afterDrinkIds.has(id)) rec.drinks.deletedDrinkIds[id] = now;
+        });
+
+        let anyModStamped = false;
+        REC_MOD_KEYS.forEach((k) => {
+          if (JSON.stringify(rec[k]) !== beforeSnap[k]) {
+            rec.modUpdatedAt[k] = now;
+            anyModStamped = true;
+          }
+        });
+        if (!anyModStamped && modHint && REC_MOD_KEYS.includes(modHint)) {
+          rec.modUpdatedAt[modHint] = now;
+        }
+
         if (dayHasData(rec)) {
           delete rec.deleted;
-          rec.updatedAt = Date.now();
+          rec.updatedAt = now;
           state.records[dk] = rec;
         } else {
-          // 保留墓碑时间戳，确保多端云同步时已清空日期不会诈尸复活
-          state.records[dk] = { date: dk, updatedAt: Date.now(), deleted: true };
+          // 保留模块级时间戳与饮品删除墓碑，双端按模块合并时清空态不会诈尸复活
+          state.records[dk] = {
+            date: dk,
+            updatedAt: now,
+            deleted: true,
+            modUpdatedAt: rec.modUpdatedAt,
+            drinks: { items: [], caffeineTime: '', deletedDrinkIds: rec.drinks.deletedDrinkIds }
+          };
         }
         if (modHint) lastEditedMod = modHint;
         else if (ui.focusMod && ui.focusMod !== 'tiles' && ui.focusMod !== 'overview') lastEditedMod = ui.focusMod;
@@ -4550,20 +5193,29 @@
         ovBtn.classList.toggle('all-done', regularMods.length > 0 && loggedRegular === regularMods.length);
         document.getElementById('cmd-ov-count').textContent = `${loggedRegular}/${regularMods.length}`;
 
-        const syncReady = isSyncConfigured();
-        const pending = hasPendingSync();
         const doneBtn = document.getElementById('btn-day-done');
-        doneBtn.disabled = syncBusy;
-        doneBtn.classList.toggle('has-pending', pending && !syncBusy);
-        if (syncReady) {
-          if (syncBusy) {
-            doneBtn.innerHTML = `<span class="sync-dot syncing"></span><span>同步中</span>`;
-          } else {
-            doneBtn.innerHTML = `${pending ? '<span class="sync-dot pending"></span>' : ico('sync', 'ico-sm')}<span>同步云端</span>`;
-          }
-        } else {
-          doneBtn.innerHTML = `${ico('check', 'ico-sm')}<span>${rec.doneAt ? '已收工' : '今日收工'}</span>`;
+        doneBtn.disabled = false;
+        doneBtn.classList.remove('has-pending');
+        doneBtn.innerHTML = `${ico('check', 'ico-sm')}<span>${rec.doneAt ? '已收工' : '今日收工'}</span>`;
+      }
+
+      // 单卡聚焦态局部刷新：仅重绘当前卡 + 顶栏胶囊 + 底部进度与日期圆点，避免整页重建
+      function refreshAfterCardEdit(modKey) {
+        if (ui.focusMod === 'tiles' || ui.focusMod === 'overview' || ui.focusMod !== modKey) {
+          renderToday();
+          return;
         }
+        const rec = getRec(ui.date);
+        if (modKey === 'sleep') renderSleep(rec);
+        else if (modKey === 'food') renderFood(rec);
+        else if (modKey === 'drinks') renderDrinks(rec);
+        else if (modKey === 'exercise') renderExercise(rec);
+        else if (modKey === 'status') renderStatus(rec);
+        else if (modKey === 'flight') renderFlight(rec);
+        renderQuickNav();
+        updateTodayFooter(rec);
+        const selDay = document.querySelector('#week-strip .day-cell.selected');
+        if (selDay) selDay.classList.toggle('recorded', dayHasData(state.records[ui.date]));
       }
 
       function renderDateBar() {
@@ -4597,9 +5249,11 @@
       function renderCalendar() {
         const ySel = document.getElementById('cal-year');
         const mSel = document.getElementById('cal-month');
-        const curY = tObj.getFullYear();
+        const curY = parseDate(todayKey()).getFullYear();
+        const minY = Math.min(curY - 2, ui.calY - 1);
+        const maxY = Math.max(curY + 1, ui.calY + 1);
         ySel.innerHTML = '';
-        for (let y = curY - 2; y <= curY + 1; y++) {
+        for (let y = minY; y <= maxY; y++) {
           const o = document.createElement('option'); o.value = y; o.textContent = `${y}年`; if (y === ui.calY) o.selected = true; ySel.appendChild(o);
         }
         mSel.innerHTML = '';
@@ -4673,15 +5327,15 @@
           b.dataset.val = String(v);
           b.className = 'tick-btn' + (isMajor ? ' major' : '') + (hrs === v ? ' active' : '');
           b.innerHTML = `<span class="tick-line"></span><span class="tick-lbl">${isMajor ? v : ''}</span>`;
-          b.addEventListener('click', () => { triggerHaptic(); mutateRec(ui.date, (r) => { r.sleep.hours = v; }, 'sleep'); renderToday(); });
+          b.addEventListener('click', () => { triggerHaptic(); mutateRec(ui.date, (r) => { r.sleep.hours = v; }, 'sleep'); refreshAfterCardEdit('sleep'); });
           ticks.appendChild(b);
         }
 
         renderSinglePills('sleep-bedtime', BEDTIME_OPTS, rec.sleep.bedtime, (val) => {
-          mutateRec(ui.date, (r) => { r.sleep.bedtime = r.sleep.bedtime === val ? '' : val; }); renderToday();
+          mutateRec(ui.date, (r) => { r.sleep.bedtime = r.sleep.bedtime === val ? '' : val; }, 'sleep'); refreshAfterCardEdit('sleep');
         });
         renderSinglePills('sleep-wake', WAKE_OPTS.map((x) => x.label), rec.sleep.wake, (val) => {
-          mutateRec(ui.date, (r) => { r.sleep.wake = r.sleep.wake === val ? '' : val; }); renderToday();
+          mutateRec(ui.date, (r) => { r.sleep.wake = r.sleep.wake === val ? '' : val; }, 'sleep'); refreshAfterCardEdit('sleep');
         });
       }
 
@@ -4694,7 +5348,7 @@
           b.type = 'button';
           b.className = 'pill pill-sm' + (f[t.k] ? ' active' : '');
           b.textContent = t.l;
-          b.addEventListener('click', () => { mutateRec(ui.date, (r) => { r.food[t.k] = !r.food[t.k]; }); renderToday(); });
+          b.addEventListener('click', () => { mutateRec(ui.date, (r) => { r.food[t.k] = !r.food[t.k]; }, 'food'); refreshAfterCardEdit('food'); });
           tBox.appendChild(b);
         });
 
@@ -4720,8 +5374,8 @@
                   target.cats = active ? target.cats.filter((x) => x !== c) : [...target.cats, c];
                   if (!target.cats.length) { target.fullness = ''; target.takeout = false; if (mealKey === 'dinner') target.lateDinner = false; }
                 }
-              });
-              renderToday();
+              }, 'food');
+              refreshAfterCardEdit('food');
             });
             box.appendChild(b);
           });
@@ -4729,7 +5383,7 @@
           document.getElementById(extraId).classList.toggle('hidden', !show);
           if (show) {
             renderSinglePills(fullId, FULLNESS_OPTS.map((x) => x.label), m.fullness, (val) => {
-              mutateRec(ui.date, (r) => { r.food[mealKey].fullness = r.food[mealKey].fullness === val ? '' : val; }); renderToday();
+              mutateRec(ui.date, (r) => { r.food[mealKey].fullness = r.food[mealKey].fullness === val ? '' : val; }, 'food'); refreshAfterCardEdit('food');
             }, 'pill-sm');
             const fBox = document.getElementById(flagsId);
             fBox.innerHTML = '';
@@ -4739,7 +5393,7 @@
               b.type = 'button';
               b.className = 'pill pill-sm' + (m[fl.k] ? ' active' : '');
               b.textContent = fl.l;
-              b.addEventListener('click', () => { mutateRec(ui.date, (r) => { r.food[mealKey][fl.k] = !r.food[mealKey][fl.k]; }); renderToday(); });
+              b.addEventListener('click', () => { mutateRec(ui.date, (r) => { r.food[mealKey][fl.k] = !r.food[mealKey][fl.k]; }, 'food'); refreshAfterCardEdit('food'); });
               fBox.appendChild(b);
             });
           }
@@ -4749,13 +5403,13 @@
         bindMeal('dinner', 'dinner-cats', 'dinner-extra', 'dinner-full', 'dinner-flags');
 
         renderSinglePills('food-veg', VEG_OPTS.map((x) => x.label), f.veg, (val) => {
-          mutateRec(ui.date, (r) => { r.food.veg = r.food.veg === val ? '' : val; }); renderToday();
+          mutateRec(ui.date, (r) => { r.food.veg = r.food.veg === val ? '' : val; }, 'food'); refreshAfterCardEdit('food');
         }, 'pill-sm');
         renderSinglePills('food-protein', PROTEIN_OPTS.map((x) => x.label), f.protein, (val) => {
-          mutateRec(ui.date, (r) => { r.food.protein = r.food.protein === val ? '' : val; }); renderToday();
+          mutateRec(ui.date, (r) => { r.food.protein = r.food.protein === val ? '' : val; }, 'food'); refreshAfterCardEdit('food');
         }, 'pill-sm');
         renderSinglePills('food-oil', OIL_OPTS.map((x) => x.label), f.oil, (val) => {
-          mutateRec(ui.date, (r) => { r.food.oil = r.food.oil === val ? '' : val; }); renderToday();
+          mutateRec(ui.date, (r) => { r.food.oil = r.food.oil === val ? '' : val; }, 'food'); refreshAfterCardEdit('food');
         }, 'pill-sm');
 
         const mealHead = [];
@@ -4796,7 +5450,7 @@
               r.drinks.items.push({ id: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: p.name, cat: p.cat, ml: p.ml, sugar: p.sugar || '', caf: !!p.caf });
             });
             toast(`已速拍 ${p.name} ${p.ml}ml`);
-            renderToday();
+            refreshAfterCardEdit('drinks');
           });
           pBox.appendChild(b);
         });
@@ -4812,8 +5466,8 @@
           b.addEventListener('click', () => {
             mutateRec(ui.date, (r) => {
               r.drinks.items.push({ id: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: w.l, cat: '白水', ml: w.ml, sugar: '', caf: false });
-            });
-            renderToday();
+            }, 'drinks');
+            refreshAfterCardEdit('drinks');
           });
           wGrid.appendChild(b);
         });
@@ -4855,7 +5509,7 @@
               mutateRec(ui.date, (r) => {
                 r.drinks.items.push({ id: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: `${sz.label}${def.name}`, cat: def.name, ml: sz.ml, sugar: def.hasSugar ? (ui.drinkSugar || '无糖') : '', caf: def.caf });
               });
-              ui.openDrink = null; ui.otherDrinksOpen = false; renderToday();
+              ui.openDrink = null; ui.otherDrinksOpen = false; refreshAfterCardEdit('drinks');
             });
             szRow.appendChild(b);
           });
@@ -4878,8 +5532,8 @@
             mutateRec(ui.date, (r) => {
               r.drinks.items = r.drinks.items.filter((x) => x.id !== it.id);
               if (!hasCaffeine(r.drinks.items)) r.drinks.caffeineTime = '';
-            });
-            renderToday();
+            }, 'drinks');
+            refreshAfterCardEdit('drinks');
           });
           leg.appendChild(b);
         });
@@ -4888,7 +5542,7 @@
         document.getElementById('caffeine-box').classList.toggle('hidden', !showCaf);
         if (showCaf) {
           renderSinglePills('caffeine-pills', CAFFEINE_TIMES, rec.drinks.caffeineTime, (val) => {
-            mutateRec(ui.date, (r) => { r.drinks.caffeineTime = r.drinks.caffeineTime === val ? '' : val; }); renderToday();
+            mutateRec(ui.date, (r) => { r.drinks.caffeineTime = r.drinks.caffeineTime === val ? '' : val; }, 'drinks'); refreshAfterCardEdit('drinks');
           }, 'pill-sm');
         }
       }
@@ -4910,8 +5564,8 @@
                 r.exercise.types = active ? r.exercise.types.filter((x) => x !== t) : [...r.exercise.types, t];
                 if (!r.exercise.types.length) { r.exercise.duration = ''; r.exercise.effort = ''; }
               }
-            });
-            renderToday();
+            }, 'exercise');
+            refreshAfterCardEdit('exercise');
           });
           box.appendChild(b);
         });
@@ -4924,10 +5578,10 @@
         document.getElementById('ex-extra').classList.toggle('hidden', !activeEx);
         if (activeEx) {
           renderSinglePills('ex-duration', EX_DURATIONS, ex.duration, (val) => {
-            mutateRec(ui.date, (r) => { r.exercise.duration = r.exercise.duration === val ? '' : val; }); renderToday();
+            mutateRec(ui.date, (r) => { r.exercise.duration = r.exercise.duration === val ? '' : val; }, 'exercise'); refreshAfterCardEdit('exercise');
           }, 'pill-sm');
           renderSinglePills('ex-effort', EX_EFFORTS.map((x) => x.label), ex.effort, (val) => {
-            mutateRec(ui.date, (r) => { r.exercise.effort = r.exercise.effort === val ? '' : val; }); renderToday();
+            mutateRec(ui.date, (r) => { r.exercise.effort = r.exercise.effort === val ? '' : val; }, 'exercise'); refreshAfterCardEdit('exercise');
           }, 'pill-sm');
         }
       }
@@ -4935,13 +5589,13 @@
       function renderStatus(rec) {
         const st = rec.status;
         renderSinglePills('status-tiers', STATUS_TIERS.map((x) => x.label), st.tier, (val) => {
-          mutateRec(ui.date, (r) => { r.status.tier = r.status.tier === val ? '' : val; }); renderToday();
+          mutateRec(ui.date, (r) => { r.status.tier = r.status.tier === val ? '' : val; }, 'status'); refreshAfterCardEdit('status');
         });
         renderMultiPills('status-good-tags', state.settings.tags.good, st.goodTags, 'good', (val) => {
-          mutateRec(ui.date, (r) => { const a = r.status.goodTags; r.status.goodTags = a.includes(val) ? a.filter((x) => x !== val) : [...a, val]; }); renderToday();
+          mutateRec(ui.date, (r) => { const a = r.status.goodTags; r.status.goodTags = a.includes(val) ? a.filter((x) => x !== val) : [...a, val]; }, 'status'); refreshAfterCardEdit('status');
         });
         renderMultiPills('status-bad-tags', state.settings.tags.bad, st.badTags, 'bad', (val) => {
-          mutateRec(ui.date, (r) => { const a = r.status.badTags; r.status.badTags = a.includes(val) ? a.filter((x) => x !== val) : [...a, val]; }); renderToday();
+          mutateRec(ui.date, (r) => { const a = r.status.badTags; r.status.badTags = a.includes(val) ? a.filter((x) => x !== val) : [...a, val]; }, 'status'); refreshAfterCardEdit('status');
         });
         const noteEl = document.getElementById('status-note');
         if (document.activeElement !== noteEl) noteEl.value = st.note || '';
@@ -5016,7 +5670,7 @@
                 justSelectedFlightMode = o.k;
               }
             }, 'flight');
-            renderToday();
+            refreshAfterCardEdit('flight');
           });
           box.appendChild(b);
         });
@@ -5026,7 +5680,7 @@
         if (active) {
           document.getElementById('btn-flight-inc').textContent = `当前 ${fl.count || 1} 次 · +1`;
           renderSinglePills('flight-feels', FLIGHT_FEELS.map((x) => x.label), fl.feeling, (val) => {
-            mutateRec(ui.date, (r) => { r.flight.feeling = r.flight.feeling === val ? '' : val; }, 'flight'); renderToday();
+            mutateRec(ui.date, (r) => { r.flight.feeling = r.flight.feeling === val ? '' : val; }, 'flight'); refreshAfterCardEdit('flight');
           }, 'pill-sm');
         }
         const flSince = !active ? fmtSinceLast(daysSinceLast(ui.date, (r) => r.flight && r.flight.mode !== 'none')) : '';
@@ -5202,22 +5856,42 @@
           });
         };
 
-        const prevHasData = (dk) => dayHasData(state.records[addDays(dk, -1)]);
+        const getPrevRec = (dk) => {
+          const p = state.records[addDays(dk, -1)];
+          return (p && dayHasData(p)) ? p : null;
+        };
+        const prevLoggedDrinks = (dk) => {
+          const p = getPrevRec(dk);
+          return Boolean(p && isModLogged(p, 'drinks'));
+        };
+        const prevLoggedDinner = (dk) => {
+          const p = getPrevRec(dk);
+          return Boolean(p && (p.food.dinner.cats.length > 0 || p.food.lateSnack));
+        };
+        const prevSubstantialDay = (dk) => {
+          const p = getPrevRec(dk);
+          if (!p) return false;
+          if (isModLogged(p, 'flight') || p.doneAt) return true;
+          return MODULES.filter((m) => !m.isFlight && isModLogged(p, m.key)).length >= 3;
+        };
+        const loggedMainFood = (r) => Boolean(r.food.oil || r.food.lunch.cats.length > 0 || r.food.dinner.cats.length > 0);
+        const loggedExEffortOrRest = (r) => Boolean(r.exercise.types.includes('没动') || (r.exercise.types.length > 0 && r.exercise.effort));
 
-        // 1. 前夜 18:00 后提神 (T-1) -> 次日醒来恢复度 (1~3)
-        evalMean('前夜 18:00 后提神 → 次日醒来恢复', prevHasData, (dk) => getT1Factors(dk).lateCaf, (dk, r) => valOf(WAKE_OPTS, r.sleep.wake), 3, '档', true);
-        // 2. 前夜 20:30 后进食/吃撑 (T-1) -> 次日水肿或肠胃不适概率
-        evalRate('前夜过晚/吃撑进食 → 次日水肿或不适', (dk, r) => prevHasData(dk) && isModLogged(r, 'status'), (dk) => getT1Factors(dk).heavyDinner, (dk, r) => r.status.badTags.some((t) => t === '水肿' || t === '肠胃不适' || t === '大脑起雾'), false);
+        // 严格三态过滤（确认有 / 确认没有 / 未记录）：未记该自变量的日期绝不混入对照组
+        // 1. 前夜 18:00 后提神 (T-1 必须记录过饮品) -> 次日醒来恢复度 (1~3)
+        evalMean('前夜 18:00 后提神 → 次日醒来恢复', (dk) => prevLoggedDrinks(dk), (dk) => getT1Factors(dk).lateCaf, (dk, r) => valOf(WAKE_OPTS, r.sleep.wake), 3, '档', true);
+        // 2. 前夜 20:30 后进食/吃撑 (T-1 必须记录过晚饭或夜宵) -> 次日水肿或肠胃不适概率
+        evalRate('前夜过晚/吃撑进食 → 次日水肿或不适', (dk, r) => prevLoggedDinner(dk) && isModLogged(r, 'status'), (dk) => getT1Factors(dk).heavyDinner, (dk, r) => r.status.badTags.some((t) => t === '水肿' || t === '肠胃不适' || t === '大脑起雾'), false);
         // 3. 睡眠 >= 7.5h vs < 7.5h (剔除未记睡眠日) -> 当日综合状态分
         evalMean('睡眠 ≥ 7.5h → 当日综合状态分', (dk, r) => r.sleep.hours !== null, (dk, r) => r.sleep.hours >= 7.5, (dk, r) => valOf(STATUS_TIERS, r.status.tier), 5, '分', true);
-        // 4. 全天偏油偏咸或点外卖 (剔除未记饮食日) -> 异常体征触发率
-        evalRate('偏油偏咸或点外卖 → 异常体征触发率', (dk, r) => isModLogged(r, 'food') && isModLogged(r, 'status'), (dk, r) => r.food.oil === '偏油偏咸' || r.food.lunch.takeout || r.food.dinner.takeout, (dk, r) => r.status.badTags.length > 0, false);
+        // 4. 全天偏油偏咸或点外卖 (必须记录过正餐或油盐，剔除只记水果/零食日) -> 异常体征触发率
+        evalRate('偏油偏咸或点外卖 → 异常体征触发率', (dk, r) => loggedMainFood(r) && isModLogged(r, 'status'), (dk, r) => r.food.oil === '偏油偏咸' || r.food.lunch.takeout || r.food.dinner.takeout, (dk, r) => r.status.badTags.length > 0, false);
         // 5. 蔬菜达标 (>=3/4) (剔除未记蔬菜日) -> 当日综合状态分
         evalMean('蔬菜达标 (≥3/4) → 当日综合状态分', (dk, r) => valOf(VEG_OPTS, r.food.veg) !== null, (dk, r) => (valOf(VEG_OPTS, r.food.veg) || 0) >= 3, (dk, r) => valOf(STATUS_TIERS, r.status.tier), 5, '分', true);
-        // 6. 良性运动 (剔除未记运动日) -> 当日综合状态分
-        evalMean('良性运动日 → 当日综合状态分', (dk, r) => r.exercise.types.length > 0, (dk, r) => r.exercise.effort === '微汗正好' || r.exercise.effort === '累得很爽', (dk, r) => valOf(STATUS_TIERS, r.status.tier), 5, '分', true);
-        // 7. 前夜释放记录 (T-1) -> 次日综合状态分
-        evalMean('前夜释放记录 (T-1) → 次日综合状态', prevHasData, (dk) => getT1Factors(dk).flight, (dk, r) => valOf(STATUS_TIERS, r.status.tier), 5, '分', true);
+        // 6. 良性运动 (必须明确记了没动或记了运动体感) -> 当日综合状态分
+        evalMean('良性运动日 → 当日综合状态分', (dk, r) => loggedExEffortOrRest(r), (dk, r) => r.exercise.effort === '微汗正好' || r.exercise.effort === '累得很爽', (dk, r) => valOf(STATUS_TIERS, r.status.tier), 5, '分', true);
+        // 7. 前夜释放记录 (T-1 必须为完整记录日或收工日) -> 次日综合状态分
+        evalMean('前夜释放记录 (T-1) → 次日综合状态', (dk) => prevSubstantialDay(dk), (dk) => getT1Factors(dk).flight, (dk, r) => valOf(STATUS_TIERS, r.status.tier), 5, '分', true);
 
         return results.sort((a, b) => b.strength - a.strength);
       }
@@ -5303,7 +5977,7 @@
           }
           if (rec) {
             const sv = valOf(STATUS_TIERS, rec.status.tier);
-            if (sv !== null) scorePts.push({ cx, cy: yScore(sv), dk, sv });
+            if (sv !== null) scorePts.push({ cx, cy: yScore(sv), dk, sv, idx: i });
 
             // 微事件轨道
             const trackY = padT + plotH + 14;
@@ -5322,10 +5996,23 @@
           }
         });
 
-        // 4. 状态折线与节点
+        // 4. 状态折线与节点（跨空白漏记日自动断开，不拉虚假直线）
         if (scorePts.length >= 2) {
-          const dPath = scorePts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.cx.toFixed(1)} ${p.cy.toFixed(1)}`).join(' ');
-          svg += `<path d="${dPath}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+          const runs = [];
+          let curRun = [scorePts[0]];
+          for (let k = 1; k < scorePts.length; k++) {
+            if (scorePts[k].idx - scorePts[k - 1].idx === 1) {
+              curRun.push(scorePts[k]);
+            } else {
+              if (curRun.length >= 2) runs.push(curRun);
+              curRun = [scorePts[k]];
+            }
+          }
+          if (curRun.length >= 2) runs.push(curRun);
+          runs.forEach((run) => {
+            const dPath = run.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.cx.toFixed(1)} ${p.cy.toFixed(1)}`).join(' ');
+            svg += `<path d="${dPath}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+          });
         }
         scorePts.forEach((p) => {
           svg += `<circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="3.8" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.2"/>`;
@@ -5621,9 +6308,17 @@
         }
 
         // 5. AI 报告预览
+        lastReviewCtx = { a, prevA, attrs };
         document.getElementById('ai-mode-meta').textContent = a.span <= 14 ? '逐日标准化矩阵 + T-1 对齐' : '按周量化聚合 + 极值异常日清单';
         document.getElementById('ai-preview').textContent = buildMarkdownReport(a, prevA, attrs);
         renderReviewArchive();
+      }
+
+      let lastReviewCtx = null;
+      function refreshAiPreviewOnly() {
+        if (!lastReviewCtx) { renderReview(); return; }
+        const { a, prevA, attrs } = lastReviewCtx;
+        document.getElementById('ai-preview').textContent = buildMarkdownReport(a, prevA, attrs);
       }
 
       function renderReviewArchive() {
@@ -5721,7 +6416,7 @@
         const fw = ws.length >= 2 ? ws[0] : null;
         const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
         const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasData(state.records[k])).length;
-        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.1.3';
+        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.1.5';
         document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
         document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
 
@@ -5737,7 +6432,7 @@
         document.getElementById('p-age').value = p.age || '';
         document.getElementById('p-goal').value = p.goal || '';
         document.getElementById('p-sens').value = p.sensitivities || '';
-        document.getElementById('w-date').value = todayKey();
+        document.getElementById('w-date').value = ui.weightDate || todayKey();
 
         const ws = [...(p.weights || [])].sort((a, b) => a.date.localeCompare(b.date));
         document.getElementById('w-latest-meta').textContent = ws.length ? `最新 ${ws[ws.length - 1].value} kg` : '暂无记录';
@@ -5876,19 +6571,33 @@
       }
 
       function renderSubBackup() {
-        ui.confirmReset = false; ui.confirmClear = false;
+        ui.confirmReset = false; ui.confirmClear = false; ui.confirmRollback = false;
         document.getElementById('btn-reset-demo').textContent = '加载 42 天演示数据';
         document.getElementById('btn-clear-all').textContent = '清空全部数据';
         const recCount = Object.keys(state.records).filter((k) => dayHasData(state.records[k])).length;
         document.getElementById('schema-health').innerHTML = `
-          <div class="kpi-card"><div class="kpi-lbl">数据协议</div><div class="kpi-val">Schema v2</div><div class="kpi-sub">按天独立 updatedAt</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">数据协议</div><div class="kpi-val">Schema v2</div><div class="kpi-sub">按模块独立合并</div></div>
           <div class="kpi-card"><div class="kpi-lbl">已记天数 / 阶段</div><div class="kpi-val">${recCount} 天 / ${computeContiguousPhases().length} 段</div><div class="kpi-sub">本地安全存储</div></div>
         `;
         document.querySelectorAll('[data-imp]').forEach((b) => b.classList.toggle('active', b.dataset.imp === ui.importMode));
+
+        // 私有 Gist 配置折叠逻辑
+        const configured = isSyncConfigured();
+        const showForm = !configured || ui.gistEditOpen;
+        document.getElementById('gist-bound-bar').classList.toggle('hidden', !configured || ui.gistEditOpen);
+        document.getElementById('gist-cfg-form').classList.toggle('hidden', !showForm);
+        document.getElementById('gist-action-row').classList.toggle('hidden', !configured);
         document.getElementById('gh-token').value = syncCfg.token || '';
-        document.getElementById('gh-repo').value = syncCfg.repo || '';
-        document.getElementById('gh-branch').value = syncCfg.branch || 'main';
-        document.getElementById('gh-path').value = syncCfg.path || 'loody-data.json';
+        document.getElementById('gh-gist-id').value = syncCfg.gistId || '';
+
+        // 安全回滚快照区
+        const snap = getRollbackSnapshot();
+        const rbCard = document.getElementById('rollback-card');
+        rbCard.classList.toggle('hidden', !snap);
+        if (snap) {
+          document.getElementById('rollback-meta').textContent = `${fmtFullTime(snap.savedAt)} · ${snap.reason}（${snap.days} 天）`;
+          document.getElementById('btn-rollback-restore').textContent = '恢复上次同步/导入前';
+        }
         updateSyncIndicators();
       }
 
@@ -5931,6 +6640,8 @@
         document.getElementById('ico-phase-bar').innerHTML = ico('flag', 'ico-xs');
         document.getElementById('ico-cmd-ov').innerHTML = ico('all', 'ico-xs');
         document.getElementById('ico-sheet-phase').innerHTML = ico('flag');
+        document.getElementById('ico-sync-modal').innerHTML = ico('cloud');
+        document.getElementById('btn-gh-eye').innerHTML = ico('eye', 'ico-sm');
         document.getElementById('chev-phase-bar').innerHTML = ico('chevDown', 'ico-sm');
         document.getElementById('chev-food-ledger').innerHTML = ico('chevDown', 'ico-sm');
         document.getElementById('chev-other-drinks').innerHTML = ico('chevDown', 'ico-sm');
@@ -5954,6 +6665,20 @@
 
       function bindEvents() {
         document.querySelectorAll('.dock-tab').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.nav)));
+        document.getElementById('top-status').addEventListener('click', () => {
+          if (!isSyncConfigured() || syncBusy) return;
+          if (remoteHasUpdate) {
+            ghPullWithPreview();
+          } else {
+            switchTab('profile');
+            ui.profSub = 'backup';
+            renderProfile();
+          }
+        });
+        document.getElementById('btn-sync-modal-close').addEventListener('click', closeSyncModal);
+        document.getElementById('sync-preview-mask').addEventListener('click', (e) => {
+          if (e.target.id === 'sync-preview-mask') closeSyncModal();
+        });
         document.getElementById('btn-top-mode').addEventListener('click', () => {
           saveLocalDark(!localDark); applyTheme();
           if (ui.tab === 'profile' && ui.profSub === 'theme') renderSubTheme();
@@ -5975,9 +6700,24 @@
           else if (e.key >= '1' && e.key <= '6') {
             const m = MODULES[Number(e.key) - 1];
             if (m && state.settings.modules[m.key] !== false) { setFocusModule(m.key); }
-          } else if (e.key === 'ArrowLeft') { ui.date = addDays(ui.date, -1); renderToday(); }
-          else if (e.key === 'ArrowRight') { ui.date = addDays(ui.date, 1); renderToday(); }
-          else if (e.key.toLowerCase() === 't') { ui.date = todayKey(); renderToday(); }
+          } else if (e.key === 'ArrowLeft') {
+            const prevD = addDays(ui.date, -1);
+            const d = parseDate(prevD);
+            ui.date = prevD; ui.calY = d.getFullYear(); ui.calM = d.getMonth();
+            renderToday();
+          } else if (e.key === 'ArrowRight') {
+            const cur = todayKey();
+            if (ui.date >= cur) { toast('已是今天，不能切换到未来日期'); return; }
+            const nextD = addDays(ui.date, 1);
+            const d = parseDate(nextD);
+            ui.date = nextD; ui.calY = d.getFullYear(); ui.calM = d.getMonth();
+            renderToday();
+          } else if (e.key.toLowerCase() === 't') {
+            const cur = todayKey();
+            const d = parseDate(cur);
+            ui.date = cur; ui.calY = d.getFullYear(); ui.calM = d.getMonth();
+            renderToday();
+          }
         });
 
         // 日期与月历
@@ -6111,7 +6851,7 @@
         sleepSlider.addEventListener('change', (e) => {
           lastSliderVal = null;
           mutateRec(ui.date, (r) => { r.sleep.hours = Number(e.target.value); }, 'sleep');
-          renderToday();
+          refreshAfterCardEdit('sleep');
         });
         const stepSleep = (delta) => {
           triggerHaptic();
@@ -6119,12 +6859,12 @@
           const base = curH !== null ? Number(curH) : 7.5;
           const next = Math.min(12, Math.max(3, Math.round((base + delta) * 2) / 2));
           mutateRec(ui.date, (r) => { r.sleep.hours = next; }, 'sleep');
-          renderToday();
+          refreshAfterCardEdit('sleep');
         };
         document.getElementById('btn-sleep-dec').addEventListener('click', () => stepSleep(-0.5));
         document.getElementById('btn-sleep-inc').addEventListener('click', () => stepSleep(0.5));
 
-        document.getElementById('btn-sleep-clear').addEventListener('click', () => { mutateRec(ui.date, (r) => { r.sleep.hours = null; }, 'sleep'); renderToday(); });
+        document.getElementById('btn-sleep-clear').addEventListener('click', () => { mutateRec(ui.date, (r) => { r.sleep.hours = null; }, 'sleep'); refreshAfterCardEdit('sleep'); });
         document.getElementById('btn-manage-presets').addEventListener('click', () => { switchTab('profile'); ui.profSub = 'settings'; renderProfile(); });
         const statusNoteEl = document.getElementById('status-note');
         let noteComposing = false;
@@ -6147,8 +6887,8 @@
             try { if (typeof inp.showPicker === 'function') inp.showPicker(); } catch (err) { /* ignore */ }
           });
         });
-        document.getElementById('btn-flight-inc').addEventListener('click', () => { mutateRec(ui.date, (r) => { r.flight.count = (r.flight.count || 1) + 1; }, 'flight'); renderToday(); });
-        document.getElementById('btn-flight-clear').addEventListener('click', () => { mutateRec(ui.date, (r) => { r.flight.mode = 'none'; r.flight.count = 1; r.flight.feeling = ''; }, 'flight'); renderToday(); });
+        document.getElementById('btn-flight-inc').addEventListener('click', () => { mutateRec(ui.date, (r) => { r.flight.count = (r.flight.count || 1) + 1; }, 'flight'); refreshAfterCardEdit('flight'); });
+        document.getElementById('btn-flight-clear').addEventListener('click', () => { mutateRec(ui.date, (r) => { r.flight.mode = 'none'; r.flight.count = 1; r.flight.feeling = ''; }, 'flight'); refreshAfterCardEdit('flight'); });
 
 
 
@@ -6162,21 +6902,12 @@
 
         document.getElementById('btn-day-done').addEventListener('click', () => {
           const rec = getRec(ui.date);
-          if (dayHasData(rec)) {
-            mutateRec(ui.date, (r) => { r.doneAt = Date.now(); });
-          } else if (!isSyncConfigured()) {
-            return toast('今天还没记录任何数据');
-          }
+          if (!dayHasData(rec)) return toast('今天还没记录任何数据');
+          mutateRec(ui.date, (r) => { r.doneAt = Date.now(); });
           triggerHaptic();
-          if (isSyncConfigured()) {
-            ghPush({ silent: false }).then((ok) => {
-              if (ok) triggerCalibrationSweep();
-            });
-          } else {
-            renderToday();
-            triggerCalibrationSweep();
-            toast('今日记录已收工存档');
-          }
+          renderToday();
+          triggerCalibrationSweep();
+          toast(isSyncConfigured() ? '今日已收工（可随时点击顶栏推送云端）' : '今日记录已收工存档');
         });
 
         // 复盘页
@@ -6206,8 +6937,22 @@
         document.getElementById('chk-t1').addEventListener('change', (e) => { ui.t1Align = e.target.checked; renderReview(); });
         document.getElementById('chk-delta').addEventListener('change', (e) => { ui.includeDelta = e.target.checked; renderReview(); });
         document.getElementById('chk-attr').addEventListener('change', (e) => { ui.includeAttr = e.target.checked; renderReview(); });
-        document.getElementById('ai-custom-q').addEventListener('input', (e) => { ui.aiCustomQ = e.target.value; renderReview(); });
-        document.querySelectorAll('#ai-q-chips button').forEach((b) => b.addEventListener('click', () => { ui.aiCustomQ = b.dataset.q; document.getElementById('ai-custom-q').value = ui.aiCustomQ; renderReview(); }));
+        const aiQEl = document.getElementById('ai-custom-q');
+        let aiQTimer = null;
+        let aiQComposing = false;
+        const scheduleAiPreview = () => {
+          ui.aiCustomQ = aiQEl.value;
+          clearTimeout(aiQTimer);
+          aiQTimer = setTimeout(refreshAiPreviewOnly, 150);
+        };
+        aiQEl.addEventListener('compositionstart', () => { aiQComposing = true; });
+        aiQEl.addEventListener('compositionend', () => { aiQComposing = false; scheduleAiPreview(); });
+        aiQEl.addEventListener('input', (e) => { if (!aiQComposing && !e.isComposing) scheduleAiPreview(); });
+        document.querySelectorAll('#ai-q-chips button').forEach((b) => b.addEventListener('click', () => {
+          ui.aiCustomQ = b.dataset.q;
+          aiQEl.value = ui.aiCustomQ;
+          refreshAiPreviewOnly();
+        }));
 
         document.getElementById('chart-shell').addEventListener('mouseleave', () => {
           const tip = document.getElementById('chart-tooltip');
@@ -6283,8 +7028,10 @@
         });
         bindP('p-height', 'height', true); bindP('p-age', 'age', true); bindP('p-goal', 'goal', false); bindP('p-sens', 'sensitivities', false);
 
+        document.getElementById('w-date').addEventListener('change', (e) => { if (e.target.value) ui.weightDate = e.target.value; });
         document.getElementById('btn-w-add').addEventListener('click', () => {
           const d = document.getElementById('w-date').value || todayKey(), v = Number(document.getElementById('w-val').value);
+          ui.weightDate = d;
           if (!v || v < 20 || v > 300) return toast('请输入有效体重');
           state.profile.weights.push({ id: 'w_' + Date.now(), date: d, value: v });
           document.getElementById('w-val').value = ''; saveState(); renderSubBody(); toast('已记录体重');
@@ -6358,7 +7105,7 @@
         document.getElementById('btn-export-json').addEventListener('click', () => {
           const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
           const url = URL.createObjectURL(blob);
-          const a = document.createElement('a'); a.href = url; a.download = `loody-v1.1.3-${todayKey().replace(/-/g, '')}.json`;
+          const a = document.createElement('a'); a.href = url; a.download = `loody-v1.1.5-${todayKey().replace(/-/g, '')}.json`;
           document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
           toast('已导出 JSON 备份');
         });
@@ -6369,25 +7116,70 @@
           reader.onload = () => {
             try {
               const inc = JSON.parse(String(reader.result));
+              const check = validateImportPayload(inc);
               const box = document.getElementById('merge-result-box');
+              if (!check.ok) {
+                box.classList.remove('hidden');
+                box.innerHTML = `<strong style="color:var(--bad-ink);">导入已拦截</strong><div class="meta">${escHtml(check.reason)}</div>`;
+                toast('无效备份文件，已安全拦截');
+                return;
+              }
               if (ui.importMode === 'merge') {
+                if (!createRollbackSnapshot('本地智能合并前')) return;
                 const res = mergeLoodyData(state, inc); state = res.merged; saveState(); applyTheme(); renderSubBackup();
                 box.classList.remove('hidden');
-                box.innerHTML = `<strong>按天智能合并完成</strong><div class="meta">新增 ${res.added} 天 · 更新 ${res.updated} 天 · 保留本地较新 ${res.keptLocal} 天</div>`;
+                box.innerHTML = `<strong>分模块智能合并完成</strong><div class="meta">新增 ${res.added} 天 · 更新 ${res.updated} 天 · 保留本地较新 ${res.keptLocal} 天</div>`;
                 toast('智能合并导入成功');
               } else {
-                state = normalizeData(inc); saveState(); applyTheme(); renderSubBackup();
-                box.classList.remove('hidden');
-                box.innerHTML = `<strong>整包覆盖导入完成</strong><div class="meta">已加载 ${Object.keys(state.records).filter((k) => dayHasData(state.records[k])).length} 天记录</div>`;
-                toast('已覆盖恢复备份');
+                const incStat = getDataStats(inc);
+                const locStat = getDataStats(state);
+                openSyncModal({
+                  title: '确认整包覆盖本机数据？',
+                  desc: '该操作会用所选 JSON 文件完整替换本机现有记录（执行前会自动保留一份可一键还原的回滚快照）。',
+                  leftTitle: '待导入备份文件',
+                  leftMain: `${incStat.days} 天记录`,
+                  leftSub: incStat.days ? `${incStat.first} ~ ${incStat.last}` : '无有效打卡记录',
+                  rightTitle: '当前本机数据',
+                  rightMain: `${locStat.days} 天记录`,
+                  rightSub: locStat.days ? `${locStat.first} ~ ${locStat.last}` : '当前为空',
+                  summaryHtml: `该备份包含 <strong>${incStat.days}</strong> 天记录（${incStat.first} ~ ${incStat.last}），确认覆盖当前 <strong>${locStat.days}</strong> 天记录吗？`,
+                  actions: [
+                    {
+                      label: '确认整包覆盖',
+                      cls: 'btn-danger',
+                      onClick: () => {
+                        if (!createRollbackSnapshot('本地整包覆盖前')) return;
+                        state = normalizeData(inc); saveState(); applyTheme(); renderSubBackup();
+                        box.classList.remove('hidden');
+                        box.innerHTML = `<strong>整包覆盖导入完成</strong><div class="meta">已加载 ${getDataStats(state).days} 天记录（可随时点击上方回滚恢复）</div>`;
+                        toast('已覆盖恢复备份');
+                      }
+                    }
+                  ]
+                });
               }
-            } catch (err) { toast('JSON 解析失败'); }
+            } catch (err) { toast('JSON 解析失败，文件可能已损坏'); }
           };
           reader.readAsText(file); e.target.value = '';
         });
 
         let confirmResetTimer = null;
         let confirmClearTimer = null;
+        let confirmRollbackTimer = null;
+        document.getElementById('btn-rollback-restore').addEventListener('click', () => {
+          const btn = document.getElementById('btn-rollback-restore');
+          if (!ui.confirmRollback) {
+            ui.confirmRollback = true;
+            btn.textContent = '再次点击确认还原快照';
+            clearTimeout(confirmRollbackTimer);
+            confirmRollbackTimer = setTimeout(() => { ui.confirmRollback = false; btn.textContent = '恢复上次同步/导入前'; }, 3000);
+            return;
+          }
+          clearTimeout(confirmRollbackTimer);
+          ui.confirmRollback = false;
+          restoreRollbackSnapshot();
+        });
+
         document.getElementById('btn-reset-demo').addEventListener('click', () => {
           const btn = document.getElementById('btn-reset-demo');
           if (!ui.confirmReset) {
@@ -6398,6 +7190,7 @@
             return;
           }
           clearTimeout(confirmResetTimer);
+          if (!createRollbackSnapshot('加载演示数据前')) return;
           const keepTheme = state.settings.theme;
           state = buildDemoData();
           state.settings.theme = keepTheme;
@@ -6415,10 +7208,22 @@
             return;
           }
           clearTimeout(confirmClearTimer);
+          if (!createRollbackSnapshot('清空全部数据前')) return;
           const nowTs = Date.now();
           const tombstones = {};
           Object.keys(state.records || {}).forEach((dk) => {
-            tombstones[dk] = { date: dk, updatedAt: nowTs, deleted: true };
+            const oldRec = state.records[dk];
+            const delDrinks = Object.assign({}, oldRec?.drinks?.deletedDrinkIds || {});
+            (oldRec?.drinks?.items || []).forEach((it) => { if (it && it.id) delDrinks[it.id] = nowTs; });
+            const allModTs = emptyModTimestamps();
+            REC_MOD_KEYS.forEach((k) => { allModTs[k] = nowTs; });
+            tombstones[dk] = {
+              date: dk,
+              updatedAt: nowTs,
+              deleted: true,
+              modUpdatedAt: allModTs,
+              drinks: { items: [], caffeineTime: '', deletedDrinkIds: delDrinks }
+            };
           });
           const delW = Object.assign({}, state.deletedIds?.weights || {});
           (state.profile?.weights || []).forEach((w) => { delW[w.id] = nowTs; });
@@ -6432,31 +7237,82 @@
             deletedIds: { weights: delW, reviews: delR },
             reviews: [],
             experiment: state.experiment ? Object.assign({}, state.experiment, { status: 'done', updatedAt: nowTs }) : null,
+            experimentHistory: [],
             records: tombstones
           });
-          saveState(); renderSubBackup(); toast('已清空全部记录（同步云端后生效）');
+          saveState(); renderSubBackup(); toast('已清空全部记录（已保留回滚快照）');
         });
 
-        // GitHub PAT 云同步配置与操作
-        [['gh-token', 'token'], ['gh-repo', 'repo'], ['gh-branch', 'branch'], ['gh-path', 'path']].forEach(([id, key]) => {
-          document.getElementById(id).addEventListener('input', (e) => {
-            syncCfg[key] = e.target.value.trim();
-            saveSyncCfg();
-            updateSyncIndicators();
-          });
+        // GitHub Secret Gist 配置与操作
+        document.getElementById('btn-gh-eye').addEventListener('click', () => {
+          const inp = document.getElementById('gh-token');
+          const showing = inp.type === 'text';
+          inp.type = showing ? 'password' : 'text';
+          document.getElementById('btn-gh-eye').innerHTML = ico(showing ? 'eye' : 'eyeOff', 'ico-sm');
         });
-        document.getElementById('btn-gh-test').addEventListener('click', () => ghTestConnection());
-        document.getElementById('btn-gh-pull').addEventListener('click', () => ghPull({ silent: false }));
-        document.getElementById('btn-gh-push').addEventListener('click', () => ghPush({ silent: false }));
+        document.getElementById('btn-gh-edit-cfg').addEventListener('click', () => {
+          ui.gistEditOpen = true;
+          renderSubBackup();
+        });
+        document.getElementById('btn-gh-save').addEventListener('click', () => {
+          const tk = document.getElementById('gh-token').value.trim();
+          const gid = document.getElementById('gh-gist-id').value.trim();
+          if (!tk) {
+            setSyncLog('请输入 GitHub Token（需勾选 gist 权限）。', 'err');
+            return toast('Token 不能为空');
+          }
+          const changedGist = gid !== (syncCfg.gistId || '');
+          syncCfg.token = tk;
+          syncCfg.gistId = gid;
+          if (changedGist) { syncCfg.lastCloudTs = 0; }
+          saveSyncCfg();
+          ui.gistEditOpen = false;
+          renderSubBackup();
+          setSyncLog('配置已保存至本机浏览器，正在验证连接...', '');
+          ghTestConnection();
+        });
+        document.getElementById('btn-gh-test').addEventListener('click', () => {
+          syncCfg.token = document.getElementById('gh-token').value.trim();
+          syncCfg.gistId = document.getElementById('gh-gist-id').value.trim();
+          saveSyncCfg();
+          ghTestConnection();
+        });
+        document.getElementById('btn-gh-test-quick').addEventListener('click', () => ghTestConnection());
+        document.getElementById('btn-gh-pull').addEventListener('click', () => ghPullWithPreview());
+        document.getElementById('btn-gh-push').addEventListener('click', () => ghPushWithCheck());
         document.getElementById('btn-gh-clear').addEventListener('click', () => {
-          syncCfg = { token: '', repo: '', branch: 'main', path: 'loody-data.json', lastSyncAt: 0, lastSha: '' };
+          syncCfg = { token: '', gistId: '', fileName: GIST_DEFAULT_FILE, lastSyncedAt: 0, lastCloudTs: 0 };
+          remoteHasUpdate = false;
+          ui.gistEditOpen = true;
           saveSyncCfg();
           setSyncLog('');
           renderSubBackup();
           toast('已清除本机云同步配置');
         });
 
-        // 切回前台：检测跨零点自动切「今天」+ 静默拉取云端（30秒节流）
+        // 多窗口 storage 冲突防护：其他标签页写入时即时同步内存与视图
+        window.addEventListener('storage', (e) => {
+          if (e.key === STORAGE_KEY && e.newValue) {
+            try {
+              state = normalizeData(JSON.parse(e.newValue));
+              applyTheme();
+              updateSyncIndicators();
+              if (ui.tab === 'today') renderToday();
+              if (ui.tab === 'review') renderReview();
+              if (ui.tab === 'profile') renderProfile();
+              toast('检测到其他标签页已更新，已同步最新状态');
+            } catch (err) { /* ignore */ }
+          } else if (e.key === SYNC_CFG_KEY) {
+            syncCfg = loadSyncCfg();
+            updateSyncIndicators();
+            if (ui.tab === 'profile' && ui.profSub === 'backup') renderSubBackup();
+          } else if (e.key === LOCAL_DARK_KEY) {
+            localDark = loadLocalDark();
+            applyTheme();
+          }
+        });
+
+        // 切回前台：检测跨零点自动切「今天」+ 静默检查云端更新（30秒节流，不静默覆盖）
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState !== 'visible') return;
           const nowToday = todayKey();
@@ -6474,8 +7330,8 @@
             if (ui.tab === 'today') renderToday();
             else if (ui.tab === 'review') renderReview();
           }
-          if (isSyncConfigured() && Date.now() - lastAutoPullAt > 30000) {
-            ghPull({ silent: true });
+          if (isSyncConfigured() && Date.now() - lastAutoCheckAt > 30000) {
+            ghCheckRemoteUpdate();
           }
         });
       }
@@ -6489,7 +7345,7 @@
       renderToday();
       requestAnimationFrame(updateDockSlider);
       if (isSyncConfigured()) {
-        ghPull({ silent: true });
+        ghCheckRemoteUpdate();
       }
     })();
   </script>
