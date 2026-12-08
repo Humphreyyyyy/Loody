@@ -42,7 +42,7 @@
   </script>
   <style>
     /* ==========================================================================
-       Loody v1.2.8 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
+       Loody v1.2.9 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
        ========================================================================== */
     :root {
       color-scheme: light;
@@ -384,22 +384,11 @@
       .app-main { padding: 14px 22px 124px; }
     }
 
-    /* v1.2.7 轻量零重排转场动效（单合成层，iOS 满帧 60fps） */
-    @keyframes stageFadeIn {
-      from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.986); }
-      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    /* v1.2.9 空间 FLIP 动效 GPU 合成层安全保障（防飞越期边缘锯齿与层级遮挡） */
+    .bento-tile, #bento-wrap article.card {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
     }
-    @keyframes stageSlideNext {
-      from { opacity: 0; transform: translate3d(14px, 0, 0); }
-      to { opacity: 1; transform: translate3d(0, 0, 0); }
-    }
-    @keyframes stageSlidePrev {
-      from { opacity: 0; transform: translate3d(-14px, 0, 0); }
-      to { opacity: 1; transform: translate3d(0, 0, 0); }
-    }
-    .stage-anim-in { animation: stageFadeIn 0.19s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .stage-anim-next { animation: stageSlideNext 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .stage-anim-prev { animation: stageSlidePrev 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
     /* ==========================================================================
        玻璃拟态悬浮 Dock（纯粹三页对称胶囊 + 弹簧滑块）
@@ -8027,13 +8016,51 @@
       }
 
       let flipAnimTimer = null;
-      let flipAnimRaf = null;
+      let activeMotionAnims = [];
+      const motionReduced = () => Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const APPLE_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+      function runMotion(el, keyframes, opts = {}) {
+        if (!el || motionReduced() || typeof el.animate !== 'function') return null;
+        try {
+          const anim = el.animate(keyframes, Object.assign({
+            duration: 340,
+            easing: APPLE_EASE,
+            fill: 'backwards'
+          }, opts));
+          activeMotionAnims.push(anim);
+          const detach = () => {
+            activeMotionAnims = activeMotionAnims.filter((a) => a !== anim);
+          };
+          anim.onfinish = detach;
+          anim.oncancel = detach;
+          return anim;
+        } catch (e) {
+          return null;
+        }
+      }
+
       function clearPendingFlipStyles() {
         if (flipAnimTimer) { clearTimeout(flipAnimTimer); flipAnimTimer = null; }
-        if (flipAnimRaf) { cancelAnimationFrame(flipAnimRaf); flipAnimRaf = null; }
-        document.querySelectorAll('.stage-anim-in, .stage-anim-next, .stage-anim-prev').forEach((el) => {
-          el.classList.remove('stage-anim-in', 'stage-anim-next', 'stage-anim-prev');
+        activeMotionAnims.forEach((a) => { try { a.cancel(); } catch (e) {} });
+        activeMotionAnims = [];
+        document.querySelectorAll('#bento-wrap, #bento-wrap article.card, #bento-tiles .bento-tile, #expanded-nav-bar, #card-next-bar').forEach((el) => {
+          el.style.zIndex = '';
+          el.style.transformOrigin = '';
+          el.style.willChange = '';
         });
+      }
+
+      function centerActiveQuickPill() {
+        const nav = document.getElementById('expanded-pills');
+        const pill = nav && nav.querySelector('.q-pill.active');
+        if (!nav || !pill) return;
+        const targetLeft = Math.max(0, pill.offsetLeft - (nav.clientWidth - pill.offsetWidth) / 2);
+        try {
+          nav.scrollTo({ left: targetLeft, behavior: 'smooth' });
+        } catch (e) {
+          nav.scrollLeft = targetLeft;
+        }
       }
 
       function setFocusModule(nextMode, sourceEl = null, slideDir = 0) {
@@ -8043,6 +8070,25 @@
         const returningToTiles = nextMode === 'tiles' && prevMode !== 'tiles';
         const openingFromTiles = prevMode === 'tiles' && nextMode !== 'tiles';
         const switchingCard = prevMode !== 'tiles' && nextMode !== 'tiles';
+
+        // 自动推导单卡互切方向（即便是点顶栏胶囊也能按模块顺序左右丝滑推移）
+        let resolvedDir = slideDir;
+        if (switchingCard && !resolvedDir) {
+          const seq = [...getEnabledModules().filter((m) => !(stealthMode && m.isFlight)).map((m) => m.key), 'overview'];
+          const pIdx = seq.indexOf(prevMode);
+          const nIdx = seq.indexOf(nextMode);
+          if (pIdx !== -1 && nIdx !== -1 && pIdx !== nIdx) resolvedDir = nIdx > pIdx ? 1 : -1;
+        }
+
+        // 1. 切换前一次性读取源矩形（正向：点击磁贴；反向：当前展开单卡）
+        let firstRect = null;
+        if (openingFromTiles) {
+          const tileEl = sourceEl || document.querySelector(`.bento-tile[data-mod="${nextMode}"]`);
+          if (tileEl) firstRect = tileEl.getBoundingClientRect();
+        } else if (returningToTiles && prevMode !== 'overview') {
+          const curCard = document.getElementById(`card-${prevMode}`);
+          if (curCard) firstRect = curCard.getBoundingClientRect();
+        }
 
         ui.focusMod = nextMode;
         if (nextMode === 'food') ui.foodLedgerOpen = true;
@@ -8066,44 +8112,146 @@
           window.scrollTo(0, 0);
         }
 
+        // 持久复用未改动的磁贴与日期条 DOM，把动画前主线程开销压缩至 < 1ms
         renderToday({ skipDateBar: true });
 
-        // 零强制回流纯合成层转场：单容器合层淡入，iOS 满帧秒返零卡顿
-        if (returningToTiles) {
-          const grid = document.getElementById('bento-tiles');
-          if (grid) {
-            grid.classList.add('stage-anim-in');
-            flipAnimTimer = setTimeout(() => {
-              grid.classList.remove('stage-anim-in');
-              flipAnimTimer = null;
-              if (editedModSnap) {
-                const flashTile = grid.querySelector(`.bento-tile[data-mod="${editedModSnap}"]`);
-                if (flashTile) {
-                  flashTile.classList.add('just-updated');
-                  flashTile.addEventListener('animationend', () => flashTile.classList.remove('just-updated'), { once: true });
-                }
-              }
-            }, 210);
-          }
-          return;
-        }
+        // 2. 正向空间 FLIP 展开（磁贴从精确原位舒展变形成卡片 + 顶底工具条呼吸浮入）
+        if (openingFromTiles) {
+          centerActiveQuickPill();
 
-        if (openingFromTiles || switchingCard) {
-          const activePill = document.querySelector('#expanded-pills .q-pill.active');
-          if (activePill) activePill.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+          const navBar = document.getElementById('expanded-nav-bar');
+          if (navBar && !navBar.classList.contains('hidden')) {
+            runMotion(navBar, [
+              { opacity: 0, transform: 'translate3d(0, -10px, 0)' },
+              { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+            ], { duration: 280 });
+          }
+
+          const nextBar = document.getElementById('card-next-bar');
+          if (nextBar && !nextBar.classList.contains('hidden')) {
+            runMotion(nextBar, [
+              { opacity: 0, transform: 'translate3d(0, 12px, 0)' },
+              { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+            ], { duration: 300, delay: 40 });
+          }
 
           const targetEl = nextMode === 'overview'
             ? document.getElementById('bento-wrap')
             : document.getElementById(`card-${nextMode}`);
+
           if (targetEl) {
-            const cls = (switchingCard && slideDir)
-              ? (slideDir > 0 ? 'stage-anim-next' : 'stage-anim-prev')
-              : 'stage-anim-in';
-            targetEl.classList.add(cls);
-            flipAnimTimer = setTimeout(() => {
-              targetEl.classList.remove(cls);
-              flipAnimTimer = null;
-            }, 210);
+            if (firstRect && nextMode !== 'overview') {
+              const lastRect = targetEl.getBoundingClientRect();
+              if (lastRect.width > 0 && lastRect.height > 0) {
+                const dx = firstRect.left - lastRect.left;
+                const dy = firstRect.top - lastRect.top;
+                const sx = Math.min(1, Math.max(0.42, firstRect.width / lastRect.width));
+                const sy = Math.min(1, Math.max(0.30, firstRect.height / lastRect.height));
+                targetEl.style.transformOrigin = 'top left';
+                targetEl.style.willChange = 'transform, opacity';
+                const anim = runMotion(targetEl, [
+                  { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, opacity: 0.44 },
+                  { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 }
+                ], { duration: 360 });
+                if (anim) {
+                  anim.onfinish = () => {
+                    targetEl.style.transformOrigin = '';
+                    targetEl.style.willChange = '';
+                    activeMotionAnims = activeMotionAnims.filter((a) => a !== anim);
+                  };
+                }
+                flipAnimTimer = setTimeout(clearPendingFlipStyles, 420);
+                return;
+              }
+            }
+            // 进入总览：柔美空间上浮舒展
+            runMotion(targetEl, [
+              { transform: 'translate3d(0, 18px, 0) scale(0.965)', opacity: 0.25 },
+              { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 }
+            ], { duration: 340 });
+            flipAnimTimer = setTimeout(clearPendingFlipStyles, 390);
+          }
+          return;
+        }
+
+        // 3. 反向空间 FLIP 收回（卡片精准飞落归位到对应磁贴 + 其余磁贴由近及远涟漪浮现）
+        if (returningToTiles) {
+          const allTiles = Array.from(document.querySelectorAll('#bento-tiles .bento-tile'));
+          const landingTile = prevMode !== 'overview' ? document.querySelector(`.bento-tile[data-mod="${prevMode}"]`) : null;
+
+          if (firstRect && landingTile) {
+            const destRect = landingTile.getBoundingClientRect();
+            if (destRect.width > 0 && destRect.height > 0) {
+              // 防止在长卡片下滑后点返回导致源坐标跑出屏外
+              const clampedTop = Math.max(54, Math.min(window.innerHeight * 0.56, firstRect.top));
+              const dx = firstRect.left - destRect.left;
+              const dy = Math.max(-180, Math.min(180, clampedTop - destRect.top));
+              const sx = Math.min(1.52, Math.max(0.88, firstRect.width / destRect.width));
+              const sy = Math.min(1.52, Math.max(0.88, firstRect.height / destRect.height));
+
+              landingTile.style.zIndex = '8';
+              landingTile.style.transformOrigin = 'top left';
+              landingTile.style.willChange = 'transform, opacity';
+              runMotion(landingTile, [
+                { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, opacity: 0.78 },
+                { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 }
+              ], { duration: 350 });
+
+              // 周围磁贴按到归位磁贴的索引距离依次柔和涟漪浮现
+              const landIdx = allTiles.indexOf(landingTile);
+              const others = allTiles
+                .map((t, idx) => ({ t, dist: Math.abs(idx - landIdx) }))
+                .filter((x) => x.t !== landingTile)
+                .sort((a, b) => a.dist - b.dist);
+
+              others.forEach((item, rank) => {
+                item.t.style.willChange = 'transform, opacity';
+                runMotion(item.t, [
+                  { transform: 'translate3d(0, 10px, 0) scale(0.93)', opacity: 0 },
+                  { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 }
+                ], { duration: 300, delay: 24 + rank * 22 });
+              });
+
+              flipAnimTimer = setTimeout(() => {
+                clearPendingFlipStyles();
+                if (editedModSnap) {
+                  const flashTile = document.querySelector(`.bento-tile[data-mod="${editedModSnap}"]`);
+                  if (flashTile) {
+                    flashTile.classList.add('just-updated');
+                    flashTile.addEventListener('animationend', () => flashTile.classList.remove('just-updated'), { once: true });
+                  }
+                }
+              }, 410);
+              return;
+            }
+          }
+
+          // 从「总览」返回磁贴：6 块磁贴阶梯柔和收拢
+          allTiles.forEach((t, idx) => {
+            t.style.willChange = 'transform, opacity';
+            runMotion(t, [
+              { transform: 'translate3d(0, 14px, 0) scale(0.95)', opacity: 0 },
+              { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 }
+            ], { duration: 310, delay: idx * 22 });
+          });
+          flipAnimTimer = setTimeout(clearPendingFlipStyles, 420);
+          return;
+        }
+
+        // 4. 单卡互切（上一项 / 下一项 / 顶栏胶囊直切）：带空间景深的方向滑入
+        if (switchingCard) {
+          centerActiveQuickPill();
+          const targetEl = nextMode === 'overview'
+            ? document.getElementById('bento-wrap')
+            : document.getElementById(`card-${nextMode}`);
+          if (targetEl) {
+            const dx = resolvedDir ? resolvedDir * 28 : 0;
+            targetEl.style.willChange = 'transform, opacity';
+            runMotion(targetEl, [
+              { transform: `translate3d(${dx}px, 4px, 0) scale(0.982)`, opacity: 0.22 },
+              { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 }
+            ], { duration: 290 });
+            flipAnimTimer = setTimeout(clearPendingFlipStyles, 340);
           }
         }
       }
@@ -8114,29 +8262,47 @@
 
       function renderBentoTiles(rec) {
         const grid = document.getElementById('bento-tiles');
-        grid.innerHTML = '';
         const enabled = getEnabledModules();
         const n = enabled.length;
+        const orderSig = enabled.map((m) => m.key).join(',');
+
+        // 仅当模块列表增减或顺序变化时才重建外框；日常返回直接原地复用节点，0 DOM 重排、0 SVG 重解码
+        const canReuse = grid.dataset.orderSig === orderSig && grid.children.length === n;
+        if (!canReuse) {
+          grid.dataset.orderSig = orderSig;
+          grid.innerHTML = '';
+        }
 
         enabled.forEach((m, idx) => {
           const logged = isModLogged(rec, m.key);
           const isLastOddMobile = (n % 2 === 1 && idx === n - 1);
-          const tile = document.createElement('button');
-          tile.type = 'button';
-          tile.dataset.mod = m.key;
           const isStealthFlight = stealthMode && m.isFlight;
           const tasteOnly = !isStealthFlight && m.isFlight && !logged && hasTasteData(rec.taste);
-          tile.className = 'bento-tile' + (!isStealthFlight && m.isFlight ? ' is-flight' : '') + (!isStealthFlight && logged ? ' recorded' : '') + (tasteOnly ? ' has-taste' : '') + (isLastOddMobile ? ' span-m-2' : '');
-          tile.setAttribute('role', 'listitem');
-          tile.innerHTML = buildTileInner(rec, m);
-          tile.addEventListener('click', () => {
-            if (isStealthFlight) {
-              toast('休整状态正常 · 双击左上角 Loody 解除隐身');
-              return;
-            }
-            openTodayMode(m.key, tile);
-          });
-          grid.appendChild(tile);
+          const nextCls = 'bento-tile' + (!isStealthFlight && m.isFlight ? ' is-flight' : '') + (!isStealthFlight && logged ? ' recorded' : '') + (tasteOnly ? ' has-taste' : '') + (isLastOddMobile ? ' span-m-2' : '');
+          const innerHtml = buildTileInner(rec, m);
+          const nextSig = `${nextCls} ${innerHtml}`;
+
+          let tile = canReuse ? grid.children[idx] : null;
+          if (!tile) {
+            tile = document.createElement('button');
+            tile.type = 'button';
+            tile.dataset.mod = m.key;
+            tile.setAttribute('role', 'listitem');
+            tile.addEventListener('click', () => {
+              if (stealthMode && m.isFlight) {
+                toast('休整状态正常 · 双击左上角 Loody 解除隐身');
+                return;
+              }
+              openTodayMode(m.key, tile);
+            });
+            grid.appendChild(tile);
+          }
+
+          if (tile.dataset.htmlSig !== nextSig) {
+            tile.className = nextCls;
+            tile.innerHTML = innerHtml;
+            tile.dataset.htmlSig = nextSig;
+          }
         });
 
         // 饮品液面 GPU scaleY 零重排平滑涨落
@@ -10752,7 +10918,7 @@
         const fw = ws.length >= 2 ? ws[0] : null;
         const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
         const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasData(state.records[k])).length;
-        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.2.8';
+        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.2.9';
         document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
         document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
 
@@ -11072,18 +11238,27 @@
       // =========================================================================
       function switchTab(tab, opts = null) {
         const prevTab = ui.tab;
+        const tabOrder = ['today', 'review', 'profile'];
+        const dir = (prevTab && prevTab !== tab) ? (tabOrder.indexOf(tab) > tabOrder.indexOf(prevTab) ? 1 : -1) : 0;
         if (prevTab && prevTab !== tab) {
           scrollByTab[prevTab] = window.scrollY || 0;
         }
         ui.tab = tab;
         document.querySelectorAll('.dock-tab').forEach((b) => b.classList.toggle('active', b.dataset.nav === tab));
-        ['today', 'review', 'profile'].forEach((k) => document.getElementById(`page-${k}`).classList.toggle('hidden', tab !== k));
+        tabOrder.forEach((k) => document.getElementById(`page-${k}`).classList.toggle('hidden', tab !== k));
         if (!(opts && opts.skipSliderReset)) updateDockSlider();
         if (tab === 'today') renderToday();
         if (tab === 'review') renderReview();
         if (tab === 'profile') { ui.profSub = null; renderProfile(); }
         const restoreY = (tab === 'today' && ui.focusMod === 'tiles' && !ui.calOpen) ? 0 : (scrollByTab[tab] || 0);
         window.scrollTo(0, restoreY);
+        if (dir) {
+          const activePage = document.getElementById(`page-${tab}`);
+          runMotion(activePage, [
+            { transform: `translate3d(${dir * 18}px, 0, 0)`, opacity: 0.35 },
+            { transform: 'translate3d(0, 0, 0)', opacity: 1 }
+          ], { duration: 260 });
+        }
       }
 
       function mountCardHeroIcons() {
@@ -11103,7 +11278,7 @@
       function exportJsonBackup() {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.2.8-${todayKey().replace(/-/g, '')}.json`;
+        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.2.9-${todayKey().replace(/-/g, '')}.json`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         toast('已导出 JSON 备份');
       }
@@ -12218,8 +12393,25 @@
         });
 
         // 我的子页
-        document.querySelectorAll('[data-sub]').forEach((b) => b.addEventListener('click', () => { ui.profSub = b.dataset.sub; window.scrollTo(0, 0); renderProfile(); }));
-        document.querySelectorAll('.btn-sub-back').forEach((b) => b.addEventListener('click', () => { ui.profSub = null; renderProfile(); }));
+        document.querySelectorAll('[data-sub]').forEach((b) => b.addEventListener('click', () => {
+          ui.profSub = b.dataset.sub;
+          window.scrollTo(0, 0);
+          renderProfile();
+          const subEl = document.getElementById(`sub-${ui.profSub}`);
+          runMotion(subEl, [
+            { transform: 'translate3d(22px, 0, 0)', opacity: 0.3 },
+            { transform: 'translate3d(0, 0, 0)', opacity: 1 }
+          ], { duration: 270 });
+        }));
+        document.querySelectorAll('.btn-sub-back').forEach((b) => b.addEventListener('click', () => {
+          ui.profSub = null;
+          renderProfile();
+          const hubEl = document.getElementById('prof-hub');
+          runMotion(hubEl, [
+            { transform: 'translate3d(-16px, 0, 0)', opacity: 0.38 },
+            { transform: 'translate3d(0, 0, 0)', opacity: 1 }
+          ], { duration: 250 });
+        }));
 
         const bindP = (id, key, num) => document.getElementById(id).addEventListener('input', (e) => {
           const v = e.target.value.trim(); state.profile[key] = num ? (v ? Number(v) : '') : v; state.profile.updatedAt = Date.now(); saveState();
@@ -12600,7 +12792,7 @@
         const assetKeys = Object.keys(customAssets || {});
         const assetBytes = assetKeys.reduce((s, k) => s + String(customAssets[k] || '').length, 0);
         const report = {
-          version: 'v1.2.8',
+          version: 'v1.2.9',
           schemaVersion: state.schemaVersion,
           theme: state.settings.theme,
           dark: localDark,
@@ -12616,7 +12808,7 @@
           themeTokenAudit: themeReport
         };
         if (console && console.groupCollapsed) {
-          console.groupCollapsed('Loody Doctor v1.2.8');
+          console.groupCollapsed('Loody Doctor v1.2.9');
           console.table(themeReport);
           console.log(report);
           console.groupEnd();
