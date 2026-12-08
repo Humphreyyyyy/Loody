@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta id="dynamic-status-bar" name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -42,7 +42,7 @@
   </script>
   <style>
     /* ==========================================================================
-       Loody v1.2.7 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
+       Loody v1.2.8 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
        ========================================================================== */
     :root {
       color-scheme: light;
@@ -115,7 +115,11 @@
       --font: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
 
     html {
       margin: 0;
@@ -124,6 +128,9 @@
       color: var(--ink);
       -webkit-text-size-adjust: 100%;
       overscroll-behavior-y: none;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
     }
 
     body {
@@ -139,7 +146,24 @@
       font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
       position: relative;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
       transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    img, svg, a {
+      -webkit-user-drag: none;
+      user-drag: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* 仅放行真实输入框与 AI 原始数据包区域的文字选中与复制 */
+    input, textarea, select, [contenteditable="true"], .ai-pre, .ai-pre * {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
     }
 
     /* 使用独立固定氛围层替代 body background-attachment:fixed，彻底修复 iOS 上下安全区与回弹底色撕裂 */
@@ -285,7 +309,7 @@
       gap: 12px;
     }
 
-    .brand { display: flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; -webkit-user-select: none; padding: 2px 4px; margin: -2px -4px; border-radius: 10px; }
+    .brand { display: flex; align-items: center; gap: 9px; cursor: pointer; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; padding: 2px 4px; margin: -2px -4px; border-radius: 10px; }
     .brand-logo { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; }
     .brand-name { font-size: 16.5px; font-weight: 800; letter-spacing: -0.025em; }
     .stealth-dot {
@@ -582,7 +606,8 @@
       .pill-sm { min-height: 36px; padding: 7px 12px; font-size: 12.5px; }
       .pill-row { gap: 8px; }
       .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 12.5px; }
-      .input, .select { min-height: 40px; font-size: 14px; }
+      .input, .select, textarea { min-height: 40px; font-size: 16px; }
+      .hex-in { width: 110px; font-size: 16px !important; }
       .ledger-chip { min-height: 34px; padding: 6px 11px; }
       .water-btn { min-height: 52px; }
       .preset-btn { min-height: 44px; padding: 9px 12px; }
@@ -2730,8 +2755,9 @@
       border-radius: 8px !important;
     }
     @media (max-width: 767px) {
-      .sleep-custom-num, .sleep-custom-btn { height: 34px; min-height: 34px !important; }
-      .sleep-inline-time { height: 30px; font-size: 12px; }
+      .sleep-custom-num { width: 104px; height: 36px; min-height: 36px !important; font-size: 16px !important; }
+      .sleep-custom-btn { height: 36px; min-height: 36px !important; }
+      .sleep-inline-time { height: 34px; font-size: 16px; padding: 2px 8px; }
     }
 
         /* v1.2 释放主卡底行：「今日口味」半掩之门入口条 */
@@ -10726,7 +10752,7 @@
         const fw = ws.length >= 2 ? ws[0] : null;
         const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
         const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasData(state.records[k])).length;
-        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.2.7';
+        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.2.8';
         document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
         document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
 
@@ -11077,7 +11103,7 @@
       function exportJsonBackup() {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.2.7-${todayKey().replace(/-/g, '')}.json`;
+        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.2.8-${todayKey().replace(/-/g, '')}.json`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         toast('已导出 JSON 备份');
       }
@@ -11263,9 +11289,43 @@
         window.addEventListener('scroll', syncTopbarScroll, { passive: true });
         syncTopbarScroll();
 
-        // iOS 触屏防焦点残留：触控设备点击按钮后自动释放焦点，杜绝取消选中还留灰框/假悬停
+        // v1.2.8 原生 App 级防误触护甲（禁用双击放大 / 双指捏合缩放 / 长按全选与系统拷贝放大镜，保留输入框与 AI 数据包可编辑复制）
+        const isEditableOrCopyable = (target) => {
+          if (!target || !target.closest) return false;
+          return Boolean(target.closest('input, textarea, select, [contenteditable="true"], .ai-pre'));
+        };
+        const clearStraySelection = () => {
+          try {
+            const sel = window.getSelection && window.getSelection();
+            if (sel && sel.rangeCount > 0 && !sel.isCollapsed) sel.removeAllRanges();
+          } catch (e) { /* ignore */ }
+        };
+
+        ['gesturestart', 'gesturechange', 'gestureend'].forEach((evName) => {
+          document.addEventListener(evName, (e) => { e.preventDefault(); }, { passive: false });
+        });
+        document.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches.length > 1) e.preventDefault();
+        }, { passive: false });
+        document.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches.length > 1) e.preventDefault();
+        }, { passive: false });
+        document.addEventListener('selectstart', (e) => {
+          if (!isEditableOrCopyable(e.target)) e.preventDefault();
+        });
+        document.addEventListener('dblclick', (e) => {
+          if (!isEditableOrCopyable(e.target)) {
+            e.preventDefault();
+            clearStraySelection();
+          }
+        }, { passive: false });
+
+        // iOS 触屏防焦点残留 + 拦截非输入区长按浏览器底层菜单（拷贝/全选/放大镜）
         const isTouchLike = window.matchMedia && window.matchMedia('(hover: none)').matches;
         if (isTouchLike) {
+          document.addEventListener('contextmenu', (e) => {
+            if (!isEditableOrCopyable(e.target)) e.preventDefault();
+          });
           document.addEventListener('click', (e) => {
             const btn = e.target && e.target.closest ? e.target.closest('button') : null;
             if (btn) {
@@ -11276,14 +11336,16 @@
           }, { passive: true });
         }
 
-        // 左上角 Loody 双击 0ms 瞬时隐身防社死
+        // 左上角 Loody 双击 0ms 瞬时隐身防社死（同步清理意外选区，杜绝双击放大页面）
         let lastBrandTap = 0;
         const brandEl = document.getElementById('brand-trigger');
         if (brandEl) {
-          brandEl.addEventListener('click', () => {
+          brandEl.addEventListener('click', (e) => {
             const now = performance.now();
-            if (now - lastBrandTap < 320) {
+            if (now - lastBrandTap < 340) {
               lastBrandTap = 0;
+              e.preventDefault();
+              clearStraySelection();
               toggleStealthMode();
             } else {
               lastBrandTap = now;
@@ -12538,7 +12600,7 @@
         const assetKeys = Object.keys(customAssets || {});
         const assetBytes = assetKeys.reduce((s, k) => s + String(customAssets[k] || '').length, 0);
         const report = {
-          version: 'v1.2.7',
+          version: 'v1.2.8',
           schemaVersion: state.schemaVersion,
           theme: state.settings.theme,
           dark: localDark,
@@ -12554,7 +12616,7 @@
           themeTokenAudit: themeReport
         };
         if (console && console.groupCollapsed) {
-          console.groupCollapsed('Loody Doctor v1.2.7');
+          console.groupCollapsed('Loody Doctor v1.2.8');
           console.table(themeReport);
           console.log(report);
           console.groupEnd();
