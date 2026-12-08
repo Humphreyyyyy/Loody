@@ -10,7 +10,7 @@
   <title>Loody · 个人身体节律</title>
   <meta id="dynamic-theme-color" name="theme-color" content="#F3F7F8" />
   <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="" />
-  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="512x512" href="" />
   <script>
     (function () {
       try {
@@ -42,7 +42,7 @@
   </script>
   <style>
     /* ==========================================================================
-       Loody v1.1.8 Design Tokens — 低饱和克制质感 · 浅/深色全栈适配
+       Loody v1.1.9-fix Design Tokens — 低饱和克制质感 · 浅/深色全栈适配
        ========================================================================== */
     :root {
       color-scheme: light;
@@ -1437,6 +1437,7 @@
     .qtheme-card:hover { border-color: var(--border-strong); }
     .qtheme-card.active { border-color: var(--accent); background: var(--accent-soft); }
     .qtheme-ico { width: 38px; height: 38px; border-radius: 10px; overflow: hidden; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.14); }
+    .qtheme-ico svg { width: 100%; height: 100%; display: block; }
 
     /* 自定义主题色工坊条 */
     .custom-color-box {
@@ -1703,6 +1704,7 @@
        ========================================================================== */
     .profile-hero { display: flex; align-items: center; gap: 15px; }
     .glass-badge { width: 68px; height: 68px; border-radius: 17px; overflow: hidden; flex-shrink: 0; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16); }
+    .glass-badge svg { width: 100%; height: 100%; display: block; }
 
     .hub-item {
       width: 100%;
@@ -1747,6 +1749,7 @@
     }
     .theme-card.active { border-color: var(--accent); background: var(--accent-soft); }
     .theme-preview { width: 52px; height: 52px; border-radius: 13px; overflow: hidden; flex-shrink: 0; box-shadow: 0 3px 10px rgba(0,0,0,0.14); }
+    .theme-preview svg { width: 100%; height: 100%; display: block; }
 
     .asset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
     @media (min-width: 640px) { .asset-grid { grid-template-columns: repeat(3, 1fr); } }
@@ -2765,7 +2768,7 @@
           <button type="button" class="hub-item" data-sub="theme">
             <div style="display:flex;align-items:center;gap:12px;">
               <span id="hub-ico-theme" class="hub-ico"></span>
-              <div><div style="font-weight:700;">外观与配色</div><div class="meta">6 套官方全息与扁平主题 · 浅/深色实时联动</div></div>
+              <div><div style="font-weight:700;">外观与配色</div><div class="meta">6 套官方主题与自定义主色 · 浅/深色实时联动</div></div>
             </div>
             <span class="hub-chev"></span>
           </button>
@@ -2878,7 +2881,7 @@
           <span class="switch"><input id="chk-dark" type="checkbox" /><span class="switch-track"></span></span>
         </label>
         <div class="card stack">
-          <div class="card-head" style="margin-bottom:0;"><h3 class="card-title">6 套官方主题配色（扁平 + 玻璃联动）</h3></div>
+          <div class="card-head" style="margin-bottom:0;flex-wrap:wrap;"><h3 class="card-title">6 套官方主题配色</h3><span class="meta">软件内扁平 Logo · 桌面高清玻璃图标</span></div>
           <div id="theme-grid" class="theme-grid"></div>
           <div id="sub-custom-color-box" class="custom-color-box">
             <div class="label-row" style="margin-bottom:0;">
@@ -3514,11 +3517,11 @@
         return THEMES[themeId] || THEMES['12-deepsea'];
       }
 
-      function buildLogoSVG(themeId, variant, uid = 'lg') {
+      function buildLogoSVG(themeId, variant, uid = 'lg', pxSize = 1024) {
         const t = resolveThemeObj(themeId);
         if (variant === 'borderless') {
-          // 紧裁视口（260 185 734 834），在顶栏 28px 下清晰挺拔
-          return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="260 185 734 834" width="28" height="28">
+          // 顶栏左上角无框扁平图标（紧裁视口 260 185 734 834，极锐利）
+          return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="260 185 734 834" width="28" height="28" shape-rendering="geometricPrecision">
             <path d="${RIPPLE_LOW_PATH}" fill="var(--accent-mid)" fill-opacity="0.72"/>
             <path d="${RIPPLE_UP_PATH}" fill="var(--accent-mid)" fill-opacity="0.92"/>
             <g fill="var(--ink)">
@@ -3526,26 +3529,30 @@
             </g>
           </svg>`;
         }
-        if (variant === 'flat') {
+        if (variant === 'flat' || variant === 'flat-square') {
           const f = t.flat;
+          const isSquare = variant === 'flat-square';
           const bgDef = f.bgGrad
             ? `<defs><linearGradient id="${uid}-bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0" stop-color="${f.bgGrad[0]}"/><stop offset="1" stop-color="${f.bgGrad[1]}"/></linearGradient></defs>`
             : '';
           const bgFill = f.bgGrad ? `url(#${uid}-bg)` : f.bg;
-          return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" width="128" height="128">
-            ${bgDef}<rect width="1254" height="1254" rx="260" fill="${bgFill}"/>
+          const dimAttr = isSquare ? 'width="100%" height="100%"' : 'width="256" height="256"';
+          const rxAttr = isSquare ? '' : ' rx="260"';
+          return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" ${dimAttr} shape-rendering="geometricPrecision">
+            ${bgDef}<rect width="1254" height="1254"${rxAttr} fill="${bgFill}"/>
             <path d="${RIPPLE_LOW_PATH}" fill="${f.low}" fill-opacity="${f.opO}"/>
             <path d="${RIPPLE_UP_PATH}" fill="${f.up}" fill-opacity="${f.opI}"/>
             <g fill="${f.fig}"><path d="${BODY_PATH}"/><path d="${HEAD_PATH}"/></g>
           </svg>`;
         }
+        // variant === 'glass'：专供桌面主屏幕图标（强制固定 1024px 像素宽高 + 柔化抗锯齿高光滤镜 + 稳固双涟漪）
         const g = t.glass;
         const p = uid;
         const tileStops = g.tile.length === 2
           ? `<stop offset="0" stop-color="${g.tile[0]}"/><stop offset="1" stop-color="${g.tile[1]}"/>`
           : `<stop offset="0" stop-color="${g.tile[0]}"/><stop offset=".47" stop-color="${g.tile[1]}"/><stop offset="1" stop-color="${g.tile[2]}"/>`;
-        const makeFilter = (id, ambBlur, ambDx, ambDy, ambOp, conBlur, conDy, conOp, lipDy, lipBlur, softOp, rimDy, rimOp, botDy, botBlur, bncDx, bncDy) => `
-          <filter id="${p}-${id}" x="0" y="0" width="1254" height="1254" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+        const makeFigureFilter = (id, ambBlur, ambDx, ambDy, ambOp, conBlur, conDy, conOp, lipDy, lipBlur, softOp, rimDy, rimOp, botDy, botBlur, bncDx, bncDy) => `
+          <filter id="${p}-${id}" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
             <feGaussianBlur in="SourceAlpha" stdDeviation="${ambBlur}" result="am"/>
             <feOffset in="am" dx="${ambDx}" dy="${ambDy}" result="as"/>
             <feFlood flood-color="${g.shadow}" flood-opacity="${ambOp}" result="ac"/>
@@ -3562,8 +3569,10 @@
             <feComposite in="co" in2="SourceAlpha" operator="in" result="clipped"/>
             <feOffset in="SourceAlpha" dy="${rimDy}" result="sr"/>
             <feComposite in="SourceAlpha" in2="sr" operator="out" result="tr"/>
+            <feGaussianBlur in="tr" stdDeviation="0.9" result="trb"/>
             <feFlood flood-color="${g.rim}" flood-opacity="${rimOp}" result="rlight"/>
-            <feComposite in="rlight" in2="tr" operator="in" result="rim"/>
+            <feComposite in="rlight" in2="trb" operator="in" result="rimRaw"/>
+            <feComposite in="rimRaw" in2="SourceAlpha" operator="in" result="rim"/>
             <feOffset in="SourceAlpha" dy="${botDy}" result="su"/>
             <feComposite in="SourceAlpha" in2="su" operator="out" result="bl"/>
             <feGaussianBlur in="bl" stdDeviation="${botBlur}" result="bf"/>
@@ -3572,14 +3581,26 @@
             <feComposite in="lr" in2="SourceAlpha" operator="in" result="bottom"/>
             <feOffset in="SourceAlpha" dx="${bncDx}" dy="${bncDy}" result="sb"/>
             <feComposite in="SourceAlpha" in2="sb" operator="out" result="br"/>
+            <feGaussianBlur in="br" stdDeviation="0.9" result="brb"/>
             <feFlood flood-color="${g.bounce}" flood-opacity=".29" result="bcol"/>
-            <feComposite in="bcol" in2="br" operator="in" result="bounce"/>
+            <feComposite in="bcol" in2="brb" operator="in" result="bounceRaw"/>
+            <feComposite in="bounceRaw" in2="SourceAlpha" operator="in" result="bounce"/>
             <feMerge>
               <feMergeNode in="ambient"/><feMergeNode in="contact"/><feMergeNode in="SourceGraphic"/>
               <feMergeNode in="bottom"/><feMergeNode in="bounce"/><feMergeNode in="clipped"/><feMergeNode in="rim"/>
             </feMerge>
           </filter>`;
-        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" width="100%" height="100%">
+        const makeRippleFilter = (id, ambOp) => `
+          <filter id="${p}-${id}" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="ram"/>
+            <feOffset in="ram" dx="0.4" dy="3.2" result="ras"/>
+            <feFlood flood-color="${g.shadow}" flood-opacity="${ambOp}" result="rac"/>
+            <feComposite in="rac" in2="ras" operator="in" result="ramb"/>
+            <feMerge>
+              <feMergeNode in="ramb"/><feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>`;
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" width="${pxSize}" height="${pxSize}" shape-rendering="geometricPrecision">
           <defs>
             <linearGradient id="${p}-tile" x1="${g.bgCoord[0]}" y1="${g.bgCoord[1]}" x2="${g.bgCoord[2]}" y2="${g.bgCoord[3]}">${tileStops}</linearGradient>
             <linearGradient id="${p}-out" x1="26%" y1="0%" x2="65%" y2="100%">
@@ -3594,14 +3615,15 @@
             <radialGradient id="${p}-lit" cx=".42" cy="-.05" r=".83">
               <stop offset="0" stop-color="#FFFFFF" stop-opacity="${g.topLight}"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
             </radialGradient>
-            ${makeFilter('mo', 1.287, 0.234, 1.716, g.ambOp[0], 0.663, 1.053, g.conOp[0], 2.808, 0.956, 0.230, 0.839, 0.547, -2.028, 0.722, -0.429, -0.410)}
-            ${makeFilter('mi', 1.404, 0.234, 2.145, g.ambOp[1], 0.663, 1.053, g.conOp[1], 3.120, 0.956, 0.259, 0.897, 0.616, -2.028, 0.722, -0.429, -0.410)}
-            ${makeFilter('mf', 5.4, 0.6, 7.5, g.ambOp[2], 1.7, 2.7, g.conOp[2], 9.8, 2.45, 0.278, 2.5, 0.661, -5.2, 1.85, -1.1, -1.05)}
+            ${makeRippleFilter('mr', g.ambOp[0])}
+            ${makeFigureFilter('mf', 5.4, 0.6, 7.5, g.ambOp[2], 1.7, 2.7, g.conOp[2], 9.8, 2.45, 0.278, 2.5, 0.661, -5.2, 1.85, -1.1, -1.05)}
           </defs>
           <rect width="1254" height="1254" fill="url(#${p}-tile)"/>
           <rect width="1254" height="1254" fill="url(#${p}-lit)"/>
-          <path d="${RIPPLE_LOW_PATH}" fill="url(#${p}-out)" fill-opacity="${g.opO}" filter="url(#${p}-mo)"/>
-          <path d="${RIPPLE_UP_PATH}" fill="url(#${p}-in)" fill-opacity="${g.opI}" filter="url(#${p}-mi)"/>
+          <g filter="url(#${p}-mr)">
+            <path d="${RIPPLE_LOW_PATH}" fill="url(#${p}-out)" stroke="url(#${p}-out)" stroke-width="5.5" stroke-linejoin="round" fill-opacity="${g.opO}" stroke-opacity="${g.opO}"/>
+            <path d="${RIPPLE_UP_PATH}" fill="url(#${p}-in)" stroke="url(#${p}-in)" stroke-width="5" stroke-linejoin="round" fill-opacity="${g.opI}" stroke-opacity="${g.opI}"/>
+          </g>
           <g fill="url(#${p}-fig)" filter="url(#${p}-mf)">
             <path d="${BODY_PATH}"/><path d="${HEAD_PATH}"/>
           </g>
@@ -3670,7 +3692,7 @@
       function buildHeroObjectSVG(key, uid = 'o') {
         if (key === 'sleep') {
           // 哑光软陶云朵月枕 + 柔光暖月夜灯
-          return `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          return `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true">
             <defs>
               <radialGradient id="${uid}-glow" cx="58%" cy="34%" r="48%">
                 <stop offset="0%" stop-color="#FFE6A8" stop-opacity="0.72"/>
@@ -3706,7 +3728,7 @@
 
         if (key === 'food') {
           // 温润白瓷圆碗 + 浅色原木双筷 + 轻盈米饭轮廓
-          return `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          return `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true">
             <defs>
               <linearGradient id="${uid}-bowl" x1="18%" y1="12%" x2="85%" y2="92%">
                 <stop offset="0%" stop-color="#FFFFFF"/>
@@ -3751,7 +3773,7 @@
 
         if (key === 'drinks') {
           // 透亮竖纹磨砂玻璃冰杯 + 冰块 + 清透液面
-          return `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          return `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true">
             <defs>
               <linearGradient id="${uid}-glass" x1="15%" y1="0%" x2="88%" y2="100%">
                 <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
@@ -3792,7 +3814,7 @@
 
         if (key === 'exercise') {
           // 哑光陶瓷灰 + 磨砂金属包边小哑铃（等距微倾）
-          return `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          return `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true">
             <defs>
               <linearGradient id="${uid}-bar" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="#F2F7F8"/>
@@ -3828,7 +3850,7 @@
 
         if (key === 'status') {
           // 圆弧底座桌面磨砂小镜子（折射斜切柔光）
-          return `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          return `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true">
             <defs>
               <linearGradient id="${uid}-frame" x1="18%" y1="8%" x2="82%" y2="92%">
                 <stop offset="0%" stop-color="#FFFFFF"/>
@@ -5476,8 +5498,9 @@
         newSb.content = isDark ? 'black-translucent' : 'default';
         document.head.appendChild(newSb);
 
+        // 软件内所有 Logo 采用纯净扁平版，仅桌面主屏幕图标生成高清玻璃版
         document.getElementById('brand-logo').innerHTML = buildLogoSVG(t.id, 'borderless', 'top');
-        document.getElementById('hero-glass-logo').innerHTML = buildLogoSVG(t.id, 'glass', 'hero');
+        document.getElementById('hero-glass-logo').innerHTML = buildLogoSVG(t.id, 'flat-square', 'hero');
         const modeBtn = document.getElementById('btn-top-mode');
         if (modeBtn) {
           modeBtn.innerHTML = ico(isDark ? 'sun' : 'moon', 'ico-sm');
@@ -5490,12 +5513,33 @@
           const favSvg = buildLogoSVG(t.id, 'flat', 'fav');
           document.getElementById('dynamic-favicon').href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(favSvg);
           try {
-            const glassSvg = buildLogoSVG(t.id, 'glass', 'ios');
+            // 1024px 固定像素 SVG -> 1024px 高清光栅化 -> 512px 高质量超采样抗锯齿 PNG（彻底消灭 Safari 180px 锯齿）
+            const glassSvg = buildLogoSVG(t.id, 'glass', 'ios', 1024);
             const img = new Image();
             img.onload = () => {
-              const c = document.createElement('canvas'); c.width = 180; c.height = 180;
-              c.getContext('2d').drawImage(img, 0, 0, 180, 180);
-              document.getElementById('dynamic-apple-icon').href = c.toDataURL('image/png');
+              const hi = document.createElement('canvas');
+              hi.width = 1024; hi.height = 1024;
+              const hiCtx = hi.getContext('2d');
+              hiCtx.imageSmoothingEnabled = true;
+              hiCtx.imageSmoothingQuality = 'high';
+              hiCtx.drawImage(img, 0, 0, 1024, 1024);
+
+              const out = document.createElement('canvas');
+              out.width = 512; out.height = 512;
+              const outCtx = out.getContext('2d');
+              outCtx.imageSmoothingEnabled = true;
+              outCtx.imageSmoothingQuality = 'high';
+              outCtx.drawImage(hi, 0, 0, 512, 512);
+
+              const pngUrl = out.toDataURL('image/png');
+              const oldLink = document.getElementById('dynamic-apple-icon');
+              if (oldLink && oldLink.parentNode) oldLink.parentNode.removeChild(oldLink);
+              const newLink = document.createElement('link');
+              newLink.id = 'dynamic-apple-icon';
+              newLink.rel = 'apple-touch-icon';
+              newLink.sizes = '512x512';
+              newLink.href = pngUrl;
+              document.head.appendChild(newLink);
             };
             img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(glassSvg);
           } catch (e) { /* ignore */ }
@@ -7631,7 +7675,7 @@
         const fw = ws.length >= 2 ? ws[0] : null;
         const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
         const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasData(state.records[k])).length;
-        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.1.8';
+        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.1.9-fix';
         document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
         document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
 
@@ -7728,7 +7772,7 @@
           card.className = 'theme-card' + (state.settings.theme === t.id ? ' active' : '');
           const swBg = t.flat.bgGrad ? t.flat.bgGrad[0] : t.flat.bg;
           card.innerHTML = `
-            <div class="theme-preview">${buildLogoSVG(t.id, 'glass', 'th' + t.id)}</div>
+            <div class="theme-preview">${buildLogoSVG(t.id, 'flat-square', 'th' + t.id)}</div>
             <div style="min-width:0;flex:1;">
               <div style="font-weight:700;font-size:13.5px;">${t.name}</div>
               <div class="meta">${t.sub}</div>
@@ -7904,7 +7948,7 @@
       function exportJsonBackup() {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.1.8-${todayKey().replace(/-/g, '')}.json`;
+        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.1.9-fix-${todayKey().replace(/-/g, '')}.json`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         toast('已导出 JSON 备份');
       }
@@ -7966,7 +8010,7 @@
           card.type = 'button';
           card.className = 'qtheme-card' + (state.settings.theme === t.id ? ' active' : '');
           card.innerHTML = `
-            <div class="qtheme-ico">${buildLogoSVG(t.id, 'glass', 'qth' + t.id)}</div>
+            <div class="qtheme-ico">${buildLogoSVG(t.id, 'flat-square', 'qth' + t.id)}</div>
             <div style="min-width:0;flex:1;">
               <div style="font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.name}</div>
               <div class="theme-swatches" aria-hidden="true">
@@ -8668,15 +8712,18 @@
             }
             const img = new Image();
             img.onload = () => {
-              const maxSide = 256;
+              const maxSide = 384;
               const ratio = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
               const w = Math.max(1, Math.round(img.width * ratio));
               const h = Math.max(1, Math.round(img.height * ratio));
               const c = document.createElement('canvas');
               c.width = w; c.height = h;
-              c.getContext('2d').drawImage(img, 0, 0, w, h);
+              const ctx = c.getContext('2d');
+              ctx.imageSmoothingEnabled = true;
+              ctx.imageSmoothingQuality = 'high';
+              ctx.drawImage(img, 0, 0, w, h);
               let outUrl = '';
-              try { outUrl = c.toDataURL('image/webp', 0.88); } catch (err) { outUrl = ''; }
+              try { outUrl = c.toDataURL('image/webp', 0.92); } catch (err) { outUrl = ''; }
               if (!outUrl || !outUrl.startsWith('data:image/webp')) outUrl = c.toDataURL('image/png');
               customAssets[key] = outUrl;
               saveCustomAssets(); mountCardHeroIcons(); renderCustomAssetGrid();
