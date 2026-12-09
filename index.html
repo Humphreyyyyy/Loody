@@ -31,6 +31,7 @@
         };
         var bg = (bgs[th] || (th === 'custom' ? ['#F4F6F6', '#0D1315'] : bgs['12-deepsea']))[isDark ? 1 : 0];
         var r = document.documentElement;
+        r.dataset.themeMode = isDark ? 'dark' : 'light';
         r.style.colorScheme = isDark ? 'dark' : 'light';
         r.style.backgroundColor = bg;
         var tc = document.getElementById('dynamic-theme-color');
@@ -42,7 +43,7 @@
   </script>
   <style>
     /* ==========================================================================
-       Loody v1.2.9 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
+       Loody v1.3 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
        ========================================================================== */
     :root {
       color-scheme: light;
@@ -182,17 +183,17 @@
       opacity: 0.78;
       background: radial-gradient(ellipse 92% 38% at 50% -8%, color-mix(in srgb, var(--accent-mid) 9%, rgba(236, 186, 134, 0.06)), transparent 74%);
     }
-    /* v1.2.7 底部安全区柔化羽化垫层：与悬浮 Dock 及 iOS Home 条浑然融合，彻底消除底部硬截断 */
+    /* v1.3 底部安全区柔化羽化垫层（匹配 62px 液态玻璃 Dock 与 iOS Home 条） */
     body::after {
       content: '';
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      height: calc(74px + env(safe-area-inset-bottom));
+      height: calc(92px + env(safe-area-inset-bottom));
       z-index: 45;
       pointer-events: none;
-      background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bg) 78%, transparent) 52%, var(--bg) 100%);
+      background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bg) 76%, transparent) 54%, var(--bg) 100%);
     }
 
     button, input, select, textarea {
@@ -291,6 +292,21 @@
       border-bottom: 1px solid transparent;
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
+    /* v1.3 浅色模式 iOS 状态栏柔雾暗冠：仅在有刘海/灵动岛安全区时显现，让白色时间电量清晰易读且零硬边 */
+    .topbar::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: env(safe-area-inset-top);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      background: linear-gradient(180deg, rgba(6, 18, 28, 0.36) 0%, rgba(6, 18, 28, 0.14) 68%, transparent 100%);
+      transition: opacity 0.25s ease;
+    }
+    html[data-theme-mode="light"] .topbar::before { opacity: 1; }
     body.is-scrolled .topbar {
       background: color-mix(in srgb, var(--bg) 86%, transparent);
       backdrop-filter: blur(14px) saturate(150%);
@@ -321,6 +337,18 @@
       box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-mid) 22%, transparent);
       flex-shrink: 0;
     }
+    @keyframes stealthBlink {
+      0% { transform: scale(0.75); opacity: 0.3; }
+      45% { transform: scale(1.45); opacity: 1; }
+      100% { transform: scale(1); opacity: 0.82; }
+    }
+    .stealth-dot.blink { animation: stealthBlink 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes brandSilentAck {
+      0% { transform: scale(1); }
+      45% { transform: scale(0.92); opacity: 0.72; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .brand.silent-ack .brand-logo { animation: brandSilentAck 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
 
     .badge {
       font-size: 11px;
@@ -378,10 +406,10 @@
       max-width: 1120px;
       width: 100%;
       margin: 0 auto;
-      padding: 6px 14px calc(114px + env(safe-area-inset-bottom));
+      padding: 6px 14px calc(132px + env(safe-area-inset-bottom));
     }
     @media (min-width: 768px) {
-      .app-main { padding: 14px 22px 124px; }
+      .app-main { padding: 14px 22px 136px; }
     }
 
     /* v1.2.9 空间 FLIP 动效 GPU 合成层安全保障（防飞越期边缘锯齿与层级遮挡） */
@@ -391,7 +419,7 @@
     }
 
     /* ==========================================================================
-       玻璃拟态悬浮 Dock（纯粹三页对称胶囊 + 弹簧滑块）
+       v1.3 液态玻璃悬浮 Dock（62px 苹果原生比例 × LC 烟熏水晶 × 单弹簧引擎）
        ========================================================================== */
     .dock-wrap {
       position: fixed;
@@ -399,56 +427,149 @@
       bottom: calc(12px + env(safe-area-inset-bottom));
       transform: translateX(-50%);
       z-index: 60;
-      max-width: calc(100vw - 24px);
+      width: min(304px, calc(100vw - 44px));
     }
 
     .floating-dock {
       position: relative;
-      overflow: hidden;
+      overflow: visible;
       display: flex;
       align-items: center;
-      padding: 5px 6px;
+      width: 100%;
+      height: 62px;
+      padding: 5px;
       border-radius: 999px;
-      background: var(--dock-bg);
-      backdrop-filter: blur(24px) saturate(185%);
-      -webkit-backdrop-filter: blur(24px) saturate(185%);
-      border: 1px solid var(--dock-border);
-      box-shadow: var(--shadow-dock), inset 0 1px 0 var(--dock-hairline), inset 0 -1px 0 var(--dock-caustic);
-      transition: transform 0.24s cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 0.24s ease;
+      transform-origin: center center;
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
     }
-    .floating-dock::after {
+    @media (min-width: 768px) {
+      .floating-dock { height: 56px; }
+    }
+
+    /* 独立玻璃底座层：与外框分拆，释放光晕不裁切且零采样拖累 */
+    .dock-glass-bg {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(246, 251, 254, 0.62) 100%);
+      backdrop-filter: blur(20px) saturate(200%);
+      -webkit-backdrop-filter: blur(20px) saturate(200%);
+      border: 1px solid color-mix(in srgb, var(--dock-border) 86%, rgba(255, 255, 255, 0.7));
+      box-shadow:
+        0 12px 34px rgba(8, 28, 42, 0.14),
+        0 2px 8px rgba(8, 28, 42, 0.06),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+        inset 0 -1px 0 var(--dock-caustic);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .dock-glass-bg::after {
       content: '';
       position: absolute;
-      left: 16%;
-      right: 16%;
+      left: 18%;
+      right: 18%;
       bottom: 0;
       height: 2px;
       border-radius: 999px;
       background: linear-gradient(90deg, transparent 0%, var(--dock-caustic) 50%, transparent 100%);
       pointer-events: none;
     }
-    .floating-dock.is-dragging {
-      transform: scale(1.025);
-      box-shadow: 0 14px 40px rgba(6, 20, 30, 0.22), inset 0 1px 0 var(--dock-hairline), inset 0 -1px 0 var(--dock-caustic);
+    /* 深色模式：LC 烟熏黑水晶底座（通透中性暗底 + 柔白高光棱 + 底部克制主题焦散） */
+    html[data-theme-mode="dark"] .dock-glass-bg {
+      background: linear-gradient(180deg, rgba(28, 34, 46, 0.76) 0%, rgba(16, 21, 30, 0.72) 100%);
+      backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
+      border-color: rgba(255, 255, 255, 0.13);
+      box-shadow:
+        0 14px 38px rgba(0, 4, 12, 0.56),
+        0 3px 10px rgba(0, 4, 12, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        inset 0 -1px 0 color-mix(in srgb, var(--dock-caustic) 75%, transparent);
+    }
+    .floating-dock.is-dragging .dock-glass-bg {
+      box-shadow:
+        0 16px 42px rgba(6, 20, 32, 0.24),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -1px 0 var(--dock-caustic);
+    }
+    html[data-theme-mode="dark"] .floating-dock.is-dragging .dock-glass-bg {
+      border-color: rgba(255, 255, 255, 0.20);
+      box-shadow:
+        0 18px 46px rgba(0, 4, 12, 0.66),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -1px 0 var(--dock-caustic);
     }
 
-    .dock-tabs { position: relative; display: flex; align-items: center; gap: 2px; touch-action: none; }
+    .dock-tabs {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: stretch;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
 
+    /* 水滴透镜滑块：静止态半透主题琉璃，拖曳态通透浮起水滴 */
     .dock-slider {
       position: absolute;
       top: 0;
       left: 0;
       height: 100%;
       border-radius: 999px;
-      background: var(--accent);
-      box-shadow: 0 2px 12px color-mix(in srgb, var(--accent) 36%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      overflow: hidden;
       pointer-events: none;
-      will-change: transform, width;
       z-index: 0;
+      transform-origin: center center;
+      background: color-mix(in srgb, var(--accent) 14%, rgba(255, 255, 255, 0.42));
+      border: 1px solid color-mix(in srgb, var(--accent) 20%, rgba(255, 255, 255, 0.72));
+      box-shadow:
+        0 2px 10px color-mix(in srgb, var(--accent) 12%, transparent),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+        inset 0 -1px 0 color-mix(in srgb, var(--accent) 10%, transparent);
+      transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
+    html[data-theme-mode="dark"] .dock-slider {
+      background: color-mix(in srgb, var(--accent) 18%, rgba(255, 255, 255, 0.06));
+      border: 1px solid color-mix(in srgb, var(--accent) 28%, rgba(255, 255, 255, 0.14));
+      box-shadow:
+        0 3px 14px color-mix(in srgb, var(--accent) 18%, transparent),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -1px 0 color-mix(in srgb, var(--accent) 16%, transparent);
+    }
+    .floating-dock.is-dragging .dock-slider {
+      background: color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.56));
+      border-color: rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 6px 20px color-mix(in srgb, var(--accent) 22%, rgba(0, 0, 0, 0.14)),
+        inset 0 2px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -1px 3px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+    html[data-theme-mode="dark"] .floating-dock.is-dragging .dock-slider {
+      background: color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.12));
+      border-color: color-mix(in srgb, var(--accent) 48%, rgba(255, 255, 255, 0.34));
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.42),
+        0 0 16px color-mix(in srgb, var(--accent) 24%, transparent),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.38);
+    }
+    .dock-slider-sheen {
+      position: absolute;
+      inset: -20% -30%;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.14) 38%, transparent 66%);
+      transition: opacity 0.18s ease;
+    }
+    html[data-theme-mode="dark"] .dock-slider-sheen {
+      background: radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.34) 0%, color-mix(in srgb, var(--accent) 16%, transparent) 42%, transparent 68%);
+    }
+    .floating-dock.is-dragging .dock-slider-sheen { opacity: 1; }
 
     .dock-tab {
       position: relative;
@@ -456,18 +577,37 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 9px 19px;
+      padding: 0;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      white-space: nowrap;
+      transition: color 0.18s ease;
+    }
+    .dock-ico-wrap {
+      width: 21px;
+      height: 21px;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-      transition: color 0.2s ease;
+      justify-content: center;
     }
+    .dock-ico-wrap .ico { width: 21px; height: 21px; stroke-width: 1.8; }
+    .dock-lbl { font-size: 10.5px; font-weight: 600; line-height: 1.1; letter-spacing: 0.01em; }
     @media (hover: hover) and (pointer: fine) { .dock-tab:hover { color: var(--ink); } }
-    .dock-tab.active { color: var(--accent-ink); }
+    .dock-tab.active { color: var(--accent-soft-ink); }
+    .dock-tab.active .dock-lbl { font-weight: 700; }
+    html[data-theme-mode="dark"] .dock-tab.active { color: var(--accent); }
+
+    @keyframes dockIconPop {
+      0% { transform: scale(1) translateY(0); }
+      38% { transform: scale(1.16) translateY(-2px); }
+      72% { transform: scale(0.95) translateY(0.5px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    .dock-tab.icon-pop .dock-ico-wrap { animation: dockIconPop 0.36s cubic-bezier(0.22, 1.3, 0.36, 1); }
 
     /* ==========================================================================
        通用卡片、按钮、表单与移动端放大触控热区
@@ -2350,10 +2490,68 @@
     .sheet-scroll {
       max-height: 62vh;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
       gap: 10px;
       padding-right: 2px;
+    }
+    .taste-body { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .date-sub-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 3px 8px;
+      margin: -3px -4px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .date-sub-btn.rhythm-on {
+      background: var(--accent-soft);
+      color: var(--accent-soft-ink);
+      font-weight: 600;
+    }
+    .date-sub-btn:active { transform: scale(0.97); }
+    .sleep-smart-hint {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    .sleep-smart-btn {
+      border: 1px dashed var(--accent-soft-border);
+      background: color-mix(in srgb, var(--accent-soft) 72%, var(--surface));
+      color: var(--accent-soft-ink);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .sleep-smart-btn:active { transform: scale(0.96); }
+    .save-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+    .save-name-row .input {
+      flex: 1;
+      min-height: 32px;
+      padding: 4px 9px;
+      font-size: 12.5px;
+    }
+    @media (max-width: 767px) {
+      .save-name-row .input { min-height: 36px; font-size: 16px; }
     }
     .sheet-day-row {
       width: 100%;
@@ -3091,10 +3289,10 @@
   <!-- 极简顶栏 -->
   <header class="topbar">
     <div class="topbar-inner">
-      <div id="brand-trigger" class="brand" title="双击切换隐身模式">
+      <div id="brand-trigger" class="brand" title="Loody">
         <span id="brand-logo" class="brand-logo" aria-hidden="true"></span>
         <span class="brand-name">Loody</span>
-        <span id="stealth-dot" class="stealth-dot hidden" title="隐身模式已开启（双击 Loody 恢复）"></span>
+        <span id="stealth-dot" class="stealth-dot hidden" aria-hidden="true"></span>
       </div>
       <div class="top-right">
         <span id="top-status" class="meta" style="font-size:11.5px;"></span>
@@ -3127,7 +3325,7 @@
         <div class="date-head">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <button id="btn-cal-toggle" type="button" class="month-btn"></button>
-            <span id="date-sub-text" class="meta"></span>
+            <button id="date-sub-text" type="button" class="date-sub-btn" title="轻点切换连续记录与本周睡眠达标"></button>
           </div>
           <button id="btn-go-today" type="button" class="btn btn-sm hidden">回今天</button>
         </div>
@@ -3198,6 +3396,7 @@
                 </label>
               </div>
               <div id="sleep-bedtime" class="pill-row"></div>
+              <div id="sleep-smart-hint" class="sleep-smart-hint hidden"></div>
             </div>
             <div class="block">
               <div class="label-row"><span>今晨醒来</span></div>
@@ -3790,6 +3989,11 @@
               </div>
               <span class="meta" style="font-size:11px;">最多保存 6 套</span>
             </div>
+            <div id="sub-save-name-row" class="save-name-row hidden">
+              <input id="sub-save-name-in" type="text" maxlength="8" class="input" placeholder="配色名称（最多 8 字）" />
+              <button id="sub-save-name-ok" type="button" class="btn btn-primary btn-sm" style="min-height:30px;padding:3px 10px;">保存</button>
+              <button id="sub-save-name-cancel" type="button" class="btn btn-sm" style="min-height:30px;padding:3px 8px;">取消</button>
+            </div>
             <div id="sub-saved-themes" class="saved-themes-row hidden"></div>
           </div>
         </div>
@@ -4025,6 +4229,11 @@
           <input id="q-color-hex" type="text" maxlength="7" class="input hex-in" value="#2F4F48" placeholder="#2F4F48" />
           <div id="q-color-swatches" class="quick-swatches"></div>
         </div>
+        <div id="q-save-name-row" class="save-name-row hidden">
+          <input id="q-save-name-in" type="text" maxlength="8" class="input" placeholder="配色名称（最多 8 字）" />
+          <button id="q-save-name-ok" type="button" class="btn btn-primary btn-sm" style="min-height:30px;padding:3px 10px;">保存</button>
+          <button id="q-save-name-cancel" type="button" class="btn btn-sm" style="min-height:30px;padding:3px 8px;">取消</button>
+        </div>
         <div id="q-saved-themes" class="saved-themes-row hidden"></div>
       </div>
       <label class="switch-row" for="chk-qtheme-dark" style="padding:8px 11px;min-height:40px;">
@@ -4193,14 +4402,15 @@
     </div>
   </div>
 
-  <!-- 玻璃拟态悬浮 Dock（纯粹三页对称胶囊） -->
+  <!-- v1.3 液态玻璃悬浮 Dock（62px 苹果原生比例 × 独立玻璃底座 × 单弹簧水滴透镜） -->
   <div class="dock-wrap">
     <nav class="floating-dock" aria-label="主悬浮导航">
+      <div class="dock-glass-bg" aria-hidden="true"></div>
       <div class="dock-tabs" id="dock-tabs">
-        <div class="dock-slider" id="dock-slider"></div>
-        <button type="button" class="dock-tab active" data-nav="today"><span id="dock-ico-today"></span><span>今日</span></button>
-        <button type="button" class="dock-tab" data-nav="review"><span id="dock-ico-review"></span><span>复盘</span></button>
-        <button type="button" class="dock-tab" data-nav="profile"><span id="dock-ico-profile"></span><span>我的</span></button>
+        <div class="dock-slider" id="dock-slider"><span class="dock-slider-sheen" id="dock-slider-sheen" aria-hidden="true"></span></div>
+        <button type="button" class="dock-tab active" data-nav="today"><span id="dock-ico-today" class="dock-ico-wrap"></span><span class="dock-lbl">今日</span></button>
+        <button type="button" class="dock-tab" data-nav="review"><span id="dock-ico-review" class="dock-ico-wrap"></span><span class="dock-lbl">复盘</span></button>
+        <button type="button" class="dock-tab" data-nav="profile"><span id="dock-ico-profile" class="dock-ico-wrap"></span><span class="dock-lbl">我的</span></button>
       </div>
     </nav>
   </div>
@@ -6015,11 +6225,16 @@
           rec.updatedAt = now + off * 86400000;
           rec.doneAt = rec.updatedAt;
 
-          // 睡眠（受前夜 T-1 提神 & 高压影响）
+          // 睡眠（受前夜 T-1 提神 & 高压影响 + 偶发午睡样本）
           const badSleep = prevLateCaf || inStress;
           rec.sleep.hours = badSleep ? (r < 0.45 ? 5.5 : 6.0) : (r < 0.2 ? 6.5 : r < 0.72 ? 7.5 : 8.0);
           rec.sleep.bedtime = badSleep ? (r < 0.5 ? '1~2点' : '0~1点') : (r < 0.55 ? '22~23点' : '23~0点');
           rec.sleep.wake = badSleep ? '很累/没睡醒' : (rec.sleep.hours >= 7.5 && !prevFlightDrain ? '精神很好' : '一般');
+          if (badSleep && r > 0.35) {
+            rec.sleep.nap = { dur: r > 0.65 ? '30m' : '20m', feel: r > 0.7 ? '略懵' : '清醒回血' };
+          } else if (r > 0.84) {
+            rec.sleep.nap = { dur: '25m', feel: '清醒回血' };
+          }
 
           // 饮食
           rec.food.breakfast = r > 0.72;
@@ -6038,18 +6253,18 @@
           rec.food.protein = r < 0.2 ? '偏少' : r < 0.68 ? '正常' : '很扎实';
           rec.food.oil = heavyTonight ? '偏油偏咸' : (r < 0.28 ? '偏清淡' : '正常');
 
-          // 饮品
+          // 饮品（对齐当前茶饮/白水默认词库）
           rec.drinks.items.push({ id: `d_${off}_1`, name: '大杯白水', cat: '白水', ml: 500, sugar: '', caf: false });
           rec.drinks.items.push({ id: `d_${off}_2`, name: '一大杯', cat: '白水', ml: 350, sugar: '', caf: false });
-          if (r > 0.35) rec.drinks.items.push({ id: `d_${off}_3`, name: '盒装纯奶', cat: '牛奶/豆浆', ml: 250, sugar: '', caf: false });
+          if (r > 0.42 && r < 0.68) rec.drinks.items.push({ id: `d_${off}_3`, name: '少糖果茶', cat: '果茶', ml: 500, sugar: '少糖', caf: false });
           const lateCafTonight = inStress || r > 0.73;
           if (lateCafTonight || r < 0.48) {
             const demoSlot = lateCafTonight ? '18点后' : (r < 0.25 ? '14点前' : '14~18点');
             rec.drinks.items.push({
               id: `d_${off}_4`,
-              name: r > 0.5 ? '大杯纯茶' : '冰美式',
-              cat: r > 0.5 ? '纯茶' : '咖啡',
-              ml: r > 0.5 ? 450 : 350, sugar: '', caf: true, timeSlot: demoSlot
+              name: r > 0.45 ? '大杯纯茶' : '鲜奶茶',
+              cat: r > 0.45 ? '纯茶' : '鲜奶茶',
+              ml: 500, sugar: r > 0.45 ? '' : '少糖', caf: true, timeSlot: demoSlot
             });
             rec.drinks.caffeineTime = demoSlot;
           }
@@ -6082,13 +6297,27 @@
             rec.status.goodTags = ['脑子清醒', '消化顺畅'];
           }
 
-          // 释放
+          // 释放（含 4 形态与今日口味完整样本）
           let drainTonight = false;
-          if (r > 0.80) {
-            drainTonight = r > 0.90;
+          if (r > 0.82) {
+            drainTonight = r > 0.92;
             rec.flight = { mode: 'solo', count: 1, feeling: drainTonight ? '略感空虚' : '极致解压', details: ['手'] };
-          } else if (r < 0.08) {
-            rec.flight = { mode: 'mutual', count: 1, feeling: '满足助眠', details: ['慢温存'] };
+          } else if (r < 0.06) {
+            rec.flight = { mode: 'mutual', count: 1, feeling: '满足助眠', details: ['慢温存', '双方投入'] };
+          } else if (r >= 0.06 && r < 0.11) {
+            rec.flight = { mode: 'dominant', count: 1, feeling: '体力消耗大', details: ['掌控感强'] };
+          } else if (r >= 0.11 && r < 0.15) {
+            rec.flight = { mode: 'serviced', count: 1, feeling: '极致解压', details: ['全程主动'] };
+          }
+          if (rec.flight.mode !== 'none' || (r > 0.62 && r < 0.70)) {
+            rec.taste = {
+              level: rec.flight.mode !== 'none' ? (r > 0.5 ? 4 : 3) : 2,
+              parts: [r > 0.5 ? '纤细腰窝' : '蜜桃臀线'],
+              poses: [r > 0.5 ? '后入掌控' : '压制深贴'],
+              senses: [r > 0.6 ? '暗光微醺' : '眼神直视'],
+              target: rec.flight.mode === 'solo' ? '特定气质风格' : '伴侣',
+              note: ''
+            };
           }
 
           records[dk] = rec;
@@ -6530,6 +6759,94 @@
       let stealthMode = false;
       try { stealthMode = sessionStorage.getItem(STEALTH_SESSION_KEY) === '1'; } catch (e) {}
       const scrollByTab = { today: 0, review: 0, profile: 0 };
+      let profHubScrollY = 0;
+      let navHistoryDepth = 0;
+      let lastHiddenAt = 0;
+      let dateBadgeMode = false;
+
+      function pushNavHistory(viewTag) {
+        try {
+          if (window.history && typeof window.history.pushState === 'function') {
+            if (window.history.state && window.history.state.loodyView === viewTag) return;
+            navHistoryDepth += 1;
+            window.history.pushState({ loodyDepth: navHistoryDepth, loodyView: viewTag }, '');
+          }
+        } catch (e) { /* ignore */ }
+      }
+
+      // 统一收起任意一级/二级弹层（铁律 1 & 2 & 3 共用）
+      function closeAnyOverlaySheet() {
+        const order = [
+          { id: 'sync-preview-mask', fn: () => closeSyncModal() },
+          { id: 'taste-atlas-mask', fn: () => document.getElementById('taste-atlas-mask').classList.add('hidden') },
+          { id: 'taste-space-mask', fn: () => closeTasteSpace() },
+          { id: 'brief-sheet-mask', fn: () => document.getElementById('brief-sheet-mask').classList.add('hidden') },
+          { id: 'detail-sheet-mask', fn: () => closeDetailSheet() },
+          { id: 'exp-close-mask', fn: () => document.getElementById('exp-close-mask').classList.add('hidden') },
+          { id: 'quick-sync-mask', fn: () => document.getElementById('quick-sync-mask').classList.add('hidden') },
+          { id: 'theme-sheet-mask', fn: () => document.getElementById('theme-sheet-mask').classList.add('hidden') },
+          { id: 'preset-modal-mask', fn: () => document.getElementById('preset-modal-mask').classList.add('hidden') },
+          { id: 'phase-sheet-mask', fn: () => { ui.phasePickerOpen = false; renderPhaseFooter(getRec(ui.date)); } }
+        ];
+        for (const item of order) {
+          const el = document.getElementById(item.id);
+          if (el && !el.classList.contains('hidden')) {
+            item.fn();
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function closeAllTransientSheets() {
+        ['sync-preview-mask', 'taste-atlas-mask', 'taste-space-mask', 'brief-sheet-mask', 'detail-sheet-mask', 'exp-close-mask', 'quick-sync-mask', 'theme-sheet-mask', 'preset-modal-mask'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+        ui.tasteEditImg = false;
+        if (ui.phasePickerOpen) {
+          ui.phasePickerOpen = false;
+          const pm = document.getElementById('phase-sheet-mask');
+          if (pm) pm.classList.add('hidden');
+        }
+      }
+
+      function closeTopLayer() {
+        if (closeAnyOverlaySheet()) return true;
+        if (ui.tab === 'today') {
+          if (ui.focusMod !== 'tiles') { setFocusModule('tiles'); return true; }
+          if (ui.calOpen) { ui.calOpen = false; renderToday(); return true; }
+        } else if (ui.tab === 'profile') {
+          if (ui.profSub) { closeProfSub(); return true; }
+        }
+        return false;
+      }
+
+      function openProfSub(subKey) {
+        if (!subKey) return;
+        if (!ui.profSub) profHubScrollY = window.scrollY || 0;
+        ui.profSub = subKey;
+        pushNavHistory('prof-' + subKey);
+        window.scrollTo(0, 0);
+        renderProfile();
+        const subEl = document.getElementById(`sub-${subKey}`);
+        runMotion(subEl, [
+          { transform: 'translate3d(22px, 0, 0)', opacity: 0.3 },
+          { transform: 'translate3d(0, 0, 0)', opacity: 1 }
+        ], { duration: 270 });
+      }
+
+      function closeProfSub() {
+        if (!ui.profSub) return;
+        ui.profSub = null;
+        renderProfile();
+        window.scrollTo(0, profHubScrollY || 0);
+        const hubEl = document.getElementById('prof-hub');
+        runMotion(hubEl, [
+          { transform: 'translate3d(-16px, 0, 0)', opacity: 0.38 },
+          { transform: 'translate3d(0, 0, 0)', opacity: 1 }
+        ], { duration: 250 });
+      }
 
       function updateNightGlow() {
         const now = new Date();
@@ -6561,7 +6878,17 @@
         if (ui.tab === 'review') renderReview();
         if (ui.tab === 'profile') renderProfile();
         if (!document.getElementById('brief-sheet-mask').classList.contains('hidden')) renderBriefSheet();
-        toast(stealthMode ? '隐身模式已开启（双击 Loody 恢复）' : '已退出隐身模式');
+        const dotEl = document.getElementById('stealth-dot');
+        const brandEl = document.getElementById('brand-trigger');
+        if (stealthMode && dotEl) {
+          dotEl.classList.remove('blink');
+          void dotEl.offsetWidth;
+          dotEl.classList.add('blink');
+        } else if (brandEl) {
+          brandEl.classList.remove('silent-ack');
+          void brandEl.offsetWidth;
+          brandEl.classList.add('silent-ack');
+        }
       }
 
       let state = null;
@@ -7387,6 +7714,7 @@
         const isDark = !!localDark;
         const vars = Object.assign({}, isDark ? SEMANTIC_TOKENS.dark : SEMANTIC_TOKENS.light, isDark ? t.dark : t.light);
         const root = document.documentElement;
+        root.dataset.themeMode = isDark ? 'dark' : 'light';
         root.style.colorScheme = isDark ? 'dark' : 'light';
         Object.keys(vars).forEach((k) => root.style.setProperty(k, vars[k]));
         root.style.backgroundColor = vars['--bg'];
@@ -7419,8 +7747,14 @@
         }
       }
 
+      // =========================================================================
+      // 6.2 v1.3 液态玻璃 Dock 单弹簧物理引擎（外壳微胀 + 水滴果冻拉伸 + 1帧错峰切页）
+      // =========================================================================
       const dockSpring = {
         x: 0, w: 0, vx: 0, vw: 0, tx: 0, tw: 0,
+        sx: 1, sy: 1, vsx: 0, vsy: 0, tsx: 1, tsy: 1,
+        shell: 1, vshell: 0, tshell: 1,
+        sheenX: 0, tSheenX: 0,
         inited: false, raf: null, dragging: false
       };
 
@@ -7428,33 +7762,100 @@
         return Array.from(document.querySelectorAll('#dock-tabs .dock-tab'));
       }
 
-      function applyDockSliderStyle(x, w) {
+      function triggerDockIconPop(nav) {
+        const btn = document.querySelector(`.dock-tab[data-nav="${nav}"]`);
+        if (!btn || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+        btn.classList.remove('icon-pop');
+        void btn.offsetWidth;
+        btn.classList.add('icon-pop');
+      }
+
+      function setDockWillChange(active) {
+        const dock = document.querySelector('.floating-dock');
         const slider = document.getElementById('dock-slider');
-        if (!slider) return;
-        slider.style.width = `${Math.max(10, w).toFixed(2)}px`;
-        slider.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+        if (dock) dock.style.willChange = active ? 'transform' : '';
+        if (slider) slider.style.willChange = active ? 'transform, width' : '';
+      }
+
+      function applyDockVisuals() {
+        const dock = document.querySelector('.floating-dock');
+        const slider = document.getElementById('dock-slider');
+        const sheen = document.getElementById('dock-slider-sheen');
+        if (dock) {
+          dock.style.transform = Math.abs(dockSpring.shell - 1) > 0.0005
+            ? `scale(${dockSpring.shell.toFixed(4)})`
+            : '';
+        }
+        if (slider) {
+          slider.style.width = `${Math.max(10, dockSpring.w).toFixed(2)}px`;
+          slider.style.transform = `translate3d(${dockSpring.x.toFixed(2)}px, 0, 0) scale(${dockSpring.sx.toFixed(4)}, ${dockSpring.sy.toFixed(4)})`;
+        }
+        if (sheen) {
+          sheen.style.transform = `translate3d(${dockSpring.sheenX.toFixed(1)}px, 0, 0)`;
+        }
+      }
+
+      function ensureDockSpringRunning() {
+        if (!dockSpring.raf) {
+          setDockWillChange(true);
+          dockSpring.raf = requestAnimationFrame(stepDockSpring);
+        }
       }
 
       function stepDockSpring() {
-        if (dockSpring.dragging) { dockSpring.raf = null; return; }
-        const k = 0.22;
-        const d = 0.70;
-        dockSpring.vx = (dockSpring.vx + (dockSpring.tx - dockSpring.x) * k) * d;
-        dockSpring.vw = (dockSpring.vw + (dockSpring.tw - dockSpring.w) * k) * d;
+        if (dockSpring.dragging) {
+          // 拖曳态：单弹簧实时追随外壳微胀 + 水滴果冻形变 + 静态高光位移
+          dockSpring.shell += (dockSpring.tshell - dockSpring.shell) * 0.24;
+          dockSpring.sx += (dockSpring.tsx - dockSpring.sx) * 0.26;
+          dockSpring.sy += (dockSpring.tsy - dockSpring.sy) * 0.26;
+          dockSpring.sheenX += (dockSpring.tSheenX - dockSpring.sheenX) * 0.22;
+          applyDockVisuals();
+          dockSpring.raf = requestAnimationFrame(stepDockSpring);
+          return;
+        }
+
+        const kPos = 0.22, dPos = 0.72;
+        const kSc = 0.24, dSc = 0.68;
+
+        dockSpring.vx = (dockSpring.vx + (dockSpring.tx - dockSpring.x) * kPos) * dPos;
+        dockSpring.vw = (dockSpring.vw + (dockSpring.tw - dockSpring.w) * kPos) * dPos;
         dockSpring.x += dockSpring.vx;
         dockSpring.w += dockSpring.vw;
-        const settled = Math.abs(dockSpring.tx - dockSpring.x) < 0.25 && Math.abs(dockSpring.vx) < 0.12
-          && Math.abs(dockSpring.tw - dockSpring.w) < 0.25 && Math.abs(dockSpring.vw) < 0.12;
+
+        // 飞行速度感应轻微果冻拉伸，落位自动回弹为 1.0
+        const speedStretch = Math.min(0.085, Math.abs(dockSpring.vx) * 0.0055);
+        const goalSx = dockSpring.tsx + speedStretch;
+        const goalSy = dockSpring.tsy - speedStretch * 0.45;
+        dockSpring.vsx = (dockSpring.vsx + (goalSx - dockSpring.sx) * kSc) * dSc;
+        dockSpring.vsy = (dockSpring.vsy + (goalSy - dockSpring.sy) * kSc) * dSc;
+        dockSpring.sx += dockSpring.vsx;
+        dockSpring.sy += dockSpring.vsy;
+
+        dockSpring.vshell = (dockSpring.vshell + (dockSpring.tshell - dockSpring.shell) * kSc) * dSc;
+        dockSpring.shell += dockSpring.vshell;
+        dockSpring.sheenX += (0 - dockSpring.sheenX) * 0.2;
+
+        const settled =
+          Math.abs(dockSpring.tx - dockSpring.x) < 0.22 && Math.abs(dockSpring.vx) < 0.10 &&
+          Math.abs(dockSpring.tw - dockSpring.w) < 0.22 && Math.abs(dockSpring.vw) < 0.10 &&
+          Math.abs(dockSpring.tsx - dockSpring.sx) < 0.002 && Math.abs(dockSpring.vsx) < 0.002 &&
+          Math.abs(dockSpring.tsy - dockSpring.sy) < 0.002 && Math.abs(dockSpring.vsy) < 0.002 &&
+          Math.abs(dockSpring.tshell - dockSpring.shell) < 0.001 && Math.abs(dockSpring.vshell) < 0.001;
+
         if (settled) {
           dockSpring.x = dockSpring.tx;
           dockSpring.w = dockSpring.tw;
-          dockSpring.vx = 0;
-          dockSpring.vw = 0;
-          applyDockSliderStyle(dockSpring.x, dockSpring.w);
+          dockSpring.vx = 0; dockSpring.vw = 0;
+          dockSpring.sx = dockSpring.tsx; dockSpring.sy = dockSpring.tsy;
+          dockSpring.vsx = 0; dockSpring.vsy = 0;
+          dockSpring.shell = dockSpring.tshell; dockSpring.vshell = 0;
+          dockSpring.sheenX = 0;
+          applyDockVisuals();
+          setDockWillChange(false);
           dockSpring.raf = null;
           return;
         }
-        applyDockSliderStyle(dockSpring.x, dockSpring.w);
+        applyDockVisuals();
         dockSpring.raf = requestAnimationFrame(stepDockSpring);
       }
 
@@ -7468,17 +7869,24 @@
         const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         dockSpring.tx = tx;
         dockSpring.tw = tw;
+        dockSpring.tsx = 1;
+        dockSpring.tsy = 1;
+        dockSpring.tshell = 1;
         if (immediate || !dockSpring.inited || reduced) {
           dockSpring.inited = true;
           dockSpring.x = tx;
           dockSpring.w = tw;
-          dockSpring.vx = 0;
-          dockSpring.vw = 0;
+          dockSpring.vx = 0; dockSpring.vw = 0;
+          dockSpring.sx = 1; dockSpring.sy = 1;
+          dockSpring.vsx = 0; dockSpring.vsy = 0;
+          dockSpring.shell = 1; dockSpring.vshell = 0;
+          dockSpring.sheenX = 0;
           if (dockSpring.raf) { cancelAnimationFrame(dockSpring.raf); dockSpring.raf = null; }
-          applyDockSliderStyle(tx, tw);
+          applyDockVisuals();
+          setDockWillChange(false);
           return;
         }
-        if (!dockSpring.raf) dockSpring.raf = requestAnimationFrame(stepDockSpring);
+        ensureDockSpringRunning();
       }
 
       function initDraggableDock() {
@@ -7498,15 +7906,49 @@
         let moved = false;
         let hoverNav = ui.tab;
         let suppressClickUntil = 0;
+        let pressTimer = null;
 
         const highlightNav = (nav) => {
           getDockTabBtns().forEach((b) => b.classList.toggle('active', b.dataset.nav === nav));
         };
 
+        const enterDragVisual = () => {
+          if (dockSpring.dragging) return;
+          dockSpring.dragging = true;
+          dock.classList.add('is-dragging');
+          dockSpring.tshell = 1.026;
+          dockSpring.tsx = 1.05;
+          dockSpring.tsy = 1.06;
+          ensureDockSpringRunning();
+        };
+
         const activateTab = (target) => {
           if (!target) return;
+          triggerDockIconPop(target);
           if (target === ui.tab) {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            // 铁律 1 · Tap-to-Pop（原生退回当前 Tab 根目录）
+            if (closeAnyOverlaySheet()) return;
+            if (ui.tab === 'profile') {
+              if (ui.profSub) { closeProfSub(); return; }
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              return;
+            }
+            if (ui.tab === 'today') {
+              if (ui.focusMod !== 'tiles') { setFocusModule('tiles'); return; }
+              if (ui.calOpen) { ui.calOpen = false; renderToday(); return; }
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              return;
+            }
+            if (ui.tab === 'review') {
+              const rawWrap = document.getElementById('ai-raw-wrap');
+              if (rawWrap && !rawWrap.classList.contains('hidden')) {
+                rawWrap.classList.add('hidden');
+                const tog = document.getElementById('btn-toggle-ai-raw');
+                if (tog) tog.classList.remove('open');
+              }
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              return;
+            }
             return;
           }
           switchTab(target);
@@ -7523,7 +7965,7 @@
             dockSpring.w = activeBtn.offsetWidth;
             dockSpring.tx = dockSpring.x;
             dockSpring.tw = dockSpring.w;
-            applyDockSliderStyle(dockSpring.x, dockSpring.w);
+            applyDockVisuals();
           }
           pointerId = e.pointerId;
           captured = false;
@@ -7538,17 +7980,24 @@
           wrapLeft = tabsWrap.getBoundingClientRect().left;
           const grabbedActive = downBtn && downBtn.dataset.nav === ui.tab;
           dragOffset = grabbedActive ? (startClientX - wrapLeft - dockSpring.x) : (dockSpring.w * 0.5);
+
+          clearTimeout(pressTimer);
+          pressTimer = setTimeout(() => {
+            if (pointerId !== null && !moved) {
+              enterDragVisual();
+              triggerHaptic();
+            }
+          }, 110);
         });
 
         tabsWrap.addEventListener('pointermove', (e) => {
           if (pointerId === null || e.pointerId !== pointerId) return;
           const dx = e.clientX - startClientX;
-          if (!moved && Math.abs(dx) < 7) return;
+          if (!moved && Math.abs(dx) < 5) return;
           if (!moved) {
+            clearTimeout(pressTimer);
             moved = true;
-            dockSpring.dragging = true;
-            if (dockSpring.raf) { cancelAnimationFrame(dockSpring.raf); dockSpring.raf = null; }
-            dock.classList.add('is-dragging');
+            enterDragVisual();
             wrapLeft = tabsWrap.getBoundingClientRect().left;
             try { tabsWrap.setPointerCapture(pointerId); captured = true; } catch (err) {}
           }
@@ -7563,8 +8012,8 @@
           const minX = first.offsetLeft;
           const maxX = last.offsetLeft;
           let rawX = (e.clientX - wrapLeft) - dragOffset;
-          if (rawX < minX) rawX = minX - Math.pow(minX - rawX, 0.72) * 0.55;
-          else if (rawX > maxX) rawX = maxX + Math.pow(rawX - maxX, 0.72) * 0.55;
+          if (rawX < minX) rawX = minX - Math.pow(minX - rawX, 0.68) * 0.45;
+          else if (rawX > maxX) rawX = maxX + Math.pow(rawX - maxX, 0.68) * 0.45;
 
           const center = rawX + dockSpring.w * 0.5;
           let bestBtn = btns[0], bestDist = Infinity;
@@ -7572,9 +8021,13 @@
             const dist = Math.abs((b.offsetLeft + b.offsetWidth * 0.5) - center);
             if (dist < bestDist) { bestDist = dist; bestBtn = b; }
           });
+
           dockSpring.x = rawX;
-          dockSpring.w += (bestBtn.offsetWidth - dockSpring.w) * 0.28;
-          applyDockSliderStyle(dockSpring.x, dockSpring.w);
+          dockSpring.w += (bestBtn.offsetWidth - dockSpring.w) * 0.30;
+          const stretch = Math.min(0.11, Math.abs(velocityX) * 0.065);
+          dockSpring.tsx = 1.05 + stretch;
+          dockSpring.tsy = Math.max(0.95, 1.06 - stretch * 0.5);
+          dockSpring.tSheenX = Math.max(-18, Math.min(18, velocityX * 14));
 
           if (bestBtn.dataset.nav !== hoverNav) {
             hoverNav = bestBtn.dataset.nav;
@@ -7585,48 +8038,57 @@
 
         const finishDrag = (e) => {
           if (pointerId === null || (e && e.pointerId !== pointerId)) return;
+          clearTimeout(pressTimer);
           if (captured) {
             try { tabsWrap.releasePointerCapture(pointerId); } catch (err) {}
             captured = false;
           }
           const wasMoved = moved;
+          const wasDraggingVisual = dockSpring.dragging;
           const tappedBtn = downBtn;
           pointerId = null;
           downBtn = null;
           moved = false;
 
+          dockSpring.dragging = false;
+          dock.classList.remove('is-dragging');
+          dockSpring.tshell = 1;
+          dockSpring.tsx = 1;
+          dockSpring.tsy = 1;
+          dockSpring.tSheenX = 0;
+
           if (!wasMoved) {
-            // 纯点按（未进入拖曳）：在 pointerup 立即响应切页，并短时拦截后续合成 click 防重复
+            if (wasDraggingVisual) ensureDockSpringRunning();
             if (e && e.type === 'pointerup' && tappedBtn) {
               const distY = Math.abs((e.clientY || startClientY) - startClientY);
-              if (distY < 32) {
+              if (distY < 34) {
                 suppressClickUntil = performance.now() + 360;
-                activateTab(tappedBtn.dataset.nav);
+                requestAnimationFrame(() => activateTab(tappedBtn.dataset.nav));
               }
             }
             return;
           }
 
-          dockSpring.dragging = false;
-          dock.classList.remove('is-dragging');
           suppressClickUntil = performance.now() + 360;
-
           const btns = getDockTabBtns();
-          const projectedCenter = dockSpring.x + dockSpring.w * 0.5 + velocityX * 65;
+          const projectedCenter = dockSpring.x + dockSpring.w * 0.5 + velocityX * 62;
           let targetBtn = btns[0], bestDist = Infinity;
           btns.forEach((b) => {
             const dist = Math.abs((b.offsetLeft + b.offsetWidth * 0.5) - projectedCenter);
             if (dist < bestDist) { bestDist = dist; targetBtn = b; }
           });
           const targetNav = targetBtn.dataset.nav;
-          dockSpring.vx = velocityX * 12;
+          dockSpring.vx = velocityX * 11.5;
           highlightNav(targetNav);
           dockSpring.tx = targetBtn.offsetLeft;
           dockSpring.tw = targetBtn.offsetWidth;
-          if (!dockSpring.raf) dockSpring.raf = requestAnimationFrame(stepDockSpring);
-          if (targetNav !== ui.tab) {
-            requestAnimationFrame(() => switchTab(targetNav, { skipSliderReset: true }));
-          }
+          ensureDockSpringRunning();
+          triggerDockIconPop(targetNav);
+          // 1 帧错峰切页，防止 DOM 重绘掐死松手回弹首帧
+          requestAnimationFrame(() => {
+            if (targetNav !== ui.tab) switchTab(targetNav, { skipSliderReset: true });
+            else activateTab(targetNav);
+          });
         };
 
         tabsWrap.addEventListener('pointerup', finishDrag);
@@ -7661,6 +8123,7 @@
         // 记录修改前各模块快照与饮品 ID 集合，精准更新变动模块的独立时间戳
         const beforeSnap = {};
         REC_MOD_KEYS.forEach((k) => { beforeSnap[k] = JSON.stringify(rec[k]); });
+        const beforeDoneAt = rec.doneAt || 0;
         const beforeDrinkIds = new Set((rec.drinks?.items || []).map((x) => x && x.id).filter(Boolean));
 
         fn(rec);
@@ -7685,8 +8148,9 @@
             anyModStamped = true;
           }
         });
-        // 无真实字段改动（如空逛今日口味后直接点存着/去释放）直接早退，绝不写空墓碑污染同步时间戳
-        if (!anyModStamped) return false;
+        const doneAtChanged = (rec.doneAt || 0) !== beforeDoneAt;
+        // 无真实字段改动（如空逛今日口味后直接点存着/去释放）直接早退；收工 doneAt 变更正常放行落盘
+        if (!anyModStamped && !doneAtChanged) return false;
 
         if (dayHasData(rec)) {
           delete rec.deleted;
@@ -8117,6 +8581,7 @@
 
         // 2. 正向空间 FLIP 展开（磁贴从精确原位舒展变形成卡片 + 顶底工具条呼吸浮入）
         if (openingFromTiles) {
+          pushNavHistory('today-' + nextMode);
           centerActiveQuickPill();
 
           const navBar = document.getElementById('expanded-nav-bar');
@@ -8290,7 +8755,8 @@
             tile.setAttribute('role', 'listitem');
             tile.addEventListener('click', () => {
               if (stealthMode && m.isFlight) {
-                toast('休整状态正常 · 双击左上角 Loody 解除隐身');
+                triggerHaptic();
+                toast('今日节律平稳');
                 return;
               }
               openTodayMode(m.key, tile);
@@ -8441,7 +8907,27 @@
         const cur = todayKey();
         const dObj = parseDate(ui.date);
         document.getElementById('btn-cal-toggle').innerHTML = `<span>${dObj.getFullYear()}年${dObj.getMonth() + 1}月</span>${ico('chevDown', 'ico-sm')}`;
-        document.getElementById('date-sub-text').textContent = `${Number(ui.date.slice(5, 7))}月${Number(ui.date.slice(8))}日 ${wkStr(ui.date)}${ui.date === cur ? ' · 今天' : ''}`;
+        const subEl = document.getElementById('date-sub-text');
+        if (subEl) {
+          if (dateBadgeMode) {
+            let streak = 0;
+            let cursor = dayHasData(state.records[cur]) ? cur : addDays(cur, -1);
+            for (let g = 0; g < 365; g++) {
+              if (dayHasData(state.records[cursor])) { streak++; cursor = addDays(cursor, -1); }
+              else break;
+            }
+            let sleepOk = 0;
+            for (let k = 0; k < 7; k++) {
+              const r7 = state.records[addDays(cur, -k)];
+              if (r7 && !r7.deleted && r7.sleep && r7.sleep.hours !== null && Number(r7.sleep.hours) >= 7) sleepOk++;
+            }
+            subEl.textContent = `连续记录 ${streak} 天 · 近7日达标 ${sleepOk}/7`;
+            subEl.classList.add('rhythm-on');
+          } else {
+            subEl.textContent = `${Number(ui.date.slice(5, 7))}月${Number(ui.date.slice(8))}日 ${wkStr(ui.date)}${ui.date === cur ? ' · 今天' : ''}`;
+            subEl.classList.remove('rhythm-on');
+          }
+        }
         document.getElementById('btn-go-today').classList.toggle('hidden', ui.date === cur);
 
         const strip = document.getElementById('week-strip');
@@ -8602,6 +9088,49 @@
         if (exactIn) {
           if (document.activeElement !== exactIn) exactIn.value = isExactBed ? bedVal : '';
           exactIn.classList.toggle('has-val', isExactBed);
+        }
+
+        // 巧思 1：入睡 → 此刻醒来智能推算建议时长（仅今天且时长为空、已填/选入睡时极轻出现）
+        const smartBox = document.getElementById('sleep-smart-hint');
+        if (smartBox) {
+          let sugHours = null;
+          if (hrs === null && bedVal && ui.date === todayKey()) {
+            let bedMin = null;
+            if (isExactBed) {
+              const [bh, bm] = bedVal.split(':').map(Number);
+              bedMin = bh * 60 + bm;
+            } else {
+              const midMap = {
+                '22点前': 21 * 60 + 30, '22~23点': 22 * 60 + 30, '23~0点': 23 * 60 + 30,
+                '0~1点': 30, '1~2点': 90, '2~3点': 150, '3~4点': 210, '4点后': 270
+              };
+              if (midMap[bedVal] !== undefined) bedMin = midMap[bedVal];
+            }
+            if (bedMin !== null) {
+              const nowD = new Date();
+              const nowMin = nowD.getHours() * 60 + nowD.getMinutes();
+              let diffMin = nowMin - bedMin;
+              if (diffMin < 0) diffMin += 1440;
+              const roundedH = Math.round((diffMin / 60) * 2) / 2;
+              if (roundedH >= 3 && roundedH <= 12) sugHours = roundedH;
+            }
+          }
+          if (sugHours !== null) {
+            smartBox.classList.remove('hidden');
+            smartBox.innerHTML = `<button type="button" class="sleep-smart-btn" id="btn-sleep-adopt-sug">${ico('sparkles', 'ico-xs')}<span>此刻醒来约 ${sugHours.toFixed(1)}h · 采用</span></button>`;
+            const adoptBtn = document.getElementById('btn-sleep-adopt-sug');
+            if (adoptBtn) {
+              adoptBtn.addEventListener('click', () => {
+                triggerHaptic();
+                mutateRec(ui.date, (r) => { r.sleep.hours = sugHours; }, 'sleep');
+                refreshAfterCardEdit('sleep');
+                toast(`已采用推算时长 ${sugHours.toFixed(1)}h`);
+              });
+            }
+          } else {
+            smartBox.classList.add('hidden');
+            smartBox.innerHTML = '';
+          }
         }
         renderSinglePills('sleep-wake', WAKE_OPTS.map((x) => x.label), rec.sleep.wake, (val) => {
           mutateRec(ui.date, (r) => { r.sleep.wake = r.sleep.wake === val ? '' : val; }, 'sleep'); refreshAfterCardEdit('sleep');
@@ -9323,6 +9852,7 @@
         ui.tasteEditImg = false;
         renderTasteSpace();
         document.getElementById('taste-space-mask').classList.remove('hidden');
+        pushNavHistory('taste-space');
       }
       function closeTasteSpace() {
         document.getElementById('taste-space-mask').classList.add('hidden');
@@ -10632,7 +11162,7 @@
           delBtn.className = 'btn btn-sm';
           delBtn.textContent = '删除';
           delBtn.addEventListener('click', () => {
-            if (!state.deletedIds) state.deletedIds = { weights: {}, reviews: {} };
+            if (!state.deletedIds) state.deletedIds = { weights: {}, reviews: {}, experimentHistory: {} };
             state.deletedIds.reviews[rv.id] = Date.now();
             state.reviews = (state.reviews || []).filter((x) => x.id !== rv.id);
             saveState();
@@ -10877,7 +11407,7 @@
               </label>
             </div>
             ${hidePrivate
-              ? `<div class="meta" style="padding:6px 2px;line-height:1.5;">${stealthMode ? '全局隐身模式生效中，此卡已自动隐藏。' : '已开启对外脱敏模式，此卡内容已折叠且复制纯文本战报时自动略去；关闭右上角开关即可查看个人留档数据。'}</div>`
+              ? `<div class="meta" style="padding:6px 2px;line-height:1.5;">${stealthMode ? '当前已折叠为简洁视图。' : '已开启对外脱敏模式，此卡内容已折叠且复制纯文本战报时自动略去；关闭右上角开关即可查看个人留档数据。'}</div>`
               : `
                 <div class="brief-kv-line" style="border-color:var(--flight-border);">
                   <strong style="color:var(--flight-ink);">释放节律：</strong>本期共 <strong>${totalRelease}</strong> 次（独处 ${a.soloN} · 缠绵 ${a.mutualN} · 主导 ${a.dominantN} · 享乐 ${a.servicedN}）
@@ -10918,7 +11448,7 @@
         const fw = ws.length >= 2 ? ws[0] : null;
         const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
         const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasData(state.records[k])).length;
-        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.2.9';
+        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.3';
         document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
         document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
 
@@ -10955,7 +11485,7 @@
           const row = document.createElement('div'); row.className = 'list-row';
           row.innerHTML = `<span><strong>${w.value} kg</strong> <span class="meta">${w.date}</span></span>`;
           const del = document.createElement('button'); del.type = 'button'; del.className = 'btn btn-sm'; del.textContent = '删除';
-          del.addEventListener('click', () => { if (!state.deletedIds) state.deletedIds = { weights: {}, reviews: {} }; state.deletedIds.weights[w.id] = Date.now(); state.profile.weights = state.profile.weights.filter((x) => x.id !== w.id); saveState(); renderSubBody(); });
+          del.addEventListener('click', () => { if (!state.deletedIds) state.deletedIds = { weights: {}, reviews: {}, experimentHistory: {} }; state.deletedIds.weights[w.id] = Date.now(); state.profile.weights = state.profile.weights.filter((x) => x.id !== w.id); saveState(); renderSubBody(); });
           row.appendChild(del); list.appendChild(row);
         });
       }
@@ -11060,7 +11590,7 @@
         if (announce) toast(`已应用自定义配色 ${clean}`);
       }
 
-      function saveCurrentCustomScheme() {
+      function openCustomSchemeNaming(prefix) {
         const color = normalizeHex(state.settings.customColor) || '#2F4F48';
         const flightColor = normalizeHex(state.settings.customFlightColor) || '';
         if (!Array.isArray(state.settings.savedThemes)) state.settings.savedThemes = [];
@@ -11072,11 +11602,29 @@
         if (state.settings.savedThemes.length >= 6) {
           return toast('最多保存 6 套配色方案，可先删掉不常用的');
         }
+        const row = document.getElementById(`${prefix}-save-name-row`);
+        const inp = document.getElementById(`${prefix}-save-name-in`);
+        if (!row || !inp) return;
         const curatedHit = CURATED_CUSTOM_COLORS.find((c) => c.hex === color);
         const defName = curatedHit ? curatedHit.name : `方案 ${state.settings.savedThemes.length + 1}`;
-        const rawName = window.prompt('给这套配色起个简短名字（最多 8 字）：', defName);
-        if (rawName === null) return;
-        const name = (rawName.trim() || defName).slice(0, 8);
+        inp.value = defName;
+        row.classList.remove('hidden');
+        requestAnimationFrame(() => { inp.focus(); inp.select(); });
+      }
+
+      function commitCustomSchemeNaming(prefix) {
+        const row = document.getElementById(`${prefix}-save-name-row`);
+        const inp = document.getElementById(`${prefix}-save-name-in`);
+        const color = normalizeHex(state.settings.customColor) || '#2F4F48';
+        const flightColor = normalizeHex(state.settings.customFlightColor) || '';
+        if (!Array.isArray(state.settings.savedThemes)) state.settings.savedThemes = [];
+        const curatedHit = CURATED_CUSTOM_COLORS.find((c) => c.hex === color);
+        const defName = curatedHit ? curatedHit.name : `方案 ${state.settings.savedThemes.length + 1}`;
+        const name = ((inp ? inp.value.trim() : '') || defName).slice(0, 8);
+        if (row) row.classList.add('hidden');
+        if (state.settings.savedThemes.some((x) => x.color === color && (x.flightColor || '') === flightColor)) {
+          return toast('该配色方案已在库中');
+        }
         state.settings.savedThemes.push({ id: 'ct_' + Date.now(), name, color, flightColor });
         applyCustomColor(color, false, true, flightColor);
         toast(`已保存方案「${name}」`);
@@ -11237,6 +11785,7 @@
       // 10. 导航、初始化与全键盘快捷键
       // =========================================================================
       function switchTab(tab, opts = null) {
+        closeAllTransientSheets();
         const prevTab = ui.tab;
         const tabOrder = ['today', 'review', 'profile'];
         const dir = (prevTab && prevTab !== tab) ? (tabOrder.indexOf(tab) > tabOrder.indexOf(prevTab) ? 1 : -1) : 0;
@@ -11278,7 +11827,7 @@
       function exportJsonBackup() {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.2.9-${todayKey().replace(/-/g, '')}.json`;
+        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.3-${todayKey().replace(/-/g, '')}.json`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         toast('已导出 JSON 备份');
       }
@@ -11391,9 +11940,9 @@
       }
 
       function initIcons() {
-        document.getElementById('dock-ico-today').innerHTML = ico('today', 'ico-sm');
-        document.getElementById('dock-ico-review').innerHTML = ico('review', 'ico-sm');
-        document.getElementById('dock-ico-profile').innerHTML = ico('profile', 'ico-sm');
+        document.getElementById('dock-ico-today').innerHTML = ico('today');
+        document.getElementById('dock-ico-review').innerHTML = ico('review');
+        document.getElementById('dock-ico-profile').innerHTML = ico('profile');
         mountCardHeroIcons();
         document.getElementById('ico-rev-chart').innerHTML = ico('review');
         document.getElementById('ico-rev-attr').innerHTML = ico('sparkles');
@@ -11627,6 +12176,13 @@
         attachSheetDragDismiss('taste-atlas-mask', '.sheet-box', () => document.getElementById('taste-atlas-mask').classList.add('hidden'));
         attachSheetDragDismiss('brief-sheet-mask', '.sheet-box', () => document.getElementById('brief-sheet-mask').classList.add('hidden'));
         const openQuickSyncSheet = () => {
+          document.getElementById('theme-sheet-mask').classList.add('hidden');
+          // 铁律 2 智能避重：已在「我的 → 数据备份」子页时不叠弹窗，直接定位云同步区
+          if (ui.tab === 'profile' && ui.profSub === 'backup') {
+            const target = document.getElementById('gist-action-row') || document.getElementById('sub-backup');
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
           ui.qsyncCfgOpen = !isSyncConfigured();
           ui.confirmRollbackQuick = false;
           renderQuickSyncModal();
@@ -11697,11 +12253,18 @@
         document.getElementById('btn-qsync-export').addEventListener('click', exportJsonBackup);
         document.getElementById('btn-qsync-more').addEventListener('click', () => {
           document.getElementById('quick-sync-mask').classList.add('hidden');
-          switchTab('profile'); ui.profSub = 'backup'; renderProfile();
+          if (ui.tab !== 'profile') switchTab('profile');
+          openProfSub('backup');
         });
 
-        // 顶栏调色盘：6 套主题就地快切小弹窗
+        // 顶栏调色盘：6 套主题就地快切小弹窗（互斥 + 智能避重）
         document.getElementById('btn-top-theme').addEventListener('click', () => {
+          document.getElementById('quick-sync-mask').classList.add('hidden');
+          if (ui.tab === 'profile' && ui.profSub === 'theme') {
+            const target = document.getElementById('theme-grid') || document.getElementById('sub-theme');
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
           renderQuickThemeModal();
           document.getElementById('theme-sheet-mask').classList.remove('hidden');
         });
@@ -11811,21 +12374,11 @@
           const tag = (e.target.tagName || '').toLowerCase();
           if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.metaKey || e.ctrlKey || e.altKey) return;
           if (e.key === 'Escape') {
-            if (!document.getElementById('sync-preview-mask').classList.contains('hidden')) { closeSyncModal(); return; }
-            if (!document.getElementById('taste-atlas-mask').classList.contains('hidden')) { document.getElementById('taste-atlas-mask').classList.add('hidden'); return; }
-            if (!document.getElementById('taste-space-mask').classList.contains('hidden')) { closeTasteSpace(); return; }
-            if (!document.getElementById('detail-sheet-mask').classList.contains('hidden')) { closeDetailSheet(); return; }
-            if (!document.getElementById('quick-sync-mask').classList.contains('hidden')) { document.getElementById('quick-sync-mask').classList.add('hidden'); return; }
-            if (!document.getElementById('theme-sheet-mask').classList.contains('hidden')) { document.getElementById('theme-sheet-mask').classList.add('hidden'); return; }
-            if (!document.getElementById('preset-modal-mask').classList.contains('hidden')) { document.getElementById('preset-modal-mask').classList.add('hidden'); return; }
-            if (!document.getElementById('exp-close-mask').classList.contains('hidden')) { document.getElementById('exp-close-mask').classList.add('hidden'); return; }
-            if (!document.getElementById('brief-sheet-mask').classList.contains('hidden')) { document.getElementById('brief-sheet-mask').classList.add('hidden'); return; }
+            if (closeTopLayer()) e.preventDefault();
+            return;
           }
           if (ui.tab !== 'today') return;
-          if (e.key === 'Escape') {
-            if (ui.phasePickerOpen) { ui.phasePickerOpen = false; renderToday(); return; }
-            if (ui.focusMod !== 'tiles') { setFocusModule('tiles'); }
-          } else if (e.key === '0') { setFocusModule('tiles'); }
+          if (e.key === '0') { setFocusModule('tiles'); }
           else if (e.key >= '1' && e.key <= '6') {
             const m = MODULES[Number(e.key) - 1];
             if (m && state.settings.modules[m.key] !== false && !(stealthMode && m.isFlight)) { setFocusModule(m.key); }
@@ -11911,6 +12464,48 @@
           toast(`今日已标记：${val}`);
         });
 
+        document.getElementById('date-sub-text').addEventListener('click', () => {
+          triggerHaptic();
+          dateBadgeMode = !dateBadgeMode;
+          renderDateBar();
+        });
+
+        // 巧思 2：展开单卡态横向轻划丝滑切卡（自动避让睡眠滑块、输入框与横向滚动胶囊）
+        const bentoWrapEl = document.getElementById('bento-wrap');
+        if (bentoWrapEl) {
+          let swStartX = 0, swStartY = 0, swStartT = 0, swValid = false;
+          bentoWrapEl.addEventListener('touchstart', (e) => {
+            swValid = false;
+            if (!e.touches || e.touches.length !== 1) return;
+            if (ui.tab !== 'today' || ui.focusMod === 'tiles' || ui.focusMod === 'overview') return;
+            if (e.target && e.target.closest('input, textarea, select, .sleep-control-row, .tick-ruler, .expanded-pills')) return;
+            swStartX = e.touches[0].clientX;
+            swStartY = e.touches[0].clientY;
+            swStartT = performance.now();
+            swValid = true;
+          }, { passive: true });
+          bentoWrapEl.addEventListener('touchend', (e) => {
+            if (!swValid || !e.changedTouches || !e.changedTouches.length) return;
+            swValid = false;
+            const dx = e.changedTouches[0].clientX - swStartX;
+            const dy = e.changedTouches[0].clientY - swStartY;
+            const dt = performance.now() - swStartT;
+            if (dt < 520 && Math.abs(dx) > 56 && Math.abs(dy) < 28 && Math.abs(dx) > Math.abs(dy) * 1.8) {
+              const enabled = getEnabledModules().filter((m) => !(stealthMode && m.isFlight));
+              if (enabled.length < 2) return;
+              const curIdx = enabled.findIndex((m) => m.key === ui.focusMod);
+              if (curIdx === -1) return;
+              const dir = dx < 0 ? 1 : -1;
+              const target = enabled[(curIdx + dir + enabled.length) % enabled.length];
+              if (target) {
+                triggerHaptic();
+                setFocusModule(target.key, null, dir);
+                if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }
+          }, { passive: true });
+        }
+
         document.getElementById('btn-focus-exit').addEventListener('click', () => setFocusModule('tiles'));
         document.getElementById('btn-card-prev').addEventListener('click', (e) => {
           const pk = e.currentTarget.dataset.prevKey;
@@ -11937,7 +12532,17 @@
             if (valid) applyCustomColor(valid, true, true);
             else e.target.value = normalizeHex(state.settings.customColor) || '#2F4F48';
           });
-          if (saveBtn) saveBtn.addEventListener('click', saveCurrentCustomScheme);
+          if (saveBtn) saveBtn.addEventListener('click', () => openCustomSchemeNaming(prefix));
+          const nameRow = document.getElementById(`${prefix}-save-name-row`);
+          const nameIn = document.getElementById(`${prefix}-save-name-in`);
+          const nameOk = document.getElementById(`${prefix}-save-name-ok`);
+          const nameCancel = document.getElementById(`${prefix}-save-name-cancel`);
+          if (nameOk) nameOk.addEventListener('click', () => commitCustomSchemeNaming(prefix));
+          if (nameCancel) nameCancel.addEventListener('click', () => { if (nameRow) nameRow.classList.add('hidden'); });
+          if (nameIn) nameIn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); commitCustomSchemeNaming(prefix); }
+            else if (e.key === 'Escape') { e.preventDefault(); if (nameRow) nameRow.classList.add('hidden'); }
+          });
         });
         const subFlPick = document.getElementById('sub-flight-picker');
         if (subFlPick) {
@@ -12392,26 +12997,9 @@
           toast('已存入 AI 复盘历史档案');
         });
 
-        // 我的子页
-        document.querySelectorAll('[data-sub]').forEach((b) => b.addEventListener('click', () => {
-          ui.profSub = b.dataset.sub;
-          window.scrollTo(0, 0);
-          renderProfile();
-          const subEl = document.getElementById(`sub-${ui.profSub}`);
-          runMotion(subEl, [
-            { transform: 'translate3d(22px, 0, 0)', opacity: 0.3 },
-            { transform: 'translate3d(0, 0, 0)', opacity: 1 }
-          ], { duration: 270 });
-        }));
-        document.querySelectorAll('.btn-sub-back').forEach((b) => b.addEventListener('click', () => {
-          ui.profSub = null;
-          renderProfile();
-          const hubEl = document.getElementById('prof-hub');
-          runMotion(hubEl, [
-            { transform: 'translate3d(-16px, 0, 0)', opacity: 0.38 },
-            { transform: 'translate3d(0, 0, 0)', opacity: 1 }
-          ], { duration: 250 });
-        }));
+        // 我的子页（独立滚位记忆 + 统一返回栈）
+        document.querySelectorAll('[data-sub]').forEach((b) => b.addEventListener('click', () => openProfSub(b.dataset.sub)));
+        document.querySelectorAll('.btn-sub-back').forEach((b) => b.addEventListener('click', closeProfSub));
 
         const bindP = (id, key, num) => document.getElementById(id).addEventListener('input', (e) => {
           const v = e.target.value.trim(); state.profile[key] = num ? (v ? Number(v) : '') : v; state.profile.updatedAt = Date.now(); saveState();
@@ -12742,8 +13330,41 @@
         });
 
         // 切回前台：检测跨零点自动切「今天」+ 静默检查云端更新（30秒节流，不静默覆盖）
+        // 铁律 3：接管手机边缘右滑 / 安卓物理返回键逐层优雅退栈
+        window.addEventListener('popstate', () => {
+          closeTopLayer();
+        });
+
+        // 铁律 4：遮罩层防穿底乱滚（不锁 body position:fixed，杜绝顶栏磨砂闪跳）
+        document.querySelectorAll('.sheet-mask, .taste-mask').forEach((mask) => {
+          mask.addEventListener('touchmove', (e) => {
+            if (e.target === mask) { e.preventDefault(); return; }
+            const scrollable = e.target.closest('.sheet-scroll, .taste-body, .ai-pre');
+            if (!scrollable) {
+              if (!e.target.closest('input, textarea, select')) e.preventDefault();
+            }
+          }, { passive: false });
+        });
+
+        // 铁律 5：切后台超过 3 分钟自动静默退回 6 格磁贴主页，彻底防次日社死
         document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden') {
+            lastHiddenAt = Date.now();
+            return;
+          }
           if (document.visibilityState !== 'visible') return;
+          const awayMs = lastHiddenAt ? (Date.now() - lastHiddenAt) : 0;
+          lastHiddenAt = 0;
+          if (awayMs >= 180000) {
+            const tasteOpen = !document.getElementById('taste-space-mask').classList.contains('hidden');
+            const atlasOpen = !document.getElementById('taste-atlas-mask').classList.contains('hidden');
+            if (atlasOpen) document.getElementById('taste-atlas-mask').classList.add('hidden');
+            if (tasteOpen) closeTasteSpace();
+            if (ui.focusMod === 'flight') {
+              ui.focusMod = 'tiles';
+              if (ui.tab === 'today') renderToday();
+            }
+          }
           updateNightGlow();
           const nowToday = todayKey();
           if (nowToday !== lastKnownToday) {
@@ -12792,7 +13413,7 @@
         const assetKeys = Object.keys(customAssets || {});
         const assetBytes = assetKeys.reduce((s, k) => s + String(customAssets[k] || '').length, 0);
         const report = {
-          version: 'v1.2.9',
+          version: 'v1.3',
           schemaVersion: state.schemaVersion,
           theme: state.settings.theme,
           dark: localDark,
@@ -12808,7 +13429,7 @@
           themeTokenAudit: themeReport
         };
         if (console && console.groupCollapsed) {
-          console.groupCollapsed('Loody Doctor v1.2.9');
+          console.groupCollapsed('Loody Doctor v1.3');
           console.table(themeReport);
           console.log(report);
           console.groupEnd();
