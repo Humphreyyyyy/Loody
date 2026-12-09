@@ -43,7 +43,7 @@
   </script>
   <style>
     /* ==========================================================================
-       Loody v1.3 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
+       Loody v1.3.1 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
        ========================================================================== */
     :root {
       color-scheme: light;
@@ -183,17 +183,17 @@
       opacity: 0.78;
       background: radial-gradient(ellipse 92% 38% at 50% -8%, color-mix(in srgb, var(--accent-mid) 9%, rgba(236, 186, 134, 0.06)), transparent 74%);
     }
-    /* v1.3 底部安全区柔化羽化垫层（匹配 62px 液态玻璃 Dock 与 iOS Home 条） */
+    /* v1.3.1 底部安全区柔化羽化垫层（匹配下沉黄金位 60px 液态玻璃 Dock 与 iOS Home 条） */
     body::after {
       content: '';
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      height: calc(92px + env(safe-area-inset-bottom));
+      height: calc(82px + env(safe-area-inset-bottom));
       z-index: 45;
       pointer-events: none;
-      background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bg) 76%, transparent) 54%, var(--bg) 100%);
+      background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bg) 76%, transparent) 56%, var(--bg) 100%);
     }
 
     button, input, select, textarea {
@@ -292,7 +292,7 @@
       border-bottom: 1px solid transparent;
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
-    /* v1.3 浅色模式 iOS 状态栏柔雾暗冠：仅在有刘海/灵动岛安全区时显现，让白色时间电量清晰易读且零硬边 */
+    /* v1.3.1 浅色模式 iOS 状态栏轻雾暗冠：保留 black-translucent 保深色零白条，同步调轻暗度兼顾冰川青/薄荷雾白通透感 */
     .topbar::before {
       content: '';
       position: absolute;
@@ -303,7 +303,7 @@
       pointer-events: none;
       z-index: 1;
       opacity: 0;
-      background: linear-gradient(180deg, rgba(6, 18, 28, 0.36) 0%, rgba(6, 18, 28, 0.14) 68%, transparent 100%);
+      background: linear-gradient(180deg, rgba(6, 18, 28, 0.24) 0%, rgba(6, 18, 28, 0.08) 68%, transparent 100%);
       transition: opacity 0.25s ease;
     }
     html[data-theme-mode="light"] .topbar::before { opacity: 1; }
@@ -406,10 +406,10 @@
       max-width: 1120px;
       width: 100%;
       margin: 0 auto;
-      padding: 6px 14px calc(132px + env(safe-area-inset-bottom));
+      padding: 6px 14px calc(112px + env(safe-area-inset-bottom));
     }
     @media (min-width: 768px) {
-      .app-main { padding: 14px 22px 136px; }
+      .app-main { padding: 14px 22px 118px; }
     }
 
     /* v1.2.9 空间 FLIP 动效 GPU 合成层安全保障（防飞越期边缘锯齿与层级遮挡） */
@@ -419,15 +419,17 @@
     }
 
     /* ==========================================================================
-       v1.3 液态玻璃悬浮 Dock（62px 苹果原生比例 × LC 烟熏水晶 × 单弹簧引擎）
+       v1.3.1 Loody 专属液态玻璃悬浮 Dock（下沉黄金位 × 无色琉璃 × 主题柔焦散）
        ========================================================================== */
     .dock-wrap {
       position: fixed;
-      left: 50%;
-      bottom: calc(12px + env(safe-area-inset-bottom));
-      transform: translateX(-50%);
+      left: 0;
+      right: 0;
+      bottom: max(14px, calc(env(safe-area-inset-bottom) - 4px));
+      display: flex;
+      justify-content: center;
       z-index: 60;
-      width: min(304px, calc(100vw - 44px));
+      pointer-events: none;
     }
 
     .floating-dock {
@@ -435,20 +437,21 @@
       overflow: visible;
       display: flex;
       align-items: center;
-      width: 100%;
-      height: 62px;
-      padding: 5px;
+      width: min(296px, calc(100vw - 44px));
+      height: 60px;
+      padding: 4.5px;
       border-radius: 999px;
+      pointer-events: auto;
       transform-origin: center center;
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
     }
     @media (min-width: 768px) {
-      .floating-dock { height: 56px; }
+      .floating-dock { height: 54px; }
     }
 
-    /* 独立玻璃底座层：与外框分拆，释放光晕不裁切且零采样拖累 */
+    /* 独立清透玻璃底座：降雾提透，深色为中性烟熏黑水晶 */
     .dock-glass-bg {
       position: absolute;
       inset: 0;
@@ -456,124 +459,112 @@
       overflow: hidden;
       pointer-events: none;
       z-index: 0;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(246, 251, 254, 0.62) 100%);
-      backdrop-filter: blur(20px) saturate(200%);
-      -webkit-backdrop-filter: blur(20px) saturate(200%);
-      border: 1px solid color-mix(in srgb, var(--dock-border) 86%, rgba(255, 255, 255, 0.7));
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.70) 0%, rgba(246, 250, 253, 0.58) 100%);
+      backdrop-filter: blur(22px) saturate(195%);
+      -webkit-backdrop-filter: blur(22px) saturate(195%);
+      border: 1px solid rgba(255, 255, 255, 0.86);
       box-shadow:
-        0 12px 34px rgba(8, 28, 42, 0.14),
-        0 2px 8px rgba(8, 28, 42, 0.06),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+        0 10px 28px rgba(8, 28, 42, 0.12),
+        0 2px 6px rgba(8, 28, 42, 0.05),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
         inset 0 -1px 0 var(--dock-caustic);
-      transition: box-shadow 0.2s ease, border-color 0.2s ease;
     }
     .dock-glass-bg::after {
       content: '';
       position: absolute;
-      left: 18%;
-      right: 18%;
+      left: 20%;
+      right: 20%;
       bottom: 0;
-      height: 2px;
+      height: 1.5px;
       border-radius: 999px;
       background: linear-gradient(90deg, transparent 0%, var(--dock-caustic) 50%, transparent 100%);
       pointer-events: none;
     }
-    /* 深色模式：LC 烟熏黑水晶底座（通透中性暗底 + 柔白高光棱 + 底部克制主题焦散） */
     html[data-theme-mode="dark"] .dock-glass-bg {
-      background: linear-gradient(180deg, rgba(28, 34, 46, 0.76) 0%, rgba(16, 21, 30, 0.72) 100%);
-      backdrop-filter: blur(22px) saturate(175%);
-      -webkit-backdrop-filter: blur(22px) saturate(175%);
-      border-color: rgba(255, 255, 255, 0.13);
+      background: linear-gradient(180deg, rgba(24, 29, 40, 0.68) 0%, rgba(15, 19, 28, 0.60) 100%);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border-color: rgba(255, 255, 255, 0.14);
       box-shadow:
-        0 14px 38px rgba(0, 4, 12, 0.56),
-        0 3px 10px rgba(0, 4, 12, 0.34),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18),
-        inset 0 -1px 0 color-mix(in srgb, var(--dock-caustic) 75%, transparent);
-    }
-    .floating-dock.is-dragging .dock-glass-bg {
-      box-shadow:
-        0 16px 42px rgba(6, 20, 32, 0.24),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
-        inset 0 -1px 0 var(--dock-caustic);
-    }
-    html[data-theme-mode="dark"] .floating-dock.is-dragging .dock-glass-bg {
-      border-color: rgba(255, 255, 255, 0.20);
-      box-shadow:
-        0 18px 46px rgba(0, 4, 12, 0.66),
-        inset 0 1px 0 rgba(255, 255, 255, 0.24),
-        inset 0 -1px 0 var(--dock-caustic);
+        0 12px 32px rgba(0, 4, 12, 0.52),
+        0 2px 8px rgba(0, 4, 12, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.20),
+        inset 0 -1px 0 color-mix(in srgb, var(--dock-caustic) 70%, transparent);
     }
 
     .dock-tabs {
       position: relative;
       z-index: 1;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       align-items: stretch;
       width: 100%;
       height: 100%;
       touch-action: none;
     }
 
-    /* 水滴透镜滑块：静止态半透主题琉璃，拖曳态通透浮起水滴 */
+    /* 静止态：洁净珍珠白 / 暗黑中性雾面玻璃（彻底消灭深色 accent 混白发灰） */
     .dock-slider {
       position: absolute;
       top: 0;
+      bottom: 0;
       left: 0;
-      height: 100%;
       border-radius: 999px;
       overflow: hidden;
       pointer-events: none;
       z-index: 0;
       transform-origin: center center;
-      background: color-mix(in srgb, var(--accent) 14%, rgba(255, 255, 255, 0.42));
-      border: 1px solid color-mix(in srgb, var(--accent) 20%, rgba(255, 255, 255, 0.72));
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.54) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
       box-shadow:
-        0 2px 10px color-mix(in srgb, var(--accent) 12%, transparent),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
-        inset 0 -1px 0 color-mix(in srgb, var(--accent) 10%, transparent);
-      transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        0 2px 8px rgba(8, 28, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        inset 0 -1.5px 3px color-mix(in srgb, var(--dock-caustic) 55%, transparent);
+      transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
     html[data-theme-mode="dark"] .dock-slider {
-      background: color-mix(in srgb, var(--accent) 18%, rgba(255, 255, 255, 0.06));
-      border: 1px solid color-mix(in srgb, var(--accent) 28%, rgba(255, 255, 255, 0.14));
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.08) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       box-shadow:
-        0 3px 14px color-mix(in srgb, var(--accent) 18%, transparent),
+        0 2px 10px rgba(0, 0, 0, 0.30),
         inset 0 1px 0 rgba(255, 255, 255, 0.24),
-        inset 0 -1px 0 color-mix(in srgb, var(--accent) 16%, transparent);
+        inset 0 -1.5px 4px color-mix(in srgb, var(--dock-caustic) 60%, transparent);
     }
+
+    /* 拖曳态：晶莹无色琉璃水滴 + 菲涅尔锐利白棱 + 底部主题柔焦散 */
     .floating-dock.is-dragging .dock-slider {
-      background: color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.56));
-      border-color: rgba(255, 255, 255, 0.92);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.24) 54%, color-mix(in srgb, var(--dock-caustic) 72%, rgba(255, 255, 255, 0.22)) 100%);
+      border: 1.2px solid rgba(255, 255, 255, 0.96);
       box-shadow:
-        0 6px 20px color-mix(in srgb, var(--accent) 22%, rgba(0, 0, 0, 0.14)),
-        inset 0 2px 0 rgba(255, 255, 255, 0.96),
-        inset 0 -1px 3px color-mix(in srgb, var(--accent) 22%, transparent);
+        0 8px 22px -4px rgba(8, 28, 42, 0.20),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 1),
+        inset 0 -2px 5px var(--dock-caustic);
     }
     html[data-theme-mode="dark"] .floating-dock.is-dragging .dock-slider {
-      background: color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.12));
-      border-color: color-mix(in srgb, var(--accent) 48%, rgba(255, 255, 255, 0.34));
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.05) 48%, rgba(255, 255, 255, 0.12) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.36);
       box-shadow:
-        0 8px 24px rgba(0, 0, 0, 0.42),
-        0 0 16px color-mix(in srgb, var(--accent) 24%, transparent),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.38);
+        0 10px 24px -4px rgba(0, 0, 0, 0.62),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.50),
+        inset 0 -2px 5px color-mix(in srgb, var(--dock-caustic) 85%, transparent);
     }
+
     .dock-slider-sheen {
       position: absolute;
-      inset: -20% -30%;
+      inset: -18% -35%;
       pointer-events: none;
       opacity: 0;
-      background: radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.14) 38%, transparent 66%);
-      transition: opacity 0.18s ease;
+      background: radial-gradient(ellipse 42% 44% at 50% 10%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.18) 46%, transparent 74%);
+      transition: opacity 0.16s ease;
     }
     html[data-theme-mode="dark"] .dock-slider-sheen {
-      background: radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.34) 0%, color-mix(in srgb, var(--accent) 16%, transparent) 42%, transparent 68%);
+      background: radial-gradient(ellipse 42% 44% at 50% 10%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 46%, transparent 74%);
     }
     .floating-dock.is-dragging .dock-slider-sheen { opacity: 1; }
 
     .dock-tab {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       border: none;
       background: transparent;
       color: var(--muted);
@@ -585,8 +576,9 @@
       justify-content: center;
       gap: 2px;
       white-space: nowrap;
-      transition: color 0.18s ease;
+      transition: color 0.16s ease, transform 0.12s ease;
     }
+    .dock-tab:active { transform: scale(0.97); }
     .dock-ico-wrap {
       width: 21px;
       height: 21px;
@@ -594,20 +586,20 @@
       align-items: center;
       justify-content: center;
     }
-    .dock-ico-wrap .ico { width: 21px; height: 21px; stroke-width: 1.8; }
+    .dock-ico-wrap .ico { width: 20px; height: 20px; stroke-width: 1.85; }
     .dock-lbl { font-size: 10.5px; font-weight: 600; line-height: 1.1; letter-spacing: 0.01em; }
     @media (hover: hover) and (pointer: fine) { .dock-tab:hover { color: var(--ink); } }
-    .dock-tab.active { color: var(--accent-soft-ink); }
+    .dock-tab.active { color: var(--accent); }
+    .dock-tab.active .dock-ico-wrap .ico { stroke-width: 2.1; }
     .dock-tab.active .dock-lbl { font-weight: 700; }
-    html[data-theme-mode="dark"] .dock-tab.active { color: var(--accent); }
 
     @keyframes dockIconPop {
-      0% { transform: scale(1) translateY(0); }
-      38% { transform: scale(1.16) translateY(-2px); }
-      72% { transform: scale(0.95) translateY(0.5px); }
-      100% { transform: scale(1) translateY(0); }
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      42% { transform: scale(1.12) translate3d(0, -1.5px, 0); }
+      76% { transform: scale(0.98) translate3d(0, 0.3px, 0); }
+      100% { transform: scale(1) translate3d(0, 0, 0); }
     }
-    .dock-tab.icon-pop .dock-ico-wrap { animation: dockIconPop 0.36s cubic-bezier(0.22, 1.3, 0.36, 1); }
+    .dock-tab.icon-pop .dock-ico-wrap { animation: dockIconPop 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
 
     /* ==========================================================================
        通用卡片、按钮、表单与移动端放大触控热区
@@ -4402,7 +4394,7 @@
     </div>
   </div>
 
-  <!-- v1.3 液态玻璃悬浮 Dock（62px 苹果原生比例 × 独立玻璃底座 × 单弹簧水滴透镜） -->
+  <!-- v1.3.1 液态玻璃悬浮 Dock（下沉黄金位 60px × 无色琉璃 × 临界阻尼水银引擎） -->
   <div class="dock-wrap">
     <nav class="floating-dock" aria-label="主悬浮导航">
       <div class="dock-glass-bg" aria-hidden="true"></div>
@@ -7748,33 +7740,34 @@
       }
 
       // =========================================================================
-      // 6.2 v1.3 液态玻璃 Dock 单弹簧物理引擎（外壳微胀 + 水滴果冻拉伸 + 1帧错峰切页）
+      // 6.2 v1.3.1 液态玻璃 Dock 临界阻尼单弹簧引擎（dt 归一化 · 硬墙防穿出 · 1 帧错峰）
       // =========================================================================
       const dockSpring = {
         x: 0, w: 0, vx: 0, vw: 0, tx: 0, tw: 0,
+        minX: 0, maxX: 0,
         sx: 1, sy: 1, vsx: 0, vsy: 0, tsx: 1, tsy: 1,
         shell: 1, vshell: 0, tshell: 1,
+        rubberX: 0, vrubber: 0, trubber: 0,
         sheenX: 0, tSheenX: 0,
-        inited: false, raf: null, dragging: false
+        lastTs: 0, inited: false, raf: null, dragging: false
       };
 
       function getDockTabBtns() {
         return Array.from(document.querySelectorAll('#dock-tabs .dock-tab'));
       }
 
+      function syncDockBounds() {
+        const btns = getDockTabBtns();
+        if (!btns.length) return;
+        dockSpring.minX = btns[0].offsetLeft;
+        dockSpring.maxX = btns[btns.length - 1].offsetLeft;
+      }
+
       function triggerDockIconPop(nav) {
         const btn = document.querySelector(`.dock-tab[data-nav="${nav}"]`);
         if (!btn || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
         btn.classList.remove('icon-pop');
-        void btn.offsetWidth;
-        btn.classList.add('icon-pop');
-      }
-
-      function setDockWillChange(active) {
-        const dock = document.querySelector('.floating-dock');
-        const slider = document.getElementById('dock-slider');
-        if (dock) dock.style.willChange = active ? 'transform' : '';
-        if (slider) slider.style.willChange = active ? 'transform, width' : '';
+        requestAnimationFrame(() => btn.classList.add('icon-pop'));
       }
 
       function applyDockVisuals() {
@@ -7782,8 +7775,9 @@
         const slider = document.getElementById('dock-slider');
         const sheen = document.getElementById('dock-slider-sheen');
         if (dock) {
-          dock.style.transform = Math.abs(dockSpring.shell - 1) > 0.0005
-            ? `scale(${dockSpring.shell.toFixed(4)})`
+          const movingShell = Math.abs(dockSpring.shell - 1) > 0.0004 || Math.abs(dockSpring.rubberX) > 0.05;
+          dock.style.transform = movingShell
+            ? `translate3d(${dockSpring.rubberX.toFixed(2)}px, 0, 0) scale(${dockSpring.shell.toFixed(4)})`
             : '';
         }
         if (slider) {
@@ -7797,61 +7791,92 @@
 
       function ensureDockSpringRunning() {
         if (!dockSpring.raf) {
-          setDockWillChange(true);
+          // 首帧置 0，在 rAF 回调里按 1/60s 起步再写入 rAF 时间戳，规避 iOS Safari 双时钟偏差
+          dockSpring.lastTs = 0;
           dockSpring.raf = requestAnimationFrame(stepDockSpring);
         }
       }
 
-      function stepDockSpring() {
+      function stepDockSpring(now) {
+        const dt = dockSpring.lastTs
+          ? Math.min(0.032, Math.max(0.004, (now - dockSpring.lastTs) / 1000))
+          : (1 / 60);
+        dockSpring.lastTs = now;
+
         if (dockSpring.dragging) {
-          // 拖曳态：单弹簧实时追随外壳微胀 + 水滴果冻形变 + 静态高光位移
-          dockSpring.shell += (dockSpring.tshell - dockSpring.shell) * 0.24;
-          dockSpring.sx += (dockSpring.tsx - dockSpring.sx) * 0.26;
-          dockSpring.sy += (dockSpring.tsy - dockSpring.sy) * 0.26;
-          dockSpring.sheenX += (dockSpring.tSheenX - dockSpring.sheenX) * 0.22;
+          // 拖曳态：柔顺追随外壳微胀 + 水滴果冻 + 边界橡皮筋 + 高光流转
+          const alpha = 1 - Math.exp(-18 * dt);
+          dockSpring.shell += (dockSpring.tshell - dockSpring.shell) * alpha;
+          dockSpring.rubberX += (dockSpring.trubber - dockSpring.rubberX) * alpha;
+          dockSpring.sx += (dockSpring.tsx - dockSpring.sx) * alpha;
+          dockSpring.sy += (dockSpring.tsy - dockSpring.sy) * alpha;
+          dockSpring.sheenX += (dockSpring.tSheenX - dockSpring.sheenX) * alpha;
+          // 停手瞬间自动衰减横向速度拉伸回饱满态
+          dockSpring.tsx += (1.045 - dockSpring.tsx) * (1 - Math.exp(-10 * dt));
+          dockSpring.tsy += (1.075 - dockSpring.tsy) * (1 - Math.exp(-10 * dt));
+          dockSpring.tSheenX *= Math.exp(-8 * dt);
           applyDockVisuals();
           dockSpring.raf = requestAnimationFrame(stepDockSpring);
           return;
         }
 
-        const kPos = 0.22, dPos = 0.72;
-        const kSc = 0.24, dSc = 0.68;
+        // 近临界阻尼水银滑落（stiffness=380, damping=37 -> ζ≈0.95：迅捷、零过冲、零傻晃）
+        const ax = (dockSpring.tx - dockSpring.x) * 380 - dockSpring.vx * 37;
+        dockSpring.vx += ax * dt;
+        dockSpring.x += dockSpring.vx * dt;
 
-        dockSpring.vx = (dockSpring.vx + (dockSpring.tx - dockSpring.x) * kPos) * dPos;
-        dockSpring.vw = (dockSpring.vw + (dockSpring.tw - dockSpring.w) * kPos) * dPos;
-        dockSpring.x += dockSpring.vx;
-        dockSpring.w += dockSpring.vw;
+        // 轨道内壁硬限位：彻底消灭撞墙穿出；若有极快甩手余速则温柔传给外壳微弹
+        if (dockSpring.x < dockSpring.minX) {
+          if (dockSpring.vx < -40) dockSpring.vrubber = Math.max(-28, dockSpring.vx * 0.04);
+          dockSpring.x = dockSpring.minX;
+          dockSpring.vx = 0;
+        } else if (dockSpring.x > dockSpring.maxX) {
+          if (dockSpring.vx > 40) dockSpring.vrubber = Math.min(28, dockSpring.vx * 0.04);
+          dockSpring.x = dockSpring.maxX;
+          dockSpring.vx = 0;
+        }
 
-        // 飞行速度感应轻微果冻拉伸，落位自动回弹为 1.0
-        const speedStretch = Math.min(0.085, Math.abs(dockSpring.vx) * 0.0055);
+        const aw = (dockSpring.tw - dockSpring.w) * 380 - dockSpring.vw * 37;
+        dockSpring.vw += aw * dt;
+        dockSpring.w += dockSpring.vw * dt;
+
+        // 极克制速度拉伸，靠壁自动归零防止边缘挤出
+        const edgeDist = Math.min(dockSpring.x - dockSpring.minX, dockSpring.maxX - dockSpring.x);
+        const edgeFactor = Math.max(0, Math.min(1, edgeDist / 18));
+        const speedStretch = Math.min(0.055, Math.abs(dockSpring.vx) * 0.000085) * edgeFactor;
         const goalSx = dockSpring.tsx + speedStretch;
-        const goalSy = dockSpring.tsy - speedStretch * 0.45;
-        dockSpring.vsx = (dockSpring.vsx + (goalSx - dockSpring.sx) * kSc) * dSc;
-        dockSpring.vsy = (dockSpring.vsy + (goalSy - dockSpring.sy) * kSc) * dSc;
-        dockSpring.sx += dockSpring.vsx;
-        dockSpring.sy += dockSpring.vsy;
+        const goalSy = dockSpring.tsy - speedStretch * 0.42;
 
-        dockSpring.vshell = (dockSpring.vshell + (dockSpring.tshell - dockSpring.shell) * kSc) * dSc;
-        dockSpring.shell += dockSpring.vshell;
-        dockSpring.sheenX += (0 - dockSpring.sheenX) * 0.2;
+        const asx = (goalSx - dockSpring.sx) * 280 - dockSpring.vsx * 32;
+        const asy = (goalSy - dockSpring.sy) * 280 - dockSpring.vsy * 32;
+        dockSpring.vsx += asx * dt; dockSpring.sx += dockSpring.vsx * dt;
+        dockSpring.vsy += asy * dt; dockSpring.sy += dockSpring.vsy * dt;
+
+        const ash = (dockSpring.tshell - dockSpring.shell) * 280 - dockSpring.vshell * 32;
+        dockSpring.vshell += ash * dt; dockSpring.shell += dockSpring.vshell * dt;
+
+        const ar = (dockSpring.trubber - dockSpring.rubberX) * 340 - dockSpring.vrubber * 34;
+        dockSpring.vrubber += ar * dt; dockSpring.rubberX += dockSpring.vrubber * dt;
+
+        dockSpring.sheenX *= Math.exp(-14 * dt);
 
         const settled =
-          Math.abs(dockSpring.tx - dockSpring.x) < 0.22 && Math.abs(dockSpring.vx) < 0.10 &&
-          Math.abs(dockSpring.tw - dockSpring.w) < 0.22 && Math.abs(dockSpring.vw) < 0.10 &&
-          Math.abs(dockSpring.tsx - dockSpring.sx) < 0.002 && Math.abs(dockSpring.vsx) < 0.002 &&
-          Math.abs(dockSpring.tsy - dockSpring.sy) < 0.002 && Math.abs(dockSpring.vsy) < 0.002 &&
-          Math.abs(dockSpring.tshell - dockSpring.shell) < 0.001 && Math.abs(dockSpring.vshell) < 0.001;
+          Math.abs(dockSpring.tx - dockSpring.x) < 0.2 && Math.abs(dockSpring.vx) < 2 &&
+          Math.abs(dockSpring.tw - dockSpring.w) < 0.2 && Math.abs(dockSpring.vw) < 2 &&
+          Math.abs(1 - dockSpring.sx) < 0.002 && Math.abs(dockSpring.vsx) < 0.02 &&
+          Math.abs(1 - dockSpring.sy) < 0.002 && Math.abs(dockSpring.vsy) < 0.02 &&
+          Math.abs(1 - dockSpring.shell) < 0.001 && Math.abs(dockSpring.vshell) < 0.02 &&
+          Math.abs(dockSpring.rubberX) < 0.08 && Math.abs(dockSpring.vrubber) < 1;
 
         if (settled) {
-          dockSpring.x = dockSpring.tx;
-          dockSpring.w = dockSpring.tw;
+          dockSpring.x = dockSpring.tx; dockSpring.w = dockSpring.tw;
           dockSpring.vx = 0; dockSpring.vw = 0;
-          dockSpring.sx = dockSpring.tsx; dockSpring.sy = dockSpring.tsy;
-          dockSpring.vsx = 0; dockSpring.vsy = 0;
-          dockSpring.shell = dockSpring.tshell; dockSpring.vshell = 0;
-          dockSpring.sheenX = 0;
+          dockSpring.sx = 1; dockSpring.sy = 1; dockSpring.vsx = 0; dockSpring.vsy = 0;
+          dockSpring.shell = 1; dockSpring.vshell = 0;
+          dockSpring.rubberX = 0; dockSpring.vrubber = 0; dockSpring.sheenX = 0;
+          const dock = document.querySelector('.floating-dock');
+          if (dock) dock.classList.remove('is-dragging');
           applyDockVisuals();
-          setDockWillChange(false);
           dockSpring.raf = null;
           return;
         }
@@ -7863,6 +7888,7 @@
         const activeBtn = document.querySelector(`.dock-tab[data-nav="${ui.tab}"]`);
         const slider = document.getElementById('dock-slider');
         if (!activeBtn || !slider) return;
+        syncDockBounds();
         const tx = activeBtn.offsetLeft;
         const tw = activeBtn.offsetWidth;
         if (tw <= 0) return;
@@ -7872,18 +7898,19 @@
         dockSpring.tsx = 1;
         dockSpring.tsy = 1;
         dockSpring.tshell = 1;
+        dockSpring.trubber = 0;
         if (immediate || !dockSpring.inited || reduced) {
           dockSpring.inited = true;
-          dockSpring.x = tx;
-          dockSpring.w = tw;
+          dockSpring.dragging = false;
+          dockSpring.x = tx; dockSpring.w = tw;
           dockSpring.vx = 0; dockSpring.vw = 0;
-          dockSpring.sx = 1; dockSpring.sy = 1;
-          dockSpring.vsx = 0; dockSpring.vsy = 0;
+          dockSpring.sx = 1; dockSpring.sy = 1; dockSpring.vsx = 0; dockSpring.vsy = 0;
           dockSpring.shell = 1; dockSpring.vshell = 0;
-          dockSpring.sheenX = 0;
+          dockSpring.rubberX = 0; dockSpring.vrubber = 0; dockSpring.sheenX = 0;
           if (dockSpring.raf) { cancelAnimationFrame(dockSpring.raf); dockSpring.raf = null; }
+          const dock = document.querySelector('.floating-dock');
+          if (dock) dock.classList.remove('is-dragging');
           applyDockVisuals();
-          setDockWillChange(false);
           return;
         }
         ensureDockSpringRunning();
@@ -7900,7 +7927,7 @@
         let startClientY = 0;
         let lastClientX = 0;
         let lastTs = 0;
-        let velocityX = 0;
+        let velocityPxPerSec = 0;
         let dragOffset = 0;
         let wrapLeft = 0;
         let moved = false;
@@ -7916,9 +7943,9 @@
           if (dockSpring.dragging) return;
           dockSpring.dragging = true;
           dock.classList.add('is-dragging');
-          dockSpring.tshell = 1.026;
-          dockSpring.tsx = 1.05;
-          dockSpring.tsy = 1.06;
+          dockSpring.tshell = 1.024;
+          dockSpring.tsx = 1.045;
+          dockSpring.tsy = 1.075;
           ensureDockSpringRunning();
         };
 
@@ -7951,13 +7978,26 @@
             }
             return;
           }
-          switchTab(target);
+          // 1 帧错峰：先启动水银滑块首帧，下一帧再重绘新页面 DOM/SVG，彻底不卡顿
+          const targetBtn = document.querySelector(`.dock-tab[data-nav="${target}"]`);
+          if (targetBtn) {
+            syncDockBounds();
+            highlightNav(target);
+            dockSpring.tx = targetBtn.offsetLeft;
+            dockSpring.tw = targetBtn.offsetWidth;
+            dockSpring.tsx = 1; dockSpring.tsy = 1; dockSpring.tshell = 1; dockSpring.trubber = 0;
+            ensureDockSpringRunning();
+            requestAnimationFrame(() => switchTab(target, { skipSliderReset: true }));
+          } else {
+            switchTab(target);
+          }
         };
 
         tabsWrap.addEventListener('pointerdown', (e) => {
           if (e.button !== undefined && e.button !== 0) return;
           const btns = getDockTabBtns();
           if (!btns.length) return;
+          syncDockBounds();
           const activeBtn = document.querySelector(`.dock-tab[data-nav="${ui.tab}"]`) || btns[0];
           if (!dockSpring.inited || dockSpring.w <= 0) {
             dockSpring.inited = true;
@@ -7970,11 +8010,10 @@
           pointerId = e.pointerId;
           captured = false;
           downBtn = e.target.closest('.dock-tab');
-          startClientX = e.clientX;
+          startClientX = lastClientX = e.clientX;
           startClientY = e.clientY;
-          lastClientX = e.clientX;
           lastTs = performance.now();
-          velocityX = 0;
+          velocityPxPerSec = 0;
           moved = false;
           hoverNav = ui.tab;
           wrapLeft = tabsWrap.getBoundingClientRect().left;
@@ -7995,25 +8034,39 @@
           const dx = e.clientX - startClientX;
           if (!moved && Math.abs(dx) < 5) return;
           if (!moved) {
-            clearTimeout(pressTimer);
             moved = true;
+            clearTimeout(pressTimer);
             enterDragVisual();
             wrapLeft = tabsWrap.getBoundingClientRect().left;
             try { tabsWrap.setPointerCapture(pointerId); captured = true; } catch (err) {}
           }
           const now = performance.now();
-          const dt = Math.max(1, now - lastTs);
-          velocityX = (e.clientX - lastClientX) / dt;
+          const dtSec = Math.max(0.004, (now - lastTs) / 1000);
+          const instV = (e.clientX - lastClientX) / dtSec;
+          velocityPxPerSec = velocityPxPerSec * 0.55 + instV * 0.45;
           lastClientX = e.clientX;
           lastTs = now;
 
           const btns = getDockTabBtns();
-          const first = btns[0], last = btns[btns.length - 1];
-          const minX = first.offsetLeft;
-          const maxX = last.offsetLeft;
+          syncDockBounds();
           let rawX = (e.clientX - wrapLeft) - dragOffset;
-          if (rawX < minX) rawX = minX - Math.pow(minX - rawX, 0.68) * 0.45;
-          else if (rawX > maxX) rawX = maxX + Math.pow(rawX - maxX, 0.68) * 0.45;
+          let rubber = 0;
+          if (rawX < dockSpring.minX) {
+            const over = dockSpring.minX - rawX;
+            rawX = dockSpring.minX;
+            rubber = -Math.min(3.6, Math.pow(over, 0.72) * 0.24);
+          } else if (rawX > dockSpring.maxX) {
+            const over = rawX - dockSpring.maxX;
+            rawX = dockSpring.maxX;
+            rubber = Math.min(3.6, Math.pow(over, 0.72) * 0.24);
+          }
+
+          dockSpring.x = rawX;
+          dockSpring.trubber = rubber;
+          const stretch = Math.min(0.055, Math.abs(velocityPxPerSec) * 0.00006);
+          dockSpring.tsx = 1.045 + stretch;
+          dockSpring.tsy = 1.075 - stretch * 0.42;
+          dockSpring.tSheenX = Math.max(-18, Math.min(18, velocityPxPerSec * 0.015));
 
           const center = rawX + dockSpring.w * 0.5;
           let bestBtn = btns[0], bestDist = Infinity;
@@ -8021,13 +8074,7 @@
             const dist = Math.abs((b.offsetLeft + b.offsetWidth * 0.5) - center);
             if (dist < bestDist) { bestDist = dist; bestBtn = b; }
           });
-
-          dockSpring.x = rawX;
-          dockSpring.w += (bestBtn.offsetWidth - dockSpring.w) * 0.30;
-          const stretch = Math.min(0.11, Math.abs(velocityX) * 0.065);
-          dockSpring.tsx = 1.05 + stretch;
-          dockSpring.tsy = Math.max(0.95, 1.06 - stretch * 0.5);
-          dockSpring.tSheenX = Math.max(-18, Math.min(18, velocityX * 14));
+          dockSpring.w += (bestBtn.offsetWidth - dockSpring.w) * 0.35;
 
           if (bestBtn.dataset.nav !== hoverNav) {
             hoverNav = bestBtn.dataset.nav;
@@ -8037,62 +8084,63 @@
         });
 
         const finishDrag = (e) => {
-          if (pointerId === null || (e && e.pointerId !== pointerId)) return;
           clearTimeout(pressTimer);
+          if (pointerId === null || (e && e.pointerId !== pointerId)) return;
           if (captured) {
             try { tabsWrap.releasePointerCapture(pointerId); } catch (err) {}
             captured = false;
           }
           const wasMoved = moved;
-          const wasDraggingVisual = dockSpring.dragging;
+          const wasLongPressed = dockSpring.dragging;
           const tappedBtn = downBtn;
           pointerId = null;
           downBtn = null;
           moved = false;
 
-          dockSpring.dragging = false;
-          dock.classList.remove('is-dragging');
-          dockSpring.tshell = 1;
-          dockSpring.tsx = 1;
-          dockSpring.tsy = 1;
-          dockSpring.tSheenX = 0;
-
           if (!wasMoved) {
-            if (wasDraggingVisual) ensureDockSpringRunning();
+            if (wasLongPressed) {
+              dockSpring.dragging = false;
+              dockSpring.tsx = 1; dockSpring.tsy = 1; dockSpring.tshell = 1; dockSpring.trubber = 0;
+              ensureDockSpringRunning();
+            }
             if (e && e.type === 'pointerup' && tappedBtn) {
               const distY = Math.abs((e.clientY || startClientY) - startClientY);
-              if (distY < 34) {
+              if (distY < 32) {
                 suppressClickUntil = performance.now() + 360;
-                requestAnimationFrame(() => activateTab(tappedBtn.dataset.nav));
+                activateTab(tappedBtn.dataset.nav);
               }
             }
             return;
           }
 
+          dockSpring.dragging = false;
           suppressClickUntil = performance.now() + 360;
+
           const btns = getDockTabBtns();
-          const projectedCenter = dockSpring.x + dockSpring.w * 0.5 + velocityX * 62;
+          const projectedCenter = dockSpring.x + dockSpring.w * 0.5 + velocityPxPerSec * 0.07;
           let targetBtn = btns[0], bestDist = Infinity;
           btns.forEach((b) => {
             const dist = Math.abs((b.offsetLeft + b.offsetWidth * 0.5) - projectedCenter);
             if (dist < bestDist) { bestDist = dist; targetBtn = b; }
           });
           const targetNav = targetBtn.dataset.nav;
-          dockSpring.vx = velocityX * 11.5;
+          // 保留柔和惯性初速度（限幅防撞墙），水滴顺滑落槽的同时柔和收缩
+          dockSpring.vx = Math.max(-750, Math.min(750, velocityPxPerSec * 0.42));
           highlightNav(targetNav);
           dockSpring.tx = targetBtn.offsetLeft;
           dockSpring.tw = targetBtn.offsetWidth;
+          dockSpring.tsx = 1; dockSpring.tsy = 1; dockSpring.tshell = 1; dockSpring.trubber = 0;
           ensureDockSpringRunning();
           triggerDockIconPop(targetNav);
-          // 1 帧错峰切页，防止 DOM 重绘掐死松手回弹首帧
-          requestAnimationFrame(() => {
-            if (targetNav !== ui.tab) switchTab(targetNav, { skipSliderReset: true });
-            else activateTab(targetNav);
-          });
+
+          if (targetNav !== ui.tab) {
+            requestAnimationFrame(() => switchTab(targetNav, { skipSliderReset: true }));
+          }
         };
 
         tabsWrap.addEventListener('pointerup', finishDrag);
         tabsWrap.addEventListener('pointercancel', finishDrag);
+        tabsWrap.addEventListener('lostpointercapture', finishDrag);
 
         getDockTabBtns().forEach((b) => {
           b.addEventListener('click', (e) => {
@@ -11448,7 +11496,7 @@
         const fw = ws.length >= 2 ? ws[0] : null;
         const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
         const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasData(state.records[k])).length;
-        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.3';
+        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.3.1';
         document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
         document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
 
@@ -11827,7 +11875,7 @@
       function exportJsonBackup() {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.3-${todayKey().replace(/-/g, '')}.json`;
+        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.3.1-${todayKey().replace(/-/g, '')}.json`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         toast('已导出 JSON 备份');
       }
@@ -13413,7 +13461,7 @@
         const assetKeys = Object.keys(customAssets || {});
         const assetBytes = assetKeys.reduce((s, k) => s + String(customAssets[k] || '').length, 0);
         const report = {
-          version: 'v1.3',
+          version: 'v1.3.1',
           schemaVersion: state.schemaVersion,
           theme: state.settings.theme,
           dark: localDark,
@@ -13429,7 +13477,7 @@
           themeTokenAudit: themeReport
         };
         if (console && console.groupCollapsed) {
-          console.groupCollapsed('Loody Doctor v1.3');
+          console.groupCollapsed('Loody Doctor v1.3.1');
           console.table(themeReport);
           console.log(report);
           console.groupEnd();
