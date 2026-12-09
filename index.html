@@ -43,7 +43,7 @@
   </script>
   <style>
     /* ==========================================================================
-       Loody v1.3.1 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
+       Loody v1.3.2 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
        ========================================================================== */
     :root {
       color-scheme: light;
@@ -419,7 +419,7 @@
     }
 
     /* ==========================================================================
-       v1.3.1 Loody 专属液态玻璃悬浮 Dock（下沉黄金位 × 无色琉璃 × 主题柔焦散）
+       v1.3.2 Loody 专属液态玻璃悬浮 Dock（下沉黄金位 × 无色琉璃 × 主题柔焦散）
        ========================================================================== */
     .dock-wrap {
       position: fixed;
@@ -562,6 +562,16 @@
     }
     .floating-dock.is-dragging .dock-slider-sheen { opacity: 1; }
 
+    .floating-dock,
+    .floating-dock *,
+    .dock-tabs,
+    .dock-tab {
+      touch-action: none !important;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
     .dock-tab {
       position: relative;
       z-index: 2;
@@ -585,9 +595,10 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      pointer-events: none;
     }
-    .dock-ico-wrap .ico { width: 20px; height: 20px; stroke-width: 1.85; }
-    .dock-lbl { font-size: 10.5px; font-weight: 600; line-height: 1.1; letter-spacing: 0.01em; }
+    .dock-ico-wrap .ico { width: 20px; height: 20px; stroke-width: 1.85; pointer-events: none; }
+    .dock-lbl { font-size: 10.5px; font-weight: 600; line-height: 1.1; letter-spacing: 0.01em; pointer-events: none; }
     @media (hover: hover) and (pointer: fine) { .dock-tab:hover { color: var(--ink); } }
     .dock-tab.active { color: var(--accent); }
     .dock-tab.active .dock-ico-wrap .ico { stroke-width: 2.1; }
@@ -1555,6 +1566,10 @@
     .sheet-box {
       width: 100%;
       max-width: 440px;
+      max-height: calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       background: color-mix(in srgb, var(--surface) 92%, transparent);
       backdrop-filter: blur(22px) saturate(180%);
       -webkit-backdrop-filter: blur(22px) saturate(180%);
@@ -1566,7 +1581,6 @@
       flex-direction: column;
       gap: 12px;
       animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
     }
     .sheet-grabber {
       width: 36px;
@@ -4394,7 +4408,7 @@
     </div>
   </div>
 
-  <!-- v1.3.1 液态玻璃悬浮 Dock（下沉黄金位 60px × 无色琉璃 × 临界阻尼水银引擎） -->
+  <!-- v1.3.2 液态玻璃悬浮 Dock（下沉黄金位 60px × 无色琉璃 × 临界阻尼水银引擎） -->
   <div class="dock-wrap">
     <nav class="floating-dock" aria-label="主悬浮导航">
       <div class="dock-glass-bg" aria-hidden="true"></div>
@@ -6759,7 +6773,6 @@
       function pushNavHistory(viewTag) {
         try {
           if (window.history && typeof window.history.pushState === 'function') {
-            if (window.history.state && window.history.state.loodyView === viewTag) return;
             navHistoryDepth += 1;
             window.history.pushState({ loodyDepth: navHistoryDepth, loodyView: viewTag }, '');
           }
@@ -7740,7 +7753,7 @@
       }
 
       // =========================================================================
-      // 6.2 v1.3.1 液态玻璃 Dock 临界阻尼单弹簧引擎（dt 归一化 · 硬墙防穿出 · 1 帧错峰）
+      // 6.2 v1.3.2 液态玻璃 Dock 临界阻尼单弹簧引擎（Touch+Mouse 双引擎）（dt 归一化 · 硬墙防穿出 · 1 帧错峰）
       // =========================================================================
       const dockSpring = {
         x: 0, w: 0, vx: 0, vw: 0, tx: 0, tw: 0,
@@ -7916,12 +7929,22 @@
         ensureDockSpringRunning();
       }
 
+      function triggerDragHaptic() {
+        try {
+          // 拖动进行中禁止触发 iOS 隐藏 switch.click()（会打断 WebKit 触控流）；仅 Android 轻震，iOS 在松手落位时震动
+          if (navigator.vibrate && !/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+            navigator.vibrate(6);
+          }
+        } catch (e) { /* ignore */ }
+      }
+
       function initDraggableDock() {
         const dock = document.querySelector('.floating-dock');
         const tabsWrap = document.getElementById('dock-tabs');
         if (!dock || !tabsWrap) return;
-        let pointerId = null;
-        let captured = false;
+
+        let activeMode = ''; // 'touch' | 'mouse'
+        let activeTouchId = null;
         let downBtn = null;
         let startClientX = 0;
         let startClientY = 0;
@@ -7933,6 +7956,7 @@
         let moved = false;
         let hoverNav = ui.tab;
         let suppressClickUntil = 0;
+        let lastTouchTs = 0;
         let pressTimer = null;
 
         const highlightNav = (nav) => {
@@ -7969,6 +7993,7 @@
             if (ui.tab === 'review') {
               const rawWrap = document.getElementById('ai-raw-wrap');
               if (rawWrap && !rawWrap.classList.contains('hidden')) {
+                ui.aiRawOpen = false;
                 rawWrap.classList.add('hidden');
                 const tog = document.getElementById('btn-toggle-ai-raw');
                 if (tog) tog.classList.remove('open');
@@ -7993,10 +8018,9 @@
           }
         };
 
-        tabsWrap.addEventListener('pointerdown', (e) => {
-          if (e.button !== undefined && e.button !== 0) return;
+        const beginTrack = (mode, clientX, clientY, targetEl, touchId = null) => {
           const btns = getDockTabBtns();
-          if (!btns.length) return;
+          if (!btns.length) return false;
           syncDockBounds();
           const activeBtn = document.querySelector(`.dock-tab[data-nav="${ui.tab}"]`) || btns[0];
           if (!dockSpring.inited || dockSpring.w <= 0) {
@@ -8007,11 +8031,11 @@
             dockSpring.tw = dockSpring.w;
             applyDockVisuals();
           }
-          pointerId = e.pointerId;
-          captured = false;
-          downBtn = e.target.closest('.dock-tab');
-          startClientX = lastClientX = e.clientX;
-          startClientY = e.clientY;
+          activeMode = mode;
+          activeTouchId = touchId;
+          downBtn = targetEl && targetEl.closest ? targetEl.closest('.dock-tab') : null;
+          startClientX = lastClientX = clientX;
+          startClientY = clientY;
           lastTs = performance.now();
           velocityPxPerSec = 0;
           moved = false;
@@ -8022,34 +8046,33 @@
 
           clearTimeout(pressTimer);
           pressTimer = setTimeout(() => {
-            if (pointerId !== null && !moved) {
+            if (activeMode && !moved) {
               enterDragVisual();
-              triggerHaptic();
+              triggerDragHaptic();
             }
-          }, 110);
-        });
+          }, 115);
+          return true;
+        };
 
-        tabsWrap.addEventListener('pointermove', (e) => {
-          if (pointerId === null || e.pointerId !== pointerId) return;
-          const dx = e.clientX - startClientX;
-          if (!moved && Math.abs(dx) < 5) return;
+        const moveTrack = (clientX) => {
+          const dx = clientX - startClientX;
+          if (!moved && Math.abs(dx) < 5) return false;
           if (!moved) {
             moved = true;
             clearTimeout(pressTimer);
             enterDragVisual();
             wrapLeft = tabsWrap.getBoundingClientRect().left;
-            try { tabsWrap.setPointerCapture(pointerId); captured = true; } catch (err) {}
           }
           const now = performance.now();
           const dtSec = Math.max(0.004, (now - lastTs) / 1000);
-          const instV = (e.clientX - lastClientX) / dtSec;
+          const instV = (clientX - lastClientX) / dtSec;
           velocityPxPerSec = velocityPxPerSec * 0.55 + instV * 0.45;
-          lastClientX = e.clientX;
+          lastClientX = clientX;
           lastTs = now;
 
           const btns = getDockTabBtns();
           syncDockBounds();
-          let rawX = (e.clientX - wrapLeft) - dragOffset;
+          let rawX = (clientX - wrapLeft) - dragOffset;
           let rubber = 0;
           if (rawX < dockSpring.minX) {
             const over = dockSpring.minX - rawX;
@@ -8079,21 +8102,19 @@
           if (bestBtn.dataset.nav !== hoverNav) {
             hoverNav = bestBtn.dataset.nav;
             highlightNav(hoverNav);
-            triggerHaptic();
+            triggerDragHaptic();
           }
-        });
+          return true;
+        };
 
-        const finishDrag = (e) => {
+        const endTrack = (clientY, cancelled = false) => {
           clearTimeout(pressTimer);
-          if (pointerId === null || (e && e.pointerId !== pointerId)) return;
-          if (captured) {
-            try { tabsWrap.releasePointerCapture(pointerId); } catch (err) {}
-            captured = false;
-          }
+          if (!activeMode) return;
           const wasMoved = moved;
           const wasLongPressed = dockSpring.dragging;
           const tappedBtn = downBtn;
-          pointerId = null;
+          activeMode = '';
+          activeTouchId = null;
           downBtn = null;
           moved = false;
 
@@ -8103,10 +8124,11 @@
               dockSpring.tsx = 1; dockSpring.tsy = 1; dockSpring.tshell = 1; dockSpring.trubber = 0;
               ensureDockSpringRunning();
             }
-            if (e && e.type === 'pointerup' && tappedBtn) {
-              const distY = Math.abs((e.clientY || startClientY) - startClientY);
-              if (distY < 32) {
-                suppressClickUntil = performance.now() + 360;
+            if (!cancelled && tappedBtn) {
+              const distY = Math.abs((clientY ?? startClientY) - startClientY);
+              if (distY < 34) {
+                suppressClickUntil = performance.now() + 450;
+                triggerHaptic();
                 activateTab(tappedBtn.dataset.nav);
               }
             }
@@ -8114,37 +8136,88 @@
           }
 
           dockSpring.dragging = false;
-          suppressClickUntil = performance.now() + 360;
+          suppressClickUntil = performance.now() + 450;
 
           const btns = getDockTabBtns();
-          const projectedCenter = dockSpring.x + dockSpring.w * 0.5 + velocityPxPerSec * 0.07;
+          const projectedCenter = dockSpring.x + dockSpring.w * 0.5 + (cancelled ? 0 : velocityPxPerSec * 0.07);
           let targetBtn = btns[0], bestDist = Infinity;
           btns.forEach((b) => {
             const dist = Math.abs((b.offsetLeft + b.offsetWidth * 0.5) - projectedCenter);
             if (dist < bestDist) { bestDist = dist; targetBtn = b; }
           });
           const targetNav = targetBtn.dataset.nav;
-          // 保留柔和惯性初速度（限幅防撞墙），水滴顺滑落槽的同时柔和收缩
-          dockSpring.vx = Math.max(-750, Math.min(750, velocityPxPerSec * 0.42));
+          dockSpring.vx = cancelled ? 0 : Math.max(-750, Math.min(750, velocityPxPerSec * 0.42));
           highlightNav(targetNav);
           dockSpring.tx = targetBtn.offsetLeft;
           dockSpring.tw = targetBtn.offsetWidth;
           dockSpring.tsx = 1; dockSpring.tsy = 1; dockSpring.tshell = 1; dockSpring.trubber = 0;
           ensureDockSpringRunning();
           triggerDockIconPop(targetNav);
+          if (!cancelled) triggerHaptic();
 
           if (targetNav !== ui.tab) {
             requestAnimationFrame(() => switchTab(targetNav, { skipSliderReset: true }));
           }
         };
 
-        tabsWrap.addEventListener('pointerup', finishDrag);
-        tabsWrap.addEventListener('pointercancel', finishDrag);
-        tabsWrap.addEventListener('lostpointercapture', finishDrag);
+        // 1) 手机端专属：原生 Touch 事件（彻底绕开 iOS Safari PointerCapture 掉捕断流）
+        const findTouchById = (touchList, id) => {
+          if (!touchList) return null;
+          for (let i = 0; i < touchList.length; i++) {
+            if (touchList[i].identifier === id) return touchList[i];
+          }
+          return null;
+        };
 
+        tabsWrap.addEventListener('touchstart', (e) => {
+          if (!e.changedTouches || !e.changedTouches.length) return;
+          if (e.touches && e.touches.length > 1) return;
+          lastTouchTs = performance.now();
+          const t = e.changedTouches[0];
+          beginTrack('touch', t.clientX, t.clientY, e.target, t.identifier);
+        }, { passive: true });
+
+        tabsWrap.addEventListener('touchmove', (e) => {
+          if (activeMode !== 'touch' || activeTouchId === null) return;
+          const t = findTouchById(e.touches, activeTouchId) || findTouchById(e.changedTouches, activeTouchId);
+          if (!t) return;
+          // 在 Dock 胶囊内横划或已浮起拖曳时，第一时间阻止系统滚动/边缘接管
+          if (e.cancelable && (moved || dockSpring.dragging || Math.abs(t.clientX - startClientX) >= 3)) {
+            e.preventDefault();
+          }
+          moveTrack(t.clientX);
+        }, { passive: false });
+
+        const onTouchFinish = (cancelled) => (e) => {
+          if (activeMode !== 'touch' || activeTouchId === null) return;
+          const t = findTouchById(e.changedTouches, activeTouchId);
+          if (!t) return;
+          lastTouchTs = performance.now();
+          endTrack(t.clientY, cancelled);
+        };
+        tabsWrap.addEventListener('touchend', onTouchFinish(false), { passive: true });
+        tabsWrap.addEventListener('touchcancel', onTouchFinish(true), { passive: true });
+
+        // 2) 桌面端专属：原生 Mouse 事件（window 级跟手，拖出胶囊也不掉帧）
+        tabsWrap.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          if (performance.now() - lastTouchTs < 700) return;
+          beginTrack('mouse', e.clientX, e.clientY, e.target);
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (activeMode !== 'mouse') return;
+          moveTrack(e.clientX);
+        });
+        window.addEventListener('mouseup', (e) => {
+          if (activeMode !== 'mouse') return;
+          endTrack(e.clientY, false);
+        });
+
+        // 3) 键盘 / 辅助点击兜底
         getDockTabBtns().forEach((b) => {
           b.addEventListener('click', (e) => {
             if (performance.now() < suppressClickUntil) { e.preventDefault(); return; }
+            triggerHaptic();
             activateTab(b.dataset.nav);
           });
         });
@@ -8793,7 +8866,7 @@
           const tasteOnly = !isStealthFlight && m.isFlight && !logged && hasTasteData(rec.taste);
           const nextCls = 'bento-tile' + (!isStealthFlight && m.isFlight ? ' is-flight' : '') + (!isStealthFlight && logged ? ' recorded' : '') + (tasteOnly ? ' has-taste' : '') + (isLastOddMobile ? ' span-m-2' : '');
           const innerHtml = buildTileInner(rec, m);
-          const nextSig = `${nextCls} ${innerHtml}`;
+          const nextSig = `${nextCls}|@|${innerHtml}`;
 
           let tile = canReuse ? grid.children[idx] : null;
           if (!tile) {
@@ -11153,20 +11226,24 @@
           });
         }
 
-        // 5. AI 报告预览
+        // 5. AI 报告预览（折叠态懒计算，彻底消除切「复盘」首帧主线程卡顿）
         lastReviewCtx = { a, prevA, attrs };
+        aiPreviewDirty = true;
         document.getElementById('ai-mode-meta').textContent = a.span <= 14 ? '逐日标准化矩阵 + T-1 对齐' : '按周量化聚合 + 极值异常日清单';
-        document.getElementById('ai-preview').textContent = buildMarkdownReport(a, prevA, attrs);
         document.getElementById('btn-toggle-ai-raw').classList.toggle('open', ui.aiRawOpen);
         document.getElementById('ai-raw-wrap').classList.toggle('hidden', !ui.aiRawOpen);
+        if (ui.aiRawOpen) refreshAiPreviewOnly(true);
         renderReviewArchive();
       }
 
       let lastReviewCtx = null;
-      function refreshAiPreviewOnly() {
+      let aiPreviewDirty = true;
+      function refreshAiPreviewOnly(force = false) {
         if (!lastReviewCtx) { renderReview(); return; }
+        if (!force && !ui.aiRawOpen) { aiPreviewDirty = true; return; }
         const { a, prevA, attrs } = lastReviewCtx;
         document.getElementById('ai-preview').textContent = buildMarkdownReport(a, prevA, attrs);
+        aiPreviewDirty = false;
       }
 
       function renderReviewArchive() {
@@ -11496,7 +11573,7 @@
         const fw = ws.length >= 2 ? ws[0] : null;
         const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
         const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasData(state.records[k])).length;
-        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.3.1';
+        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.3.2';
         document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
         document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
 
@@ -11875,7 +11952,7 @@
       function exportJsonBackup() {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.3.1-${todayKey().replace(/-/g, '')}.json`;
+        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.3.2-${todayKey().replace(/-/g, '')}.json`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         toast('已导出 JSON 备份');
       }
@@ -12073,15 +12150,11 @@
           } catch (e) { /* ignore */ }
         };
 
+        // v1.3.2 移除全局 document 非 passive touchstart/touchmove，彻底恢复全站 120Hz 硬件合成滚动；
+        // 仅保留 iOS Safari gesture* 与 viewport user-scalable=no 防双指缩放
         ['gesturestart', 'gesturechange', 'gestureend'].forEach((evName) => {
           document.addEventListener(evName, (e) => { e.preventDefault(); }, { passive: false });
         });
-        document.addEventListener('touchstart', (e) => {
-          if (e.touches && e.touches.length > 1) e.preventDefault();
-        }, { passive: false });
-        document.addEventListener('touchmove', (e) => {
-          if (e.touches && e.touches.length > 1) e.preventDefault();
-        }, { passive: false });
         document.addEventListener('selectstart', (e) => {
           if (!isEditableOrCopyable(e.target)) e.preventDefault();
         });
@@ -12397,6 +12470,7 @@
           ui.aiRawOpen = !ui.aiRawOpen;
           document.getElementById('btn-toggle-ai-raw').classList.toggle('open', ui.aiRawOpen);
           document.getElementById('ai-raw-wrap').classList.toggle('hidden', !ui.aiRawOpen);
+          if (ui.aiRawOpen && aiPreviewDirty) refreshAiPreviewOnly(true);
         });
         document.getElementById('btn-toggle-np-form').addEventListener('click', () => {
           ui.npFormOpen = !ui.npFormOpen; renderSubSettings();
@@ -12993,7 +13067,7 @@
         document.getElementById('btn-copy-ai').addEventListener('click', () => {
           clearTimeout(aiQTimer);
           ui.aiCustomQ = aiQEl.value;
-          refreshAiPreviewOnly();
+          refreshAiPreviewOnly(true);
           const text = document.getElementById('ai-preview').textContent;
           const fallbackCopy = () => {
             const ta = document.createElement('textarea');
@@ -13383,14 +13457,10 @@
           closeTopLayer();
         });
 
-        // 铁律 4：遮罩层防穿底乱滚（不锁 body position:fixed，杜绝顶栏磨砂闪跳）
+        // 铁律 4：遮罩空白区防穿底乱滚（放行弹窗内所有原生滚动与下拉关闭手势，绝不互掐）
         document.querySelectorAll('.sheet-mask, .taste-mask').forEach((mask) => {
           mask.addEventListener('touchmove', (e) => {
-            if (e.target === mask) { e.preventDefault(); return; }
-            const scrollable = e.target.closest('.sheet-scroll, .taste-body, .ai-pre');
-            if (!scrollable) {
-              if (!e.target.closest('input, textarea, select')) e.preventDefault();
-            }
+            if (e.target === mask && e.cancelable) e.preventDefault();
           }, { passive: false });
         });
 
@@ -13461,7 +13531,7 @@
         const assetKeys = Object.keys(customAssets || {});
         const assetBytes = assetKeys.reduce((s, k) => s + String(customAssets[k] || '').length, 0);
         const report = {
-          version: 'v1.3.1',
+          version: 'v1.3.2',
           schemaVersion: state.schemaVersion,
           theme: state.settings.theme,
           dark: localDark,
@@ -13477,7 +13547,7 @@
           themeTokenAudit: themeReport
         };
         if (console && console.groupCollapsed) {
-          console.groupCollapsed('Loody Doctor v1.3.1');
+          console.groupCollapsed('Loody Doctor v1.3.2');
           console.table(themeReport);
           console.log(report);
           console.groupEnd();
