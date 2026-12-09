@@ -43,7 +43,7 @@
   </script>
   <style>
     /* ==========================================================================
-       Loody v1.3.2 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
+       Loody v1.3.4 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
        ========================================================================== */
     :root {
       color-scheme: light;
@@ -183,14 +183,14 @@
       opacity: 0.78;
       background: radial-gradient(ellipse 92% 38% at 50% -8%, color-mix(in srgb, var(--accent-mid) 9%, rgba(236, 186, 134, 0.06)), transparent 74%);
     }
-    /* v1.3.1 底部安全区柔化羽化垫层（匹配下沉黄金位 60px 液态玻璃 Dock 与 iOS Home 条） */
+    /* v1.3.4 底部安全区柔化羽化垫层（与 60px 下沉液态玻璃 Dock 及 iOS Home 条自然融合，不遮挡底栏） */
     body::after {
       content: '';
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      height: calc(82px + env(safe-area-inset-bottom));
+      height: calc(74px + env(safe-area-inset-bottom));
       z-index: 45;
       pointer-events: none;
       background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bg) 76%, transparent) 56%, var(--bg) 100%);
@@ -292,21 +292,7 @@
       border-bottom: 1px solid transparent;
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
-    /* v1.3.1 浅色模式 iOS 状态栏轻雾暗冠：保留 black-translucent 保深色零白条，同步调轻暗度兼顾冰川青/薄荷雾白通透感 */
-    .topbar::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: env(safe-area-inset-top);
-      pointer-events: none;
-      z-index: 1;
-      opacity: 0;
-      background: linear-gradient(180deg, rgba(6, 18, 28, 0.24) 0%, rgba(6, 18, 28, 0.08) 68%, transparent 100%);
-      transition: opacity 0.25s ease;
-    }
-    html[data-theme-mode="light"] .topbar::before { opacity: 1; }
+    /* v1.3.4 已移除浅色模式顶部暗冠遮罩：iOS 会随浅色 theme-color 自动渲染黑色状态栏文字，顶缘彻底纯净无灰带 */
     body.is-scrolled .topbar {
       background: color-mix(in srgb, var(--bg) 86%, transparent);
       backdrop-filter: blur(14px) saturate(150%);
@@ -406,10 +392,39 @@
       max-width: 1120px;
       width: 100%;
       margin: 0 auto;
-      padding: 6px 14px calc(112px + env(safe-area-inset-bottom));
+      padding: 6px 14px max(88px, calc(74px + env(safe-area-inset-bottom)));
     }
     @media (min-width: 768px) {
-      .app-main { padding: 14px 22px 118px; }
+      .app-main { padding: 14px 22px 112px; }
+    }
+
+    /* v1.3.4 手机端常驻 Flex 满屏骨架：不切换 body display（零切卡跳变），同时完整恢复 v1.2.6 首页 6 格大磁贴一屏舒展拉伸 */
+    @media (max-width: 767px) {
+      body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100dvh;
+      }
+      .topbar {
+        width: 100%;
+        flex-shrink: 0;
+      }
+      .app-main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      #page-today.tiles-mode:not(.cal-open) {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      #page-today.tiles-mode:not(.cal-open) .bento-tiles {
+        flex: 1;
+        align-content: stretch;
+        grid-auto-rows: 1fr;
+      }
     }
 
     /* v1.2.9 空间 FLIP 动效 GPU 合成层安全保障（防飞越期边缘锯齿与层级遮挡） */
@@ -794,6 +809,9 @@
     }
     .switch input:checked + .switch-track { background: var(--accent); }
     .switch input:checked + .switch-track::after { transform: translateX(16px); }
+    .switch.switch-sm { width: 34px; height: 20px; }
+    .switch.switch-sm .switch-track::after { width: 14px; height: 14px; left: 3px; top: 3px; }
+    .switch.switch-sm input:checked + .switch-track::after { transform: translateX(14px); }
 
     /* ==========================================================================
        PAGE 1: 微实验条 · 日期条 · Bento 3D 磁贴 · 展开单卡 · 底部控制条
@@ -827,7 +845,9 @@
     .date-card {
       padding: 10px 12px;
       border-radius: 18px;
-      background: var(--surface);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
 
     .month-btn {
@@ -894,6 +914,9 @@
     }
     .day-cell.selected .ep-line, .cal-cell.selected .ep-line { background: var(--accent-ink); opacity: 0.9; }
 
+    .cal-nav-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; max-width: 100%; }
+    .cal-nav-btn { min-height: 32px !important; padding: 3px 8px !important; font-size: 12px !important; }
+    .cal-nav-sel { width: auto !important; min-height: 32px !important; height: 32px; padding: 3px 6px !important; font-size: 13px !important; }
     .cal-wk-head, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
     .cal-wk-head span { text-align: center; font-size: 11px; color: var(--muted); padding: 2px 0; }
     .cal-cell {
@@ -1018,8 +1041,8 @@
 
     .tile-art-stage {
       position: relative;
-      width: 56px;
-      height: 56px;
+      width: 58px;
+      height: 58px;
       margin-right: -4px;
       flex-shrink: 0;
       z-index: 1;
@@ -1027,15 +1050,17 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      opacity: 0.56;
-      transform: translateY(1px) scale(0.94);
-      transition: transform 0.22s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.2s ease;
+      opacity: 0.50;
+      filter: saturate(0.42) drop-shadow(0 4px 8px rgba(10, 28, 36, 0.09));
+      transform: translateY(2px) scale(0.92);
+      transition: transform 0.30s cubic-bezier(0.22, 1.32, 0.36, 1), opacity 0.24s ease, filter 0.26s ease;
     }
     @media (min-width: 768px) {
       .tile-art-stage { width: 72px; height: 72px; margin-right: -2px; }
     }
     .bento-tile.recorded .tile-art-stage {
       opacity: 1;
+      filter: saturate(1.06) drop-shadow(0 7px 14px rgba(10, 28, 36, 0.16));
       transform: translateY(0) scale(1);
     }
     @media (hover: hover) and (pointer: fine) { .bento-tile:hover .tile-art-stage { transform: translateY(-2px) rotate(-3deg) scale(1.05); } }
@@ -1069,6 +1094,7 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      filter: drop-shadow(0 3px 6px rgba(10, 28, 36, 0.12));
     }
     .card-hero-mini svg, .card-hero-mini img, .card-hero-mini .flight-ink-stage { width: 100%; height: 100%; object-fit: contain; display: block; }
     .card-hero-mini.is-line-art path {
@@ -1101,14 +1127,16 @@
     }
     .tile-ambient-glow {
       position: absolute;
-      right: -28px;
-      top: -28px;
-      width: 136px;
-      height: 136px;
+      right: -18px;
+      top: -18px;
+      width: 116px;
+      height: 116px;
       border-radius: 50%;
       z-index: 0;
       pointer-events: none;
-      opacity: 0.72;
+      filter: blur(22px);
+      opacity: 0.52;
+      transition: opacity 0.28s ease, background 0.28s ease;
     }
 
     .tile-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; }
@@ -1236,7 +1264,9 @@
       align-items: center;
       gap: 8px;
       padding: 6px 7px;
-      background: var(--surface);
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow-card), inset 0 1px 0 var(--card-specular);
@@ -1504,34 +1534,47 @@
     .sign-zone.good { border-color: var(--good-border); background: color-mix(in srgb, var(--good-bg) 42%, var(--surface)); }
     .sign-zone.bad { border-color: var(--bad-border); background: color-mix(in srgb, var(--bad-bg) 42%, var(--surface)); }
 
-    /* 底部合一精致控制条 */
+    /* 底部合一精致控制条（毛玻璃 + 防窄屏挤压截断，彻底杜绝按钮重叠） */
     .cmd-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       padding: 6px 8px;
       border-radius: 16px;
-      background: var(--surface);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       box-shadow: var(--shadow-card), inset 0 1px 0 var(--card-specular);
     }
-    .cmd-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .cmd-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
     .cmd-pill {
       height: 36px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--ink);
       border-radius: 11px;
-      padding: 0 11px;
+      padding: 0 10px;
       font-size: 12.5px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       white-space: nowrap;
+      min-width: 0;
       transition: all 0.15s ease;
     }
+    #btn-phase-toggle { flex: 0 1 auto; max-width: 100%; overflow: hidden; }
+    #phase-bar-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    #btn-cmd-overview { flex-shrink: 0; }
     @media (hover: hover) and (pointer: fine) { .cmd-pill:hover { border-color: var(--accent); background: var(--surface); } }
     .cmd-pill:active { transform: scale(0.97); }
     .cmd-pill.ep-active { background: var(--ep-bg); border-color: var(--ep-border); color: var(--ep-ink); }
@@ -1543,9 +1586,10 @@
     }
     .cmd-pill.all-done .cmd-sub { color: var(--good-ink); font-weight: 700; }
     .cmd-pill .cmd-sub { font-size: 11px; color: var(--muted); font-weight: 500; }
-    .cmd-done-btn { height: 36px; padding: 0 15px; border-radius: 11px; font-size: 12.5px; flex-shrink: 0; }
+    .cmd-done-btn { height: 36px; padding: 0 13px; border-radius: 11px; font-size: 12.5px; flex-shrink: 0; white-space: nowrap; }
     @media (max-width: 767px) {
-      .cmd-pill, .cmd-done-btn { height: 38px; }
+      .cmd-pill { height: 38px; padding: 0 9px; font-size: 12px; }
+      .cmd-done-btn { height: 38px; padding: 0 12px; font-size: 12px; }
     }
 
     /* 底部玻璃弹层（特殊状态选择） */
@@ -1920,7 +1964,8 @@
     .attr-impact.pos { background: var(--good-bg); color: var(--good-ink); }
 
     .attr-bars { display: flex; flex-direction: column; gap: 5px; }
-    .attr-bar-row { display: grid; grid-template-columns: 78px 1fr 56px; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .attr-bar-row { display: grid; grid-template-columns: 36px 1fr 48px; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .attr-bar-val { text-align: right; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .bar-track { height: 7px; border-radius: 999px; background: var(--surface-soft); overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
     .bar-fill.neg { background: var(--bad-ink); opacity: 0.8; }
@@ -3340,13 +3385,13 @@
 
         <div id="cal-panel" class="hidden" style="margin-top:11px;padding-top:11px;border-top:1px solid var(--border);">
           <div class="date-head" style="margin-bottom:8px;">
-            <div style="display:flex;align-items:center;gap:4px;">
-              <button id="cal-prev-y" type="button" class="btn btn-sm" title="上一年">«</button>
-              <button id="cal-prev-m" type="button" class="btn btn-sm" title="上一月"></button>
-              <select id="cal-year" class="select" style="width:auto;padding:4px 8px;"></select>
-              <select id="cal-month" class="select" style="width:auto;padding:4px 8px;"></select>
-              <button id="cal-next-m" type="button" class="btn btn-sm" title="下一月"></button>
-              <button id="cal-next-y" type="button" class="btn btn-sm" title="下一年">»</button>
+            <div class="cal-nav-row">
+              <button id="cal-prev-y" type="button" class="btn btn-sm cal-nav-btn" title="上一年">«</button>
+              <button id="cal-prev-m" type="button" class="btn btn-sm cal-nav-btn" title="上一月"></button>
+              <select id="cal-year" class="select cal-nav-sel"></select>
+              <select id="cal-month" class="select cal-nav-sel"></select>
+              <button id="cal-next-m" type="button" class="btn btn-sm cal-nav-btn" title="下一月"></button>
+              <button id="cal-next-y" type="button" class="btn btn-sm cal-nav-btn" title="下一年">»</button>
             </div>
             <span class="meta">圆点=已记 · 底线=特殊状态</span>
           </div>
@@ -6633,7 +6678,10 @@
         recomputeLatestCaffeineTime(merged.drinks);
         if (merged.drinks.caffeineTime !== (locNorm.drinks?.caffeineTime || '')) anyFromInc = true;
         merged.modUpdatedAt.drinks = Math.max(lDrTs, iDrTs);
-        merged.doneAt = Math.max(Number(locNorm.doneAt) || 0, Number(incNorm.doneAt) || 0);
+        const locDone = Number(locNorm.doneAt) || 0;
+        const incDone = Number(incNorm.doneAt) || 0;
+        merged.doneAt = Math.max(locDone, incDone);
+        if (incDone > locDone) anyFromInc = true;
         merged.updatedAt = Math.max(Number(locNorm.updatedAt) || 0, Number(incNorm.updatedAt) || 0, ...Object.values(merged.modUpdatedAt));
 
         if (!dayHasData(merged)) {
@@ -6779,6 +6827,19 @@
         } catch (e) { /* ignore */ }
       }
 
+      // 统一打开任意弹层：自动归零内部滚位 + 压入浏览器返回栈（边缘右滑优雅退层不退 App）
+      function openOverlaySheet(maskId, historyTag) {
+        const mask = document.getElementById(maskId);
+        if (!mask) return;
+        const wasHidden = mask.classList.contains('hidden');
+        mask.classList.remove('hidden');
+        const panel = mask.querySelector('.sheet-box, .taste-shell');
+        if (panel) panel.scrollTop = 0;
+        const sc = mask.querySelector('.sheet-scroll, .taste-body');
+        if (sc) sc.scrollTop = 0;
+        if (wasHidden && historyTag) pushNavHistory(historyTag);
+      }
+
       // 统一收起任意一级/二级弹层（铁律 1 & 2 & 3 共用）
       function closeAnyOverlaySheet() {
         const order = [
@@ -6853,6 +6914,28 @@
         ], { duration: 250 });
       }
 
+      // 统一切换「今日」页目标日期：原子同步 ui.date/月历/临时面板状态，杜绝切日后顶栏日期与圆点错位
+      function selectDate(dk, opts = null) {
+        if (!dk) return;
+        const d = parseDate(dk);
+        ui.date = dk;
+        ui.calY = d.getFullYear();
+        ui.calM = d.getMonth();
+        ui.openDrink = null;
+        ui.phasePickerOpen = false;
+        ui.napCustomOpen = false;
+        ui.unplannedSleepOpen = false;
+        dateBadgeMode = false;
+        if (opts && opts.closeCal) ui.calOpen = false;
+        if (opts && opts.focusMod) {
+          if (ui.focusMod !== opts.focusMod) {
+            setFocusModule(opts.focusMod);
+            return;
+          }
+        }
+        renderToday();
+      }
+
       function updateNightGlow() {
         const now = new Date();
         const mins = now.getHours() * 60 + now.getMinutes();
@@ -6876,6 +6959,7 @@
         if (stealthMode) {
           document.getElementById('taste-space-mask').classList.add('hidden');
           document.getElementById('taste-atlas-mask').classList.add('hidden');
+          closeDetailSheet();
           if (ui.focusMod === 'flight') ui.focusMod = 'tiles';
         }
         mountCardHeroIcons();
@@ -7364,7 +7448,7 @@
           });
           actRow.appendChild(btn);
         });
-        document.getElementById('sync-preview-mask').classList.remove('hidden');
+        openOverlaySheet('sync-preview-mask', 'sheet-sync-preview');
       }
 
       function closeSyncModal() {
@@ -8915,10 +8999,14 @@
         } else {
           expBanner.classList.add('hidden');
         }
-        if (!(opts && opts.skipDateBar) || !document.getElementById('week-strip').children.length) {
+        const wkStripEl = document.getElementById('week-strip');
+        const dateBarStale = !wkStripEl || !wkStripEl.children.length
+          || wkStripEl.dataset.renderedDate !== ui.date
+          || wkStripEl.dataset.renderedToday !== todayKey();
+        if (!(opts && opts.skipDateBar) || dateBarStale) {
           renderDateBar();
         } else {
-          const selDay = document.querySelector('#week-strip .day-cell.selected');
+          const selDay = wkStripEl.querySelector(`.day-cell.selected[data-dk="${ui.date}"]`);
           if (selDay) selDay.classList.toggle('recorded', dayHasData(state.records[ui.date]));
         }
         const rec = getRec(ui.date);
@@ -9000,9 +9088,10 @@
         document.getElementById('cmd-ov-count').textContent = `${loggedRegular}/${regularMods.length}`;
 
         const doneBtn = document.getElementById('btn-day-done');
+        const dayLbl = ui.date === todayKey() ? '今日' : '当日';
         doneBtn.disabled = false;
         doneBtn.classList.remove('has-pending');
-        doneBtn.innerHTML = `${ico('check', 'ico-sm')}<span>${rec.doneAt ? '已收工' : '今日收工'}</span>`;
+        doneBtn.innerHTML = `${ico('check', 'ico-sm')}<span>${rec.doneAt ? '已收工' : `${dayLbl}收工`}</span>`;
       }
 
       // 单卡聚焦态局部刷新：仅重绘当前卡 + 顶栏胶囊 + 底部进度与日期圆点，避免整页重建
@@ -9020,8 +9109,9 @@
         else if (modKey === 'flight') renderFlight(rec);
         renderQuickNav();
         updateTodayFooter(rec);
-        const selDay = document.querySelector('#week-strip .day-cell.selected');
+        const selDay = document.querySelector(`#week-strip .day-cell.selected[data-dk="${ui.date}"]`);
         if (selDay) selDay.classList.toggle('recorded', dayHasData(state.records[ui.date]));
+        if (dateBadgeMode) renderDateBar();
       }
 
       function renderDateBar() {
@@ -9052,6 +9142,8 @@
         document.getElementById('btn-go-today').classList.toggle('hidden', ui.date === cur);
 
         const strip = document.getElementById('week-strip');
+        strip.dataset.renderedDate = ui.date;
+        strip.dataset.renderedToday = cur;
         strip.innerHTML = '';
         const sevenAgo = addDays(cur, -6);
         const start7 = (ui.date < sevenAgo || ui.date > cur) ? addDays(ui.date, -3) : sevenAgo;
@@ -9060,9 +9152,10 @@
           const inEp = getPhasesForDate(dk).length > 0;
           const btn = document.createElement('button');
           btn.type = 'button';
+          btn.dataset.dk = dk;
           btn.className = 'day-cell' + (dayHasData(state.records[dk]) ? ' recorded' : '') + (dk === cur ? ' today' : '') + (dk === ui.date ? ' selected' : '');
           btn.innerHTML = `<span class="wk">${wkStr(dk).slice(1)}</span><span class="dn">${Number(dk.slice(8))}</span><span class="day-dot"></span>${inEp ? '<span class="ep-line"></span>' : ''}`;
-          btn.addEventListener('click', () => { const d = parseDate(dk); ui.date = dk; ui.calY = d.getFullYear(); ui.calM = d.getMonth(); ui.openDrink = null; ui.phasePickerOpen = false; renderToday(); });
+          btn.addEventListener('click', () => selectDate(dk));
           strip.appendChild(btn);
         }
 
@@ -9105,7 +9198,7 @@
             btn.disabled = true;
             btn.setAttribute('aria-disabled', 'true');
           } else {
-            btn.addEventListener('click', () => { ui.date = dk; ui.calOpen = false; ui.openDrink = null; ui.phasePickerOpen = false; ui.napCustomOpen = false; renderToday(); });
+            btn.addEventListener('click', () => selectDate(dk, { closeCal: true }));
           }
           grid.appendChild(btn);
         }
@@ -9480,7 +9573,8 @@
                   r.drinks.items = (r.drinks.items || []).filter((x) => x.id !== newId);
                   recomputeLatestCaffeineTime(r.drinks);
                 }, 'drinks');
-                refreshAfterCardEdit('drinks');
+                if (ui.date === dkSnap) refreshAfterCardEdit('drinks');
+                else renderToday();
                 toast(`已撤销 ${p.name}`);
               }
             });
@@ -9523,6 +9617,8 @@
         if (!ui.openDrink) { drawer.classList.add('hidden'); }
         else {
           const def = DRINK_TYPES.find((x) => x.name === ui.openDrink);
+          if (!def) { ui.openDrink = null; drawer.classList.add('hidden'); }
+          else {
           drawer.classList.remove('hidden'); drawer.innerHTML = '';
           if (def.hasSugar) {
             const sr = document.createElement('div'); sr.className = 'pill-row'; sr.style.marginBottom = '8px';
@@ -9550,6 +9646,7 @@
             szRow.appendChild(b);
           });
           drawer.appendChild(szRow);
+          }
         }
 
         const openDef = DRINK_TYPES.find((x) => x.name === ui.openDrink);
@@ -9649,9 +9746,10 @@
 
         const activeEx = ex.types.some((t) => t !== '没动');
         const exSince = !activeEx ? fmtSinceLast(daysSinceLast(ui.date, (r) => (r.exercise?.types || []).some((t) => t !== '没动'))) : '';
+        const exRestLbl = ui.date === todayKey() ? '今日休整' : '当日休整';
         document.getElementById('ex-head-meta').textContent = activeEx
           ? [ex.duration, ex.effort].filter(Boolean).join(' · ')
-          : (ex.types.includes('没动') ? (exSince ? `今日休整 · ${exSince}` : '今日休整') : exSince);
+          : (ex.types.includes('没动') ? (exSince ? `${exRestLbl} · ${exSince}` : exRestLbl) : exSince);
         document.getElementById('ex-extra').classList.toggle('hidden', !activeEx);
         if (activeEx) {
           renderSinglePills('ex-duration', EX_DURATIONS, ex.duration, (val) => {
@@ -9972,8 +10070,7 @@
       function openTasteSpace() {
         ui.tasteEditImg = false;
         renderTasteSpace();
-        document.getElementById('taste-space-mask').classList.remove('hidden');
-        pushNavHistory('taste-space');
+        openOverlaySheet('taste-space-mask', 'taste-space');
       }
       function closeTasteSpace() {
         document.getElementById('taste-space-mask').classList.add('hidden');
@@ -10062,10 +10159,14 @@
         bar.classList.toggle('ep-suggest', !curPhase && !!prevPhase);
         bar.classList.toggle('open', ui.phasePickerOpen);
         bar.dataset.suggestPhase = prevPhase;
+        const isSuggest = !curPhase && !!prevPhase;
         document.getElementById('phase-bar-text').textContent = curPhase
           ? curPhase
-          : (prevPhase ? `昨天在${prevPhase} · 续标` : '常规');
-        document.getElementById('phase-sheet-mask').classList.toggle('hidden', !ui.phasePickerOpen);
+          : (prevPhase ? `续·${prevPhase}` : '常规');
+        const phaseChev = document.getElementById('chev-phase-bar');
+        if (phaseChev) phaseChev.classList.toggle('hidden', isSuggest);
+        if (ui.phasePickerOpen) openOverlaySheet('phase-sheet-mask', 'sheet-phase');
+        else document.getElementById('phase-sheet-mask').classList.add('hidden');
 
         if (ui.phasePickerOpen) {
           const pills = document.getElementById('phase-pills');
@@ -10083,7 +10184,7 @@
               mutateRec(ui.date, (r) => { r.phase = nextVal; }, 'phase');
               ui.phasePickerOpen = false;
               renderToday();
-              toast(nextVal ? `今日已标记：${nextVal}` : '已恢复常规状态');
+              toast(nextVal ? `${ui.date === todayKey() ? '今日' : ui.date.slice(5) + ' '}已标记：${nextVal}` : '已恢复常规状态');
             });
             pills.appendChild(b);
           });
@@ -10221,6 +10322,7 @@
             isPos: positiveIfHigher ? diff > 0 : diff < 0,
             impactText: `${diff > 0 ? '+' : ''}${diff.toFixed(2)} ${unit}`,
             expLabel: `触发 (${expAvg.toFixed(2)})`, baseLabel: `对照 (${baseAvg.toFixed(2)})`,
+            expShort: expAvg.toFixed(2), baseShort: baseAvg.toFixed(2),
             totalN: expN + baseN, expDays, baseDays,
             aiLine: `- ${aiTitle}：均值 ${expAvg.toFixed(2)} vs 基准 ${baseAvg.toFixed(2)}（差值 ${diff > 0 ? '+' : ''}${diff.toFixed(2)} ${unit}，样本 ${expN} vs ${baseN}）`,
             strength: Math.abs(diff) / maxVal
@@ -10247,6 +10349,7 @@
             isPos: positiveIfHigher ? diff > 0 : diff < 0,
             impactText: `${expR}% vs ${baseR}%`,
             expLabel: `触发 (${expR}%)`, baseLabel: `对照 (${baseR}%)`,
+            expShort: `${expR}%`, baseShort: `${baseR}%`,
             totalN: expN + baseN, expDays, baseDays,
             aiLine: `- ${aiTitle}：触发率 ${expR}% vs 基准 ${baseR}%（样本 ${expN} vs ${baseN}）`,
             strength: Math.abs(diff) / 100
@@ -10565,7 +10668,7 @@
           row.addEventListener('click', () => openDayDetailSheet(dk, true));
           body.appendChild(row);
         });
-        document.getElementById('detail-sheet-mask').classList.remove('hidden');
+        openOverlaySheet('detail-sheet-mask', 'sheet-detail');
       }
 
       function openPhaseDetailSheet(phaseItem) {
@@ -10599,7 +10702,7 @@
           row.addEventListener('click', () => openDayDetailSheet(dk, true));
           body.appendChild(row);
         });
-        document.getElementById('detail-sheet-mask').classList.remove('hidden');
+        openOverlaySheet('detail-sheet-mask', 'sheet-detail');
       }
 
       function openAttrDetailSheet(attrItem) {
@@ -10642,7 +10745,7 @@
 
         body.appendChild(buildGroup(`触发组 · ${attrItem.expLabel}`, attrItem.isPos ? 'var(--good-ink)' : 'var(--bad-ink)', attrItem.expDays));
         body.appendChild(buildGroup(`对照组 · ${attrItem.baseLabel}`, 'var(--muted)', attrItem.baseDays));
-        document.getElementById('detail-sheet-mask').classList.remove('hidden');
+        openOverlaySheet('detail-sheet-mask', 'sheet-detail');
       }
 
       function openDayDetailSheet(dk, fromList = false) {
@@ -10712,7 +10815,7 @@
             body.appendChild(div);
           });
         }
-        document.getElementById('detail-sheet-mask').classList.remove('hidden');
+        openOverlaySheet('detail-sheet-mask', 'sheet-detail');
       }
 
       // 微实验收尾复盘弹层
@@ -10756,7 +10859,7 @@
           }, 'pill-sm');
         };
         renderExpVerdicts();
-        document.getElementById('exp-close-mask').classList.remove('hidden');
+        openOverlaySheet('exp-close-mask', 'sheet-exp-close');
       }
 
       /**
@@ -11130,8 +11233,8 @@
                   <span class="attr-impact ${tone}">${escHtml(item.impactText)}</span>
                 </div>
                 <div class="attr-bars">
-                  <div class="attr-bar-row"><span>${escHtml(item.expLabel)}</span><div class="bar-track"><div class="bar-fill ${tone}" style="width:${expPct}%"></div></div><span></span></div>
-                  <div class="attr-bar-row"><span>${escHtml(item.baseLabel)}</span><div class="bar-track"><div class="bar-fill base" style="width:${basePct}%"></div></div><span></span></div>
+                  <div class="attr-bar-row"><span>触发</span><div class="bar-track"><div class="bar-fill ${tone}" style="width:${expPct}%"></div></div><span class="attr-bar-val">${escHtml(item.expShort || '')}</span></div>
+                  <div class="attr-bar-row"><span>对照</span><div class="bar-track"><div class="bar-fill base" style="width:${basePct}%"></div></div><span class="attr-bar-val" style="color:var(--muted);">${escHtml(item.baseShort || '')}</span></div>
                 </div>
                 <div style="display:flex;justify-content:flex-end;margin-top:2px;">
                   <button type="button" class="attr-sample-btn"><span>查看这 ${item.totalN} 天</span>${ico('chevRight', 'ico-xs')}</button>
@@ -11528,7 +11631,7 @@
               <span class="brief-card-title" style="color:var(--flight-ink);">${ico('flight', 'ico-sm')}卡 3｜欲念与释放</span>
               <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--flight-ink);font-weight:600;cursor:${stealthMode ? 'not-allowed' : 'pointer'};opacity:${stealthMode ? '0.6' : '1'};">
                 <span>对外脱敏</span>
-                <span class="switch" style="width:34px;height:20px;"><input id="chk-brief-privacy" type="checkbox" ${hidePrivate ? 'checked' : ''} ${stealthMode ? 'disabled' : ''} /><span class="switch-track"></span></span>
+                <span class="switch switch-sm"><input id="chk-brief-privacy" type="checkbox" ${hidePrivate ? 'checked' : ''} ${stealthMode ? 'disabled' : ''} /><span class="switch-track"></span></span>
               </label>
             </div>
             ${hidePrivate
@@ -11556,7 +11659,7 @@
 
       function openBriefSheet() {
         renderBriefSheet();
-        document.getElementById('brief-sheet-mask').classList.remove('hidden');
+        openOverlaySheet('brief-sheet-mask', 'sheet-brief');
       }
 
       // =========================================================================
@@ -11573,7 +11676,7 @@
         const fw = ws.length >= 2 ? ws[0] : null;
         const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
         const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasData(state.records[k])).length;
-        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.3.2';
+        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.3.4';
         document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
         document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
 
@@ -11635,7 +11738,10 @@
           const on = s.modules[m.key] !== false;
           const b = document.createElement('button'); b.type = 'button'; b.className = 'pill' + (on ? ' active' : '');
           b.textContent = m.label;
-          b.addEventListener('click', () => { s.modules[m.key] = !on; touchSettings(); renderSubSettings(); });
+          b.addEventListener('click', () => {
+            if (on && getEnabledModules().length <= 1) return toast('至少保留 1 个打卡模块');
+            s.modules[m.key] = !on; touchSettings(); renderSubSettings();
+          });
           mBox.appendChild(b);
         });
 
@@ -11915,7 +12021,7 @@
         const tabOrder = ['today', 'review', 'profile'];
         const dir = (prevTab && prevTab !== tab) ? (tabOrder.indexOf(tab) > tabOrder.indexOf(prevTab) ? 1 : -1) : 0;
         if (prevTab && prevTab !== tab) {
-          scrollByTab[prevTab] = window.scrollY || 0;
+          scrollByTab[prevTab] = (prevTab === 'profile' && ui.profSub) ? (profHubScrollY || 0) : (window.scrollY || 0);
         }
         ui.tab = tab;
         document.querySelectorAll('.dock-tab').forEach((b) => b.classList.toggle('active', b.dataset.nav === tab));
@@ -11952,7 +12058,7 @@
       function exportJsonBackup() {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.3.2-${todayKey().replace(/-/g, '')}.json`;
+        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.3.4-${todayKey().replace(/-/g, '')}.json`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         toast('已导出 JSON 备份');
       }
@@ -12207,6 +12313,7 @@
           let tracking = false, dragging = false, startX = 0, startY = 0, lastY = 0, lastT = 0, dy = 0, vy = 0;
 
           const isScrollableAtRest = (target) => {
+            if (panel.scrollHeight > panel.clientHeight + 2 && panel.scrollTop > 2) return false;
             let cur = target;
             while (cur && cur !== panel && cur !== document.body) {
               const st = window.getComputedStyle(cur);
@@ -12296,6 +12403,7 @@
         attachSheetDragDismiss('taste-space-mask', '.taste-shell', closeTasteSpace, '16, 8, 10', 0.56);
         attachSheetDragDismiss('taste-atlas-mask', '.sheet-box', () => document.getElementById('taste-atlas-mask').classList.add('hidden'));
         attachSheetDragDismiss('brief-sheet-mask', '.sheet-box', () => document.getElementById('brief-sheet-mask').classList.add('hidden'));
+        attachSheetDragDismiss('exp-close-mask', '.sheet-box', () => document.getElementById('exp-close-mask').classList.add('hidden'));
         const openQuickSyncSheet = () => {
           document.getElementById('theme-sheet-mask').classList.add('hidden');
           // 铁律 2 智能避重：已在「我的 → 数据备份」子页时不叠弹窗，直接定位云同步区
@@ -12307,7 +12415,7 @@
           ui.qsyncCfgOpen = !isSyncConfigured();
           ui.confirmRollbackQuick = false;
           renderQuickSyncModal();
-          document.getElementById('quick-sync-mask').classList.remove('hidden');
+          openOverlaySheet('quick-sync-mask', 'sheet-qsync');
         };
         document.getElementById('btn-top-cloud').addEventListener('click', openQuickSyncSheet);
         document.getElementById('btn-qsync-close').addEventListener('click', () => document.getElementById('quick-sync-mask').classList.add('hidden'));
@@ -12387,7 +12495,7 @@
             return;
           }
           renderQuickThemeModal();
-          document.getElementById('theme-sheet-mask').classList.remove('hidden');
+          openOverlaySheet('theme-sheet-mask', 'sheet-qtheme');
         });
         document.getElementById('btn-qtheme-close').addEventListener('click', () => document.getElementById('theme-sheet-mask').classList.add('hidden'));
         document.getElementById('theme-sheet-mask').addEventListener('click', (e) => { if (e.target.id === 'theme-sheet-mask') e.currentTarget.classList.add('hidden'); });
@@ -12428,6 +12536,8 @@
           if (dk) {
             const d = parseDate(dk);
             ui.date = dk; ui.calY = d.getFullYear(); ui.calM = d.getMonth();
+            ui.openDrink = null; ui.phasePickerOpen = false; ui.napCustomOpen = false; ui.unplannedSleepOpen = false;
+            dateBadgeMode = false;
             ui.focusMod = 'tiles';
             switchTab('today');
           }
@@ -12505,22 +12615,13 @@
             const m = MODULES[Number(e.key) - 1];
             if (m && state.settings.modules[m.key] !== false && !(stealthMode && m.isFlight)) { setFocusModule(m.key); }
           } else if (e.key === 'ArrowLeft') {
-            const prevD = addDays(ui.date, -1);
-            const d = parseDate(prevD);
-            ui.date = prevD; ui.calY = d.getFullYear(); ui.calM = d.getMonth();
-            renderToday();
+            selectDate(addDays(ui.date, -1));
           } else if (e.key === 'ArrowRight') {
             const cur = todayKey();
             if (ui.date >= cur) { toast('已是今天，不能切换到未来日期'); return; }
-            const nextD = addDays(ui.date, 1);
-            const d = parseDate(nextD);
-            ui.date = nextD; ui.calY = d.getFullYear(); ui.calM = d.getMonth();
-            renderToday();
+            selectDate(addDays(ui.date, 1));
           } else if (e.key.toLowerCase() === 't') {
-            const cur = todayKey();
-            const d = parseDate(cur);
-            ui.date = cur; ui.calY = d.getFullYear(); ui.calM = d.getMonth();
-            renderToday();
+            selectDate(todayKey(), { closeCal: true });
           }
         });
 
@@ -12530,7 +12631,7 @@
           if (ui.calOpen) { const d = parseDate(ui.date); ui.calY = d.getFullYear(); ui.calM = d.getMonth(); }
           renderToday();
         });
-        document.getElementById('btn-go-today').addEventListener('click', () => { const cur = todayKey(); const d = parseDate(cur); ui.date = cur; ui.calY = d.getFullYear(); ui.calM = d.getMonth(); ui.calOpen = false; renderToday(); });
+        document.getElementById('btn-go-today').addEventListener('click', () => selectDate(todayKey(), { closeCal: true }));
         document.getElementById('cal-prev-y').addEventListener('click', () => { ui.calY--; renderCalendar(); });
         document.getElementById('cal-next-y').addEventListener('click', () => { ui.calY++; renderCalendar(); });
         document.getElementById('cal-prev-m').addEventListener('click', () => { ui.calM--; if (ui.calM < 0) { ui.calM = 11; ui.calY--; } renderCalendar(); });
@@ -12579,11 +12680,11 @@
           const val = inp.value.trim();
           if (!val) return toast('请输入状态名称');
           if (!state.settings.phaseCatalog.includes(val)) { state.settings.phaseCatalog.push(val); state.settings.updatedAt = Date.now(); }
-          mutateRec(ui.date, (r) => { r.phase = val; });
+          mutateRec(ui.date, (r) => { r.phase = val; }, 'phase');
           inp.value = '';
           ui.phasePickerOpen = false;
           renderToday();
-          toast(`今日已标记：${val}`);
+          toast(`${ui.date === todayKey() ? '今日' : ui.date.slice(5) + ' '}已标记：${val}`);
         });
 
         document.getElementById('date-sub-text').addEventListener('click', () => {
@@ -12679,25 +12780,23 @@
           });
         }
 
-        // 昨夜线索回声：轻点直达昨日记录
+        // 昨夜线索回声：轻点直达前一日记录（同步刷新日期栏与选中高亮，绝不串日画假点）
         document.getElementById('sleep-t1-echo').addEventListener('click', () => {
+          const wasToday = ui.date === todayKey();
           const prevDk = addDays(ui.date, -1);
-          const d = parseDate(prevDk);
-          ui.date = prevDk; ui.calY = d.getFullYear(); ui.calM = d.getMonth();
-          setFocusModule('tiles');
-          toast(`已切换至昨日 (${prevDk.slice(5)})`);
+          selectDate(prevDk, { focusMod: 'tiles', closeCal: true });
+          toast(`已切换至${wasToday ? '昨日' : '前一日'} (${prevDk.slice(5)})`);
         });
 
-        // 状态卡「今日线索」轻点跳转（有睡眠线索去睡眠卡，否则去昨日）
+        // 状态卡「关联线索」轻点跳转（有睡眠线索去睡眠卡，否则去前一日）
         document.getElementById('status-clue-echo').addEventListener('click', (e) => {
           if (e.currentTarget.dataset.jumpSleep === '1') {
             setFocusModule('sleep');
           } else {
+            const wasToday = ui.date === todayKey();
             const prevDk = addDays(ui.date, -1);
-            const d = parseDate(prevDk);
-            ui.date = prevDk; ui.calY = d.getFullYear(); ui.calM = d.getMonth();
-            setFocusModule('tiles');
-            toast(`已切换至昨日 (${prevDk.slice(5)})`);
+            selectDate(prevDk, { focusMod: 'tiles', closeCal: true });
+            toast(`已切换至${wasToday ? '昨日' : '前一日'} (${prevDk.slice(5)})`);
           }
         });
 
@@ -12717,19 +12816,13 @@
             const cur = todayKey();
             if (dx > 0) {
               const prevW = addDays(ui.date, -7);
-              const d = parseDate(prevW);
-              ui.date = prevW; ui.calY = d.getFullYear(); ui.calM = d.getMonth();
-              ui.openDrink = null; ui.phasePickerOpen = false;
-              renderToday();
+              selectDate(prevW);
               toast(`已切换至前一周 (${prevW.slice(5)})`);
             } else {
               let nextW = addDays(ui.date, 7);
               if (ui.date <= cur && nextW > cur) nextW = cur;
               if (nextW === ui.date) return toast('已是本周最新日期');
-              const d = parseDate(nextW);
-              ui.date = nextW; ui.calY = d.getFullYear(); ui.calM = d.getMonth();
-              ui.openDrink = null; ui.phasePickerOpen = false;
-              renderToday();
+              selectDate(nextW);
               toast(`已切换至后一周 (${nextW.slice(5)})`);
             }
           }
@@ -12742,7 +12835,7 @@
           const v = Number(e.target.value);
           if (v !== lastSliderVal) {
             lastSliderVal = v;
-            triggerHaptic();
+            triggerDragHaptic();
           }
           document.getElementById('sleep-hours-val').textContent = `${v.toFixed(1)} h`;
           updateSleepMoodBadge(v);
@@ -12753,6 +12846,7 @@
         });
         sleepSlider.addEventListener('change', (e) => {
           lastSliderVal = null;
+          triggerHaptic();
           mutateRec(ui.date, (r) => { r.sleep.hours = Number(e.target.value); }, 'sleep');
           refreshAfterCardEdit('sleep');
         });
@@ -12818,13 +12912,15 @@
         };
         document.getElementById('btn-unplanned-custom-set').addEventListener('click', applyCustomUnplanned);
         document.getElementById('unplanned-custom-hrs').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applyCustomUnplanned(); } });
-        document.getElementById('btn-manage-presets').addEventListener('click', () => { renderQuickPresetModal(); document.getElementById('preset-modal-mask').classList.remove('hidden'); });
+        document.getElementById('btn-manage-presets').addEventListener('click', () => { renderQuickPresetModal(); openOverlaySheet('preset-modal-mask', 'sheet-qpreset'); });
         const statusNoteEl = document.getElementById('status-note');
         let noteComposing = false;
         const commitStatusNote = () => {
           mutateRec(ui.date, (r) => { r.status.note = statusNoteEl.value.trim(); }, 'status');
           renderQuickNav();
           updateTodayFooter(getRec(ui.date));
+          const selDay = document.querySelector(`#week-strip .day-cell.selected[data-dk="${ui.date}"]`);
+          if (selDay) selDay.classList.toggle('recorded', dayHasData(state.records[ui.date]));
         };
         statusNoteEl.addEventListener('compositionstart', () => { noteComposing = true; });
         statusNoteEl.addEventListener('compositionend', () => { noteComposing = false; commitStatusNote(); });
@@ -12880,6 +12976,8 @@
             entryBtn.classList.toggle('has-val', hasT);
             document.getElementById('taste-entry-summary').textContent = sum || '进入私密空间探索偏好';
           }
+          const selDay = document.querySelector(`#week-strip .day-cell.selected[data-dk="${ui.date}"]`);
+          if (selDay) selDay.classList.toggle('recorded', dayHasData(state.records[ui.date]));
           return changed !== false;
         };
         tasteNoteEl.addEventListener('compositionstart', () => { tasteNoteComposing = true; });
@@ -12900,7 +12998,7 @@
         });
         document.getElementById('btn-taste-atlas').addEventListener('click', () => {
           renderTasteAtlas();
-          document.getElementById('taste-atlas-mask').classList.remove('hidden');
+          openOverlaySheet('taste-atlas-mask', 'sheet-taste-atlas');
         });
         document.getElementById('btn-atlas-close').addEventListener('click', () => document.getElementById('taste-atlas-mask').classList.add('hidden'));
         document.getElementById('taste-atlas-mask').addEventListener('click', (e) => { if (e.target.id === 'taste-atlas-mask') e.currentTarget.classList.add('hidden'); });
@@ -12919,13 +13017,15 @@
         });
 
         document.getElementById('btn-day-done').addEventListener('click', () => {
+          const isToday = ui.date === todayKey();
+          const dayLbl = isToday ? '今日' : `${ui.date.slice(5)} `;
           const rec = getRec(ui.date);
-          if (!dayHasData(rec)) return toast('今天还没记录任何数据');
+          if (!dayHasData(rec)) return toast(isToday ? '今天还没记录任何数据' : '这一天还没记录任何数据');
           mutateRec(ui.date, (r) => { r.doneAt = Date.now(); });
           triggerHaptic();
           renderToday();
           triggerCalibrationSweep();
-          toast(isSyncConfigured() ? '今日已收工（可随时点击顶栏推送云端）' : '今日记录已收工存档');
+          toast(isSyncConfigured() ? `${dayLbl}已收工（可随时点击顶栏推送云端）` : `${dayLbl}记录已收工存档`);
         });
 
         // 复盘页
@@ -12966,7 +13066,8 @@
             actionLabel: '撤销',
             onAction: () => {
               mutateRec(dkSnap, (r) => { r.food = prevFoodSnap; }, 'food');
-              refreshAfterCardEdit('food');
+              if (ui.date === dkSnap) refreshAfterCardEdit('food');
+              else renderToday();
               toast('已撤销复用');
             }
           });
@@ -12996,11 +13097,13 @@
           toast(`已复用昨日 ${newItems.length} 笔饮品`, {
             actionLabel: '撤销',
             onAction: () => {
+              const copiedIds = new Set(newItems.map((x) => x.id));
               mutateRec(dkSnap, (r) => {
-                r.drinks.items = [];
+                r.drinks.items = (r.drinks.items || []).filter((x) => !copiedIds.has(x.id));
                 recomputeLatestCaffeineTime(r.drinks);
               }, 'drinks');
-              refreshAfterCardEdit('drinks');
+              if (ui.date === dkSnap) refreshAfterCardEdit('drinks');
+              else renderToday();
               toast('已撤销复用');
             }
           });
@@ -13321,8 +13424,14 @@
           clearTimeout(confirmResetTimer);
           if (!createRollbackSnapshot('加载演示数据前')) return;
           const keepTheme = state.settings.theme;
+          const keepCustomColor = state.settings.customColor;
+          const keepCustomFlightColor = state.settings.customFlightColor;
+          const keepSavedThemes = JSON.parse(JSON.stringify(state.settings.savedThemes || []));
           state = buildDemoData();
           state.settings.theme = keepTheme;
+          state.settings.customColor = keepCustomColor;
+          state.settings.customFlightColor = keepCustomFlightColor;
+          state.settings.savedThemes = keepSavedThemes;
           state.settings.updatedAt = Date.now();
           saveState(); applyTheme(); renderSubBackup(); toast('已加载 42 天演示数据');
         });
@@ -13531,7 +13640,7 @@
         const assetKeys = Object.keys(customAssets || {});
         const assetBytes = assetKeys.reduce((s, k) => s + String(customAssets[k] || '').length, 0);
         const report = {
-          version: 'v1.3.2',
+          version: 'v1.3.4',
           schemaVersion: state.schemaVersion,
           theme: state.settings.theme,
           dark: localDark,
@@ -13547,7 +13656,7 @@
           themeTokenAudit: themeReport
         };
         if (console && console.groupCollapsed) {
-          console.groupCollapsed('Loody Doctor v1.3.2');
+          console.groupCollapsed('Loody Doctor v1.3.4');
           console.table(themeReport);
           console.log(report);
           console.groupEnd();
