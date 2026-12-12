@@ -43,7 +43,7 @@
   </script>
   <style>
     /* ==========================================================================
-       Loody v1.3.9-fix3 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
+       Loody v1.4.0 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
        ========================================================================== */
     :root {
       color-scheme: light;
@@ -178,10 +178,18 @@
       background: radial-gradient(ellipse 95% 42% at 50% -6%, color-mix(in srgb, var(--accent-mid) 13%, transparent), transparent 72%);
       transition: opacity 0.6s ease;
     }
-    /* 深夜时段（22:30~04:00）自动柔化顶部微光约 15%，睡前打卡更温和 */
+    /* v1.4.0 四时段昼夜顶部微光呼吸（纯固定伪元素，零重排） */
+    body.day-morning::before {
+      opacity: 0.96;
+      background: radial-gradient(ellipse 94% 40% at 50% -6%, color-mix(in srgb, var(--accent-mid) 10%, rgba(248, 208, 138, 0.10)), transparent 72%);
+    }
+    body.day-evening::before {
+      opacity: 0.90;
+      background: radial-gradient(ellipse 94% 40% at 50% -6%, color-mix(in srgb, var(--accent-mid) 9%, rgba(236, 162, 120, 0.10)), transparent 73%);
+    }
     body.night-soft-glow::before {
-      opacity: 0.78;
-      background: radial-gradient(ellipse 92% 38% at 50% -8%, color-mix(in srgb, var(--accent-mid) 9%, rgba(236, 186, 134, 0.06)), transparent 74%);
+      opacity: 0.76;
+      background: radial-gradient(ellipse 92% 38% at 50% -8%, color-mix(in srgb, var(--accent-mid) 8%, rgba(236, 186, 134, 0.05)), transparent 74%);
     }
     /* v1.3.4 底部安全区柔化羽化垫层（与 60px 下沉液态玻璃 Dock 及 iOS Home 条自然融合，不遮挡底栏） */
     body::after {
@@ -349,27 +357,27 @@
     .top-right { display: flex; align-items: center; gap: 7px; min-width: 0; }
     .top-undo-btn {
       position: relative;
-      height: 32px;
-      padding: 0 10px;
-      border-radius: 999px;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 50%;
       border: 1px solid var(--accent-soft-border);
       background: var(--accent-soft);
       color: var(--accent-soft-ink);
-      font-size: 12px;
-      font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      white-space: nowrap;
+      justify-content: center;
       flex-shrink: 0;
-      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, background 0.16s ease, border-color 0.16s ease;
     }
     .top-undo-btn::before { content: ''; position: absolute; inset: -5px; }
-    @media (hover: hover) and (pointer: fine) { .top-undo-btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); } }
-    .top-undo-btn:active { transform: scale(0.93); }
-    @media (max-width: 440px) {
-      .top-right.has-undo #top-status { display: none; }
+    @keyframes undoBreathIn {
+      0% { opacity: 0; transform: scale(0.68); }
+      100% { opacity: 1; transform: scale(1); }
     }
+    .top-undo-btn.undo-enter { animation: undoBreathIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @media (hover: hover) and (pointer: fine) { .top-undo-btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); } }
+    .top-undo-btn:active { transform: scale(0.92); }
 
     .top-mode-btn {
       position: relative;
@@ -416,6 +424,16 @@
       width: 100%;
       margin: 0 auto;
       padding: 6px 14px max(88px, calc(74px + env(safe-area-inset-bottom)));
+      transition: transform 255ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease, border-radius 255ms ease;
+    }
+    @media (max-width: 767px) {
+      body.sheet-depth-on .app-main {
+        transform: scale(0.975);
+        opacity: 0.90;
+        border-radius: 18px;
+      }
+      body.sheet-depth-on .topbar { opacity: 0.86; transition: opacity 240ms ease; }
+      body.sheet-depth-on .dock-wrap { opacity: 0.70; transition: opacity 240ms ease; }
     }
     @media (min-width: 768px) {
       .app-main { padding: 14px 22px 112px; }
@@ -1020,13 +1038,11 @@
       border-color: color-mix(in srgb, var(--flight-border) 86%, var(--border));
       background: linear-gradient(155deg, color-mix(in srgb, var(--surface) 76%, var(--flight-bg)) 0%, color-mix(in srgb, var(--flight-bg) 68%, var(--surface)) 100%);
     }
-    .bento-tile.just-updated {
-      animation: tileFlash 0.68s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    @keyframes tileFlash {
-      0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 42%, transparent), var(--shadow-card); }
-      45% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent), var(--shadow-card); }
-      100% { box-shadow: 0 0 0 0 transparent, var(--shadow-card); }
+    .bento-tile.tile-lifting {
+      transform: scale(1.03);
+      border-color: var(--accent);
+      box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 18%, transparent), inset 0 1px 0 var(--card-specular);
+      z-index: 6;
     }
 
     .span-m-2 { grid-column: 1 / -1; }
@@ -1142,13 +1158,43 @@
     }
     .tile-liquid-wave {
       position: absolute;
-      left: 0;
-      right: 0;
+      left: -18%;
+      right: -18%;
       top: -6px;
-      width: 100%;
+      width: 136%;
       height: 7px;
       display: block;
       fill: color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+    @keyframes liquidWaveSlosh {
+      0% { transform: translate3d(0, 0, 0); }
+      32% { transform: translate3d(-8%, -1.5px, 0); }
+      68% { transform: translate3d(6%, 0.6px, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+    .tile-ambient-liquid.is-pouring .tile-liquid-wave {
+      animation: liquidWaveSlosh 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .liq-bubble {
+      position: absolute;
+      bottom: 8%;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--surface) 78%, var(--accent-mid));
+      opacity: 0;
+      pointer-events: none;
+    }
+    .liq-bubble.b1 { left: 26%; width: 5px; height: 5px; }
+    .liq-bubble.b2 { left: 62%; width: 4px; height: 4px; }
+    @keyframes liqBubbleRise {
+      0% { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.6); }
+      30% { opacity: 0.65; }
+      100% { opacity: 0; transform: translate3d(3px, -38px, 0) scale(1.1); }
+    }
+    .tile-ambient-liquid.is-pouring .liq-bubble.b1 {
+      animation: liqBubbleRise 0.66s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+    }
+    .tile-ambient-liquid.is-pouring .liq-bubble.b2 {
+      animation: liqBubbleRise 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
     }
     .tile-ambient-glow {
       position: absolute;
@@ -1394,6 +1440,52 @@
       align-items: center;
       gap: 8px;
       margin: 4px 0;
+    }
+    .sleep-slider-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+    .sleep-bubble-track {
+      position: absolute;
+      left: 0;
+      top: -40px;
+      pointer-events: none;
+      z-index: 12;
+      transform: translate3d(0, 0, 0);
+    }
+    .sleep-bubble-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      color: var(--ink);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
+      border: 1px solid color-mix(in srgb, var(--accent-soft-border) 88%, var(--border-strong));
+      box-shadow: 0 6px 18px rgba(8, 28, 42, 0.16), inset 0 1px 0 var(--card-specular);
+      opacity: 0;
+      transform: translate3d(-50%, 8px, 0) scale(0.84);
+      transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sleep-bubble-pill.show {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+    @keyframes sleepIntPop {
+      0% { transform: translate3d(-50%, 0, 0) scale(1); }
+      45% { transform: translate3d(-50%, -2px, 0) scale(1.08); }
+      100% { transform: translate3d(-50%, 0, 0) scale(1); }
+    }
+    .sleep-bubble-pill.show.int-pop {
+      animation: sleepIntPop 0.20s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .sleep-step-btn {
       width: 38px;
@@ -2379,41 +2471,11 @@
       margin-bottom: 1px;
     }
     @media (hover: hover) and (pointer: fine) { .water-btn:hover .water-ico-top { color: var(--accent); } }
-    .sleep-mood-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent-soft-ink);
-      border: 1px solid var(--accent-soft-border);
-      white-space: nowrap;
-    }
-    .sleep-mood-badge.good { background: var(--good-bg); border-color: var(--good-border); color: var(--good-ink); }
-    .sleep-mood-badge.bad { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-ink); }
-    .sleep-mood-badge.deep { background: var(--ep-bg); border-color: var(--ep-border); color: var(--ep-ink); }
     .ledger-name-wrap {
       display: inline-flex;
       align-items: center;
       gap: 4px;
     }
-
-    /* v1.2.5 睡眠周均差值 & 吃饭/饮品「同昨日」微按钮 */
-    .sleep-avg-pill {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--surface-soft);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      white-space: nowrap;
-    }
-    .sleep-avg-pill.good { background: var(--good-bg); border-color: var(--good-border); color: var(--good-ink); }
-    .sleep-avg-pill.bad { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-ink); }
 
     .same-yest-btn {
       border: 1px dashed var(--border-strong);
@@ -3385,38 +3447,7 @@
       margin-bottom: 10px;
     }
 
-    /* v1.3.5 方案 A：21:30~23:59「已上床 · 记入今夜」轻胶囊 */
-    .tonight-pill-btn {
-      border: 1px dashed var(--accent-soft-border);
-      background: color-mix(in srgb, var(--accent-soft) 78%, var(--surface));
-      color: var(--accent-soft-ink);
-      border-radius: 999px;
-      padding: 3px 9px;
-      min-height: 26px;
-      font-size: 11px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-      transition: all 0.14s ease;
-    }
-    .tonight-pill-btn.is-flight-tone {
-      border-color: var(--flight-border);
-      background: color-mix(in srgb, var(--flight-bg) 82%, var(--surface));
-      color: var(--flight-ink);
-    }
-    .tonight-pill-btn.is-active {
-      border-style: solid;
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-ink);
-    }
-    .tonight-pill-btn.is-flight-tone.is-active {
-      background: var(--flight-active-bg);
-      border-color: var(--flight-active-bg);
-      color: var(--flight-active-ink);
-    }
+    /* v1.4.0 已清理废弃 A15 旧今夜按钮样式，保留卡内归属切换 */
     .day-cell.is-tonight:not(.selected) {
       border-style: dashed;
       border-color: var(--accent-soft-border);
@@ -3999,6 +4030,104 @@
       color: var(--ep-ink);
     }
 
+    /* v1.4.0 磁贴长按液态玻璃秒记条 & 下拉吸回提示 */
+    .pull-tile-hint {
+      position: fixed;
+      top: calc(54px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translate3d(-50%, -8px, 0) scale(0.92);
+      z-index: 78;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-dock);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.14s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .pull-tile-hint.show {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+    .pull-tile-hint.ready {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .tile-quick-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 81;
+      background: rgba(8, 20, 26, 0.16);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+    .tile-quick-pop {
+      position: fixed;
+      z-index: 82;
+      padding: 6px;
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(24px) saturate(200%);
+      -webkit-backdrop-filter: blur(24px) saturate(200%);
+      border: 1px solid color-mix(in srgb, var(--border-strong) 84%, transparent);
+      box-shadow: 0 14px 36px rgba(8, 24, 34, 0.22), inset 0 1px 0 var(--dock-hairline);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      max-width: calc(100vw - 24px);
+      animation: undoBreathIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+      touch-action: none;
+    }
+    .tqp-btn {
+      border: 1px solid transparent;
+      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 8px 11px;
+      min-height: 38px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .tqp-btn .tqp-sub { font-size: 10px; font-weight: 500; opacity: 0.72; }
+    .tqp-btn.hovered, .tqp-btn:active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      transform: scale(1.06);
+    }
+    .tqp-btn.hovered .tqp-sub { opacity: 0.88; }
+    .tqp-dot-btn {
+      padding: 7px 9px;
+      min-width: 48px;
+      gap: 4px;
+    }
+    .tqp-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      transition: transform 0.14s ease;
+    }
+    .tqp-dot.t5, .tqp-dot.t4 { background: var(--good-ink); }
+    .tqp-dot.t3 { background: var(--accent-mid); }
+    .tqp-dot.t2, .tqp-dot.t1 { background: var(--bad-ink); }
+    .tqp-btn.hovered .tqp-dot { transform: scale(1.25); box-shadow: 0 0 0 2px var(--surface); }
+
     /* 隐藏物理微震动桥接节点 */
     .sr-only {
       position: fixed;
@@ -4040,7 +4169,7 @@
       </div>
       <div id="top-right-wrap" class="top-right">
         <span id="top-status" class="meta" style="font-size:11.5px;"></span>
-        <button id="btn-top-undo" type="button" class="top-undo-btn hidden" title="撤回上一步记录操作 (Ctrl+Z)" aria-label="撤回上一步"><span id="ico-top-undo"></span><span>撤回</span></button>
+        <button id="btn-top-undo" type="button" class="top-undo-btn hidden" title="撤回上一步记录操作 (Ctrl+Z)" aria-label="撤回上一步"></button>
         <button id="btn-top-cloud" type="button" class="top-cloud-btn unconfigured" title="GitHub 秘密链接备份" aria-label="GitHub 秘密链接备份">
           <span id="ico-top-cloud"></span>
           <span id="top-cloud-dot" class="cloud-badge-dot hidden"></span>
@@ -4145,7 +4274,6 @@
                   <button type="button" class="seg-cap active" data-sscope="morning">昨晚醒来</button>
                   <button type="button" class="seg-cap" data-sscope="tonight">今晚准备睡</button>
                 </div>
-                <span id="sleep-mood-badge" class="sleep-mood-badge hidden"></span>
                 <span id="sleep-hours-val" class="sleep-val">未记录</span>
                 <button id="btn-sleep-clear" type="button" class="btn btn-sm hidden" style="min-height:26px;padding:2px 9px;font-size:11.5px;">清除</button>
               </div>
@@ -4166,7 +4294,10 @@
               <div class="block">
                 <div class="sleep-control-row">
                   <button id="btn-sleep-dec" type="button" class="sleep-step-btn" aria-label="减少0.5小时">-0.5</button>
-                  <input id="sleep-slider" type="range" min="3" max="12" step="0.1" value="7.5" class="sleep-range" />
+                  <div class="sleep-slider-wrap">
+                    <div id="sleep-bubble-track" class="sleep-bubble-track" aria-hidden="true"><span id="sleep-bubble-pill" class="sleep-bubble-pill">7.5 h</span></div>
+                    <input id="sleep-slider" type="range" min="3" max="12" step="0.1" value="7.5" class="sleep-range" />
+                  </div>
                   <button id="btn-sleep-inc" type="button" class="sleep-step-btn" aria-label="增加0.5小时">+0.5</button>
                 </div>
                 <div id="sleep-ticks" class="tick-ruler"></div>
@@ -4807,6 +4938,13 @@
         <div class="card">
           <div class="card-head"><h3 class="card-title">模块显示开关</h3><span class="meta">点按启用或隐藏</span></div>
           <div id="cfg-mod-toggles" class="pill-row"></div>
+          <label class="switch-row" for="chk-card-pager" style="margin-top:10px;padding:8px 11px;min-height:40px;">
+            <div>
+              <div style="font-size:12.5px;font-weight:600;">单卡底部显示「上一项 / 下一项」翻页栏</div>
+              <div class="meta" style="font-size:11px;">默认隐藏保持界面呼吸感，支持下拉回磁贴或横滑切卡</div>
+            </div>
+            <span class="switch switch-sm"><input id="chk-card-pager" type="checkbox" /><span class="switch-track"></span></span>
+          </label>
         </div>
         <div class="card">
           <div class="card-head">
@@ -5361,6 +5499,9 @@
     </nav>
   </div>
 
+  <div id="pull-tile-hint" class="pull-tile-hint" aria-hidden="true">下拉回到磁贴</div>
+  <div id="tile-quick-mask" class="tile-quick-mask hidden" aria-hidden="true"></div>
+  <div id="tile-quick-pop" class="tile-quick-pop hidden" role="menu" aria-label="磁贴快捷秒记"></div>
   <div id="swipe-edge-hint" class="swipe-edge-hint" aria-hidden="true"></div>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   <label id="haptic-trigger" class="sr-only" aria-hidden="true"><input type="checkbox" switch tabindex="-1" aria-hidden="true" /></label>
@@ -7260,6 +7401,7 @@
           modules: { sleep: true, food: true, drinks: true, exercise: true, status: true, flight: true },
           targetSleep: 7.5,
           targetMl: 1800,
+          showCardPager: false,
           waterMl: { small: 200, large: 350, bottle: 500 },
           drinkPresets: [
             { id: 'dp1', name: '大杯白水', cat: '白水', ml: 500, sugar: '', caf: false },
@@ -8092,11 +8234,40 @@
       }
 
       // 统一打开任意弹层：自动归零内部滚位 + 压入浏览器返回栈（边缘右滑优雅退层不退 App）
+      let sheetDepthClearTimer = null;
+      function syncSheetDepthState() {
+        const mainEl = document.querySelector('.app-main');
+        if (!mainEl) return;
+        const open = isAnyOverlayOpen();
+        const isMobile = window.innerWidth < 768 && !motionReduced();
+        if (open && isMobile) {
+          clearTimeout(sheetDepthClearTimer);
+          if (!document.body.classList.contains('sheet-depth-on')) {
+            const oy = Math.round((window.scrollY || 0) + window.innerHeight * 0.5);
+            mainEl.style.transformOrigin = `50% ${oy}px`;
+            mainEl.style.transition = '';
+            mainEl.style.transform = '';
+            document.body.classList.add('sheet-depth-on');
+          }
+        } else {
+          document.body.classList.remove('sheet-depth-on');
+          mainEl.style.transition = '';
+          mainEl.style.transform = '';
+          clearTimeout(sheetDepthClearTimer);
+          sheetDepthClearTimer = setTimeout(() => {
+            if (!document.body.classList.contains('sheet-depth-on')) {
+              mainEl.style.transformOrigin = '';
+            }
+          }, 270);
+        }
+      }
+
       function openOverlaySheet(maskId, historyTag) {
         const mask = document.getElementById(maskId);
         if (!mask) return;
         const wasHidden = mask.classList.contains('hidden');
         mask.classList.remove('hidden');
+        syncSheetDepthState();
         const panel = mask.querySelector('.sheet-box, .taste-shell');
         if (panel) panel.scrollTop = 0;
         const sc = mask.querySelector('.sheet-scroll, .taste-body');
@@ -8132,6 +8303,7 @@
           const el = document.getElementById(item.id);
           if (el && !el.classList.contains('hidden')) {
             item.fn();
+            syncSheetDepthState();
             return true;
           }
         }
@@ -8149,9 +8321,12 @@
           const pm = document.getElementById('phase-sheet-mask');
           if (pm) pm.classList.add('hidden');
         }
+        closeTileQuickPop();
+        syncSheetDepthState();
       }
 
       function closeTopLayer() {
+        if (closeTileQuickPop()) return true;
         if (closeAnyOverlaySheet()) return true;
         if (ui.tab === 'today') {
           if (ui.focusMod !== 'tiles') { setFocusModule('tiles'); return true; }
@@ -8223,7 +8398,11 @@
       function updateNightGlow() {
         const now = new Date();
         const mins = now.getHours() * 60 + now.getMinutes();
-        const isNight = mins >= (22 * 60 + 30) || mins < (4 * 60);
+        const isMorning = mins >= (5 * 60 + 30) && mins < (11 * 60);
+        const isEvening = mins >= (17 * 60 + 30) && mins < (22 * 60);
+        const isNight = mins >= (22 * 60) || mins < (5 * 60 + 30);
+        document.body.classList.toggle('day-morning', isMorning);
+        document.body.classList.toggle('day-evening', isEvening);
         document.body.classList.toggle('night-soft-glow', isNight);
       }
 
@@ -8268,6 +8447,7 @@
       let lastKnownToday = todayKey();
       let lastEditedMod = null;
       let lastDrinksWaveByDate = {};
+      let lastDrinksMlByDate = {};
       let justSelectedFlightMode = '';
       let lastAppliedIconTheme = '';
       const tKey = lastKnownToday;
@@ -8429,18 +8609,44 @@
       const undoStack = [];
       const MAX_UNDO_STEPS = 25;
 
-      function updateUndoButtonUI() {
+      let undoVisibleTimer = null;
+      let undoBtnVisible = false;
+
+      function updateUndoButtonUI(revealNow = false) {
         const btn = document.getElementById('btn-top-undo');
-        const wrap = document.getElementById('top-right-wrap');
         const hasUndo = undoStack.length > 0 && !isDemoSandbox();
+        if (!hasUndo) {
+          clearTimeout(undoVisibleTimer);
+          undoBtnVisible = false;
+          if (btn) {
+            btn.classList.add('hidden');
+            btn.classList.remove('undo-enter');
+          }
+          return;
+        }
+        if (revealNow) {
+          undoBtnVisible = true;
+          clearTimeout(undoVisibleTimer);
+          undoVisibleTimer = setTimeout(() => {
+            undoBtnVisible = false;
+            const b = document.getElementById('btn-top-undo');
+            if (b) { b.classList.add('hidden'); b.classList.remove('undo-enter'); }
+          }, 12000);
+        }
         if (btn) {
-          btn.classList.toggle('hidden', !hasUndo);
-          if (hasUndo) {
+          const wasHidden = btn.classList.contains('hidden');
+          const show = hasUndo && undoBtnVisible;
+          btn.classList.toggle('hidden', !show);
+          if (show) {
             const top = undoStack[undoStack.length - 1];
             btn.title = `撤回：${top.label || '上一步'}（剩余 ${undoStack.length} 步 · Ctrl+Z）`;
+            if (wasHidden && !motionReduced()) {
+              btn.classList.remove('undo-enter');
+              void btn.offsetWidth;
+              btn.classList.add('undo-enter');
+            }
           }
         }
-        if (wrap) wrap.classList.toggle('has-undo', hasUndo);
       }
 
       function pushUndoSnapshot(label = '上一步修改') {
@@ -8450,7 +8656,7 @@
           if (undoStack.length && undoStack[undoStack.length - 1].snap === snap) return;
           undoStack.push({ snap, label, ts: Date.now() });
           if (undoStack.length > MAX_UNDO_STEPS) undoStack.shift();
-          updateUndoButtonUI();
+          updateUndoButtonUI(true);
         } catch (e) { /* ignore */ }
       }
 
@@ -8465,11 +8671,11 @@
           if (ui.tab === 'today') renderToday();
           else if (ui.tab === 'review') renderReview();
           else if (ui.tab === 'profile') renderProfile();
-          updateUndoButtonUI();
+          updateUndoButtonUI(undoStack.length > 0);
           triggerHaptic();
           toast(`已撤回：${item.label}`);
         } catch (e) {
-          updateUndoButtonUI();
+          updateUndoButtonUI(false);
           toast('撤回失败');
         }
       }
@@ -10075,7 +10281,7 @@
         if (modHint) lastEditedMod = modHint;
         else if (ui.focusMod && ui.focusMod !== 'tiles' && ui.focusMod !== 'overview') lastEditedMod = ui.focusMod;
         const savedOk = saveState();
-        updateUndoButtonUI();
+        updateUndoButtonUI(Boolean(preStateJson));
         return savedOk;
       }
 
@@ -10340,7 +10546,7 @@
             ? `${recentMin < 1 ? '刚刚' : recentMin + ' 分钟前'}记了 ${lastIt.ml} ml`
             : (lastIt ? `${lastIt.name} ${lastIt.ml}ml` : '饮液流水');
           return `
-            ${(waveScale > 0 || initScale > 0) ? `<div class="tile-ambient-liquid" data-target-s="${waveScale}" style="transform:scaleY(${initScale});"><svg class="tile-liquid-wave" viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5 Q 30 0, 60 4 T 120 4 L 120 8 L 0 8 Z"/></svg></div>` : ''}
+            ${(waveScale > 0 || initScale > 0) ? `<div class="tile-ambient-liquid" data-target-s="${waveScale}" style="transform:scaleY(${initScale});"><svg class="tile-liquid-wave" viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5 Q 30 0, 60 4 T 120 4 L 120 8 L 0 8 Z"/></svg><span class="liq-bubble b1" aria-hidden="true"></span><span class="liq-bubble b2" aria-hidden="true"></span></div>` : ''}
             <div class="tile-content">
               <div class="tile-head">
                 <span class="tile-label">饮品</span>
@@ -10559,7 +10765,8 @@
         }
       }
 
-      function setFocusModule(nextMode, sourceEl = null, slideDir = 0) {
+      function setFocusModule(nextMode, sourceEl = null, slideDir = 0, customFirstRect = null) {
+        closeTileQuickPop();
         clearPendingFlipStyles();
         const prevMode = ui.focusMod;
         if (prevMode === nextMode) return;
@@ -10576,14 +10783,24 @@
           if (pIdx !== -1 && nIdx !== -1 && pIdx !== nIdx) resolvedDir = nIdx > pIdx ? 1 : -1;
         }
 
-        // 1. 切换前一次性读取源矩形（正向：点击磁贴；反向：当前展开单卡）
-        let firstRect = null;
-        if (openingFromTiles) {
+        // 1. 切换前一次性读取源矩形（支持 Pull-to-Tile 松手瞬间精确位置接力）
+        let firstRect = customFirstRect || null;
+        if (!firstRect && openingFromTiles) {
           const tileEl = sourceEl || document.querySelector(`.bento-tile[data-mod="${nextMode}"]`);
           if (tileEl) firstRect = tileEl.getBoundingClientRect();
-        } else if (returningToTiles && prevMode !== 'overview') {
+        } else if (!firstRect && returningToTiles && prevMode !== 'overview') {
           const curCard = document.getElementById(`card-${prevMode}`);
           if (curCard) firstRect = curCard.getBoundingClientRect();
+        }
+        if (returningToTiles && prevMode !== 'overview') {
+          const prevCard = document.getElementById(`card-${prevMode}`);
+          if (prevCard) {
+            prevCard.style.transition = '';
+            prevCard.style.transform = '';
+            prevCard.style.transformOrigin = '';
+            prevCard.style.borderRadius = '';
+            prevCard.style.opacity = '';
+          }
         }
 
         ui.focusMod = nextMode;
@@ -10614,25 +10831,25 @@
         // 持久复用未改动的磁贴与日期条 DOM，把动画前主线程开销压缩至 < 1ms
         renderToday({ skipDateBar: true });
 
-        // 2. 正向空间 FLIP 展开（磁贴从精确原位舒展变形成卡片 + 顶底工具条呼吸浮入）
+        // 2. 正向空间 FLIP 展开（255ms 近临界阻尼 + 次要滚动错峰 1 帧，杜绝起步撞帧）
         if (openingFromTiles) {
           pushNavHistory('today-' + nextMode);
-          centerActiveQuickPill();
+          requestAnimationFrame(() => centerActiveQuickPill());
 
           const navBar = document.getElementById('expanded-nav-bar');
           if (navBar && !navBar.classList.contains('hidden')) {
             runMotion(navBar, [
               { opacity: 0, transform: 'translate3d(0, -10px, 0)' },
               { opacity: 1, transform: 'translate3d(0, 0, 0)' }
-            ], { duration: 280 });
+            ], { duration: 245 });
           }
 
           const nextBar = document.getElementById('card-next-bar');
           if (nextBar && !nextBar.classList.contains('hidden')) {
             runMotion(nextBar, [
-              { opacity: 0, transform: 'translate3d(0, 12px, 0)' },
+              { opacity: 0, transform: 'translate3d(0, 10px, 0)' },
               { opacity: 1, transform: 'translate3d(0, 0, 0)' }
-            ], { duration: 300, delay: 40 });
+            ], { duration: 255, delay: 24 });
           }
 
           const targetEl = nextMode === 'overview'
@@ -10650,7 +10867,7 @@
                 const anim = runMotion(targetEl, [
                   { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(0.935)`, opacity: 0.28 },
                   { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 }
-                ], { duration: 285 });
+                ], { duration: 255 });
                 if (anim) {
                   anim.onfinish = () => {
                     targetEl.style.transformOrigin = '';
@@ -10658,15 +10875,15 @@
                     activeMotionAnims = activeMotionAnims.filter((a) => a !== anim);
                   };
                 }
-                flipAnimTimer = setTimeout(clearPendingFlipStyles, 320);
+                flipAnimTimer = setTimeout(clearPendingFlipStyles, 285);
                 return;
               }
             }
             runMotion(targetEl, [
               { transform: 'translate3d(0, 14px, 0) scale(0.97)', opacity: 0.28 },
               { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 }
-            ], { duration: 280 });
-            flipAnimTimer = setTimeout(clearPendingFlipStyles, 310);
+            ], { duration: 255 });
+            flipAnimTimer = setTimeout(clearPendingFlipStyles, 285);
           }
           return;
         }
@@ -10820,6 +11037,12 @@
             tile.dataset.mod = m.key;
             tile.setAttribute('role', 'listitem');
             tile.addEventListener('click', (ev) => {
+              if (suppressNextTileClick) {
+                suppressNextTileClick = false;
+                ev.preventDefault();
+                ev.stopPropagation();
+                return;
+              }
               if (m.key === 'drinks' && ev.target && ev.target.closest('[data-quick-drink]')) {
                 ev.stopPropagation();
                 if (ui.date !== todayKey()) { openTodayMode('drinks', tile); return; }
@@ -10844,16 +11067,211 @@
           }
         });
 
-        // 饮品液面 GPU scaleY 零重排平滑涨落
+        // v1.4.0 饮品液面 GPU scaleY 涨落 + 注水荡漾波纹 & 2 颗微气泡 + 220ms 弹簧滚字
         const liqEl = grid.querySelector('.tile-ambient-liquid');
         const curMl = totalMl(rec.drinks?.items || []);
-        const targetScale = curMl > 0 ? Math.max(0.2, Math.min(1, Number((curMl / 2200).toFixed(3)))) : 0;
+        const prevMl = lastDrinksMlByDate[ui.date];
+        const didPour = prevMl !== undefined && curMl > prevMl && !motionReduced();
+        const tMl = getTargetMl();
+        const maxMlScale = Math.round(tMl * 1.25);
+        const targetScale = curMl > 0 ? Math.max(0.2, Math.min(1, Number((curMl / Math.max(2000, maxMlScale)).toFixed(3)))) : 0;
         if (liqEl && liqEl.dataset.targetS !== undefined && liqEl.style.transform !== `scaleY(${liqEl.dataset.targetS})`) {
           requestAnimationFrame(() => {
             liqEl.style.transform = `scaleY(${liqEl.dataset.targetS})`;
+            if (didPour) {
+              liqEl.classList.remove('is-pouring');
+              void liqEl.offsetWidth;
+              liqEl.classList.add('is-pouring');
+              setTimeout(() => liqEl.classList.remove('is-pouring'), 740);
+            }
+          });
+        } else if (liqEl && didPour) {
+          requestAnimationFrame(() => {
+            liqEl.classList.remove('is-pouring');
+            void liqEl.offsetWidth;
+            liqEl.classList.add('is-pouring');
+            setTimeout(() => liqEl.classList.remove('is-pouring'), 740);
           });
         }
+        if (didPour) {
+          const drinkTile = grid.querySelector('.bento-tile[data-mod="drinks"]');
+          const numEl = drinkTile && drinkTile.querySelector('.tile-num');
+          const unitEl = drinkTile && drinkTile.querySelector('.tile-unit');
+          if (numEl && unitEl) {
+            const startT = performance.now();
+            const durMs = 220;
+            const fromMl = prevMl;
+            const toMl = curMl;
+            const stepRoll = (nowT) => {
+              const p = Math.min(1, (nowT - startT) / durMs);
+              const ease = 1 - Math.pow(1 - p, 3);
+              const val = Math.round(fromMl + (toMl - fromMl) * ease);
+              numEl.textContent = val >= 1000 ? (val / 1000).toFixed(2) : String(val);
+              unitEl.textContent = val >= 1000 ? 'L' : 'ml';
+              if (p < 1) requestAnimationFrame(stepRoll);
+            };
+            requestAnimationFrame(stepRoll);
+          }
+        }
         lastDrinksWaveByDate[ui.date] = targetScale;
+        lastDrinksMlByDate[ui.date] = curMl;
+      }
+
+      // v1.4.0 磁贴长按浮出半透秒记条（饮品 / 状态 / 睡眠 · 零进卡 2 秒打卡）
+      let tileQuickOpen = false;
+      let tileQuickLiftedEl = null;
+      let suppressNextTileClick = false;
+      let tileQuickActions = [];
+
+      function closeTileQuickPop() {
+        const pop = document.getElementById('tile-quick-pop');
+        const mask = document.getElementById('tile-quick-mask');
+        const wasOpen = tileQuickOpen || (pop && !pop.classList.contains('hidden'));
+        tileQuickOpen = false;
+        tileQuickActions = [];
+        if (pop) { pop.classList.add('hidden'); pop.innerHTML = ''; }
+        if (mask) mask.classList.add('hidden');
+        if (tileQuickLiftedEl) {
+          tileQuickLiftedEl.classList.remove('tile-lifting');
+          tileQuickLiftedEl = null;
+        }
+        return wasOpen;
+      }
+
+      function openTileQuickPop(modKey, tileEl) {
+        if (!tileEl || isDemoSandbox() || ui.date > todayKey()) return false;
+        const pop = document.getElementById('tile-quick-pop');
+        const mask = document.getElementById('tile-quick-mask');
+        if (!pop || !mask) return false;
+        const rec = getRec(ui.date);
+        const isToday = ui.date === todayKey();
+        const actions = [];
+
+        if (modKey === 'drinks') {
+          const presets = state.settings.drinkPresets || [];
+          const seen = new Set();
+          const pushCup = (cup) => {
+            if (!cup || actions.length >= 3) return;
+            const k = `${cup.name}|${cup.ml}`;
+            if (seen.has(k)) return;
+            seen.add(k);
+            actions.push({
+              label: cup.name.slice(0, 5),
+              sub: `+${cup.ml}ml`,
+              run: () => quickLogDrinkItem(cup, ui.date, true)
+            });
+          };
+          if (presets[0]) pushCup(presets[0]);
+          if (presets[1]) pushCup(presets[1]);
+          pushCup({ name: '一整瓶水', cat: '白水', ml: state.settings.waterMl.bottle || 500, sugar: '', caf: false });
+          if (presets[2]) pushCup(presets[2]);
+        } else if (modKey === 'status') {
+          const shortLabels = ['崩了', '有点虚', '一般', '在线', '满血'];
+          STATUS_TIERS.forEach((t, idx) => {
+            actions.push({
+              isDot: true,
+              dotCls: t.dot,
+              label: shortLabels[idx] || t.label,
+              active: rec.status.tier === t.label,
+              run: () => {
+                const nowStr = new Date().toTimeString().slice(0, 5);
+                const saved = mutateRec(ui.date, (r) => {
+                  r.status.tier = t.label;
+                  if (ui.date === todayKey()) {
+                    if (!Array.isArray(r.status.timeline)) r.status.timeline = [];
+                    const last = r.status.timeline[r.status.timeline.length - 1];
+                    if (!last || last.tier !== t.label) {
+                      r.status.timeline.push({ time: nowStr, tier: t.label, val: t.val });
+                      if (r.status.timeline.length > 6) r.status.timeline = r.status.timeline.slice(-6);
+                    }
+                  }
+                }, 'status', { undoLabel: `状态：${t.label}` });
+                triggerHaptic();
+                renderToday({ skipDateBar: true });
+                if (saved) toast(`已记状态：${t.label}`);
+              }
+            });
+          });
+        } else if (modKey === 'sleep') {
+          const targetH = getTargetSleep();
+          actions.push({
+            label: '昨晚睡够',
+            sub: `${targetH.toFixed(1)}h`,
+            run: () => {
+              const saved = mutateRec(ui.date, (r) => { r.sleep.hours = targetH; }, 'sleep', { undoLabel: `睡眠 ${targetH.toFixed(1)}h` });
+              triggerHaptic();
+              renderToday({ skipDateBar: true });
+              if (saved) toast(`已记昨晚睡眠 ${targetH.toFixed(1)}h`);
+            }
+          });
+          actions.push({
+            label: '刚醒一般',
+            sub: '体感',
+            run: () => {
+              const saved = mutateRec(ui.date, (r) => { r.sleep.wake = '一般'; }, 'sleep', { undoLabel: '醒来感受：一般' });
+              triggerHaptic();
+              renderToday({ skipDateBar: true });
+              if (saved) toast('已记醒来感受：一般');
+            }
+          });
+          if (isToday) {
+            const curHm = `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`;
+            const tonDk = addDays(todayKey(), 1);
+            actions.push({
+              label: '准备睡了',
+              sub: curHm,
+              run: () => {
+                const saved = mutateRec(tonDk, (r) => { r.sleep.bedtime = curHm; }, 'sleep', { allowTonight: true, undoLabel: `今晚入睡 ${curHm}` });
+                triggerHaptic();
+                renderToday({ skipDateBar: true });
+                if (saved) toast(`已记今晚入睡 ${curHm}（连到明早）`);
+              }
+            });
+          }
+        } else {
+          return false;
+        }
+
+        if (!actions.length) return false;
+        closeTileQuickPop();
+        tileQuickActions = actions;
+        tileQuickOpen = true;
+        tileQuickLiftedEl = tileEl;
+        tileEl.classList.add('tile-lifting');
+
+        pop.innerHTML = '';
+        actions.forEach((act, idx) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.dataset.tqpIdx = String(idx);
+          b.className = 'tqp-btn' + (act.isDot ? ' tqp-dot-btn' : '') + (act.active ? ' hovered' : '');
+          if (act.isDot) {
+            b.innerHTML = `<span class="tqp-dot ${act.dotCls}"></span><span>${escHtml(act.label)}</span>`;
+          } else {
+            b.innerHTML = `<span>${escHtml(act.label)}</span>${act.sub ? `<span class="tqp-sub">${escHtml(act.sub)}</span>` : ''}`;
+          }
+          b.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const fn = act.run;
+            closeTileQuickPop();
+            if (typeof fn === 'function') fn();
+          });
+          pop.appendChild(b);
+        });
+
+        mask.classList.remove('hidden');
+        pop.classList.remove('hidden');
+
+        const tr = tileEl.getBoundingClientRect();
+        const pr = pop.getBoundingClientRect();
+        const vw = window.innerWidth;
+        let left = tr.left + tr.width / 2 - pr.width / 2;
+        left = Math.max(12, Math.min(vw - pr.width - 12, left));
+        let top = tr.top - pr.height - 10;
+        if (top < 54) top = Math.min(window.innerHeight - pr.height - 84, tr.bottom + 10);
+        pop.style.left = `${Math.round(left)}px`;
+        pop.style.top = `${Math.round(top)}px`;
+        return true;
       }
 
       function renderToday(opts = null) {
@@ -10924,10 +11342,11 @@
           });
         }
 
-        // 单卡底部「上一项 / 下一项」对称流转条（不与顶栏「返回」重复）
+        // v1.4.0 默认隐藏单卡底部翻页栏保持呼吸感（可在设置页开关恢复）
         const nextBar = document.getElementById('card-next-bar');
-        nextBar.classList.toggle('hidden', !isSingle);
-        if (isSingle) {
+        const showPager = Boolean(isSingle && state.settings.showCardPager === true);
+        nextBar.classList.toggle('hidden', !showPager);
+        if (showPager) {
           const enabled = getEnabledModules().filter((m) => !(stealthMode && m.isFlight));
           const curIdx = enabled.findIndex((m) => m.key === ui.focusMod);
           const prevMod = enabled.length > 1 ? enabled[(curIdx - 1 + enabled.length) % enabled.length] : null;
@@ -11115,13 +11534,6 @@
         nav.scrollLeft = prevScroll;
       }
 
-      function updateSleepMoodBadge(hrs) {
-        // v1.3.5 纠偏：取消“7-9h 自动贴睡得香”主观标签，避免与用户勾选“很累/没睡醒”冲突；体感完全尊重用户手选
-        const el = document.getElementById('sleep-mood-badge');
-        if (!el) return;
-        el.classList.add('hidden');
-      }
-
       function renderSleep(rec) {
         const curToday = todayKey();
         const isToday = ui.date === curToday;
@@ -11178,7 +11590,7 @@
           const canClear = hrs !== null || Boolean(targetRec.sleep.wakeTime);
           if (clearBtn) clearBtn.classList.toggle('hidden', !canClear);
         }
-        updateSleepMoodBadge(inTonight ? null : hrs);
+        // v1.4.0 已清理 A03 旧睡眠自动评分徽章
 
         const calcInfo = (!inTonight) ? calcSleepDuration(targetRec.sleep.bedtime, targetRec.sleep.wakeTime) : null;
         const cmpEl = document.getElementById('sleep-compare-strip');
@@ -15419,7 +15831,7 @@
         // 底部角标
         ctx.fillStyle = C.muted;
         ctx.font = `600 14px ${fontBase}`;
-        const footTxt = `Generated locally by Loody v1.3.9-fix3 · ${todayKey()}`;
+        const footTxt = `Generated locally by Loody v1.4.0 · ${todayKey()}`;
         ctx.fillText(footTxt, (W - ctx.measureText(footTxt).width) / 2, totalH - 28);
 
         const fname = `loody-brief-${a.start.replace(/-/g, '')}-${a.end.replace(/-/g, '')}.png`;
@@ -15789,7 +16201,7 @@
         const fw = ws.length >= 2 ? ws[0] : null;
         const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
         const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasEffectiveLog(state.records[k])).length;
-        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.3.9-fix3';
+        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.4.0';
         document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
         document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
         const hubBkSub = document.getElementById('hub-backup-sub');
@@ -15967,6 +16379,8 @@
         });
         document.getElementById('np-add-form').classList.toggle('hidden', !ui.npFormOpen);
         document.getElementById('btn-toggle-np-form').textContent = ui.npFormOpen ? '收起' : '+ 新增';
+        const pagerChk = document.getElementById('chk-card-pager');
+        if (pagerChk) pagerChk.checked = state.settings.showCardPager === true;
         document.getElementById('cfg-tag-form').classList.toggle('hidden', !ui.tagFormOpen);
         document.getElementById('btn-toggle-tag-form').textContent = ui.tagFormOpen ? '收起' : '+ 新增';
       }
@@ -16259,7 +16673,7 @@
       function exportJsonBackup() {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.3.9-fix3-${todayKey().replace(/-/g, '')}.json`;
+        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.4.0-${todayKey().replace(/-/g, '')}.json`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         toast('已导出 JSON 备份');
       }
@@ -16410,7 +16824,7 @@
         document.getElementById('ico-sheet-phase').innerHTML = ico('flag');
         document.getElementById('ico-sync-modal').innerHTML = ico('cloud');
         document.getElementById('btn-gh-eye').innerHTML = ico('eye', 'ico-sm');
-        document.getElementById('ico-top-undo').innerHTML = ico('undo', 'ico-xs');
+        document.getElementById('btn-top-undo').innerHTML = ico('undo', 'ico-sm');
         document.getElementById('btn-sleep-exact-clear').innerHTML = ico('x', 'ico-xs');
         document.getElementById('btn-sleep-wake-clear').innerHTML = ico('x', 'ico-xs');
         document.getElementById('ico-top-cloud').innerHTML = ico('cloud', 'ico-sm');
@@ -16591,6 +17005,14 @@
             panel.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0)`;
             const fade = rawDy > 0 ? Math.max(0.08, 1 - rawDy / 340) : 1;
             mask.style.backgroundColor = `rgba(${baseRgb}, ${(baseAlpha * fade).toFixed(3)})`;
+            if (rawDy > 0 && document.body.classList.contains('sheet-depth-on')) {
+              const mainEl = document.querySelector('.app-main');
+              if (mainEl) {
+                const prog = Math.min(1, rawDy / 260);
+                mainEl.style.transition = 'none';
+                mainEl.style.transform = `scale(${(0.975 + prog * 0.025).toFixed(4)})`;
+              }
+            }
           }, { passive: false });
 
           const endDrag = (isCancel) => {
@@ -16600,20 +17022,30 @@
             dragging = false;
             if (!wasDragging) { dy = 0; vy = 0; return; }
             const shouldClose = !isCancel && (dy > 96 || (dy > 32 && vy > 0.45));
+            const mainEl = document.querySelector('.app-main');
             if (shouldClose) {
-              panel.style.transition = 'transform 0.18s cubic-bezier(0.32, 0.72, 0, 1)';
+              panel.style.transition = 'transform 0.20s cubic-bezier(0.32, 0.72, 0, 1)';
               panel.style.transform = 'translate3d(0, 100%, 0)';
               mask.style.backgroundColor = `rgba(${baseRgb}, 0)`;
+              if (mainEl) {
+                mainEl.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease';
+                mainEl.style.transform = 'scale(1)';
+              }
               setTimeout(() => {
                 onDismiss();
                 panel.style.transition = '';
                 panel.style.transform = '';
                 mask.style.backgroundColor = '';
-              }, 185);
+                syncSheetDepthState();
+              }, 205);
             } else {
               panel.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
               panel.style.transform = 'translate3d(0, 0, 0)';
               mask.style.backgroundColor = '';
+              if (mainEl && document.body.classList.contains('sheet-depth-on')) {
+                mainEl.style.transition = 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)';
+                mainEl.style.transform = '';
+              }
               setTimeout(() => { panel.style.transition = ''; panel.style.transform = ''; }, 250);
             }
             dy = 0; vy = 0;
@@ -16969,24 +17401,122 @@
           renderDateBar();
         });
 
-        // v1.3.8 单卡横滑升级：12px 锁定主方向、跟手可反悔、露下一项名字、边界阻尼且默认不循环滑进私密释放卡
+        // v1.4.0 全局弹窗景深自动哨兵（监听任意 .sheet-mask/.taste-mask 显隐变化，彻底杜绝残留）
+        if (typeof MutationObserver !== 'undefined') {
+          const depthObserver = new MutationObserver(() => syncSheetDepthState());
+          document.querySelectorAll('.sheet-mask, .taste-mask').forEach((mEl) => {
+            depthObserver.observe(mEl, { attributes: true, attributeFilter: ['class'] });
+          });
+        }
+
+        // v1.4.0 磁贴长按浮出液态玻璃秒记条（320ms + 8px 严苛防误触 + 滑选松手即记 / 轻点双容错 + Windows 右键直唤）
+        const tileGridEl = document.getElementById('bento-tiles');
+        const tileQuickMaskEl = document.getElementById('tile-quick-mask');
+        if (tileQuickMaskEl) {
+          tileQuickMaskEl.addEventListener('click', () => closeTileQuickPop());
+          tileQuickMaskEl.addEventListener('touchstart', () => closeTileQuickPop(), { passive: true });
+        }
+        if (tileGridEl) {
+          let lpTimer = null, lpStartX = 0, lpStartY = 0, lpTile = null, lpMod = '', lpActive = false, lpHoveredIdx = -1;
+          const clearLpTimer = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } };
+          const highlightTqpAtPoint = (cx, cy) => {
+            const pop = document.getElementById('tile-quick-pop');
+            if (!pop || pop.classList.contains('hidden')) return;
+            const hit = document.elementFromPoint(cx, cy);
+            const btn = hit && hit.closest('#tile-quick-pop .tqp-btn');
+            const nextIdx = btn ? Number(btn.dataset.tqpIdx) : -1;
+            if (nextIdx !== lpHoveredIdx) {
+              lpHoveredIdx = nextIdx;
+              if (nextIdx >= 0) triggerDragHaptic();
+              pop.querySelectorAll('.tqp-btn').forEach((el, i) => el.classList.toggle('hovered', i === nextIdx));
+            }
+          };
+
+          tileGridEl.addEventListener('touchstart', (e) => {
+            clearLpTimer(); lpActive = false; lpHoveredIdx = -1; lpTile = null; lpMod = '';
+            if (!e.touches || e.touches.length !== 1 || ui.focusMod !== 'tiles') return;
+            if (e.target && e.target.closest('[data-quick-drink]')) return;
+            const tile = e.target && e.target.closest('.bento-tile');
+            if (!tile) return;
+            const mk = tile.dataset.mod || '';
+            if (mk !== 'drinks' && mk !== 'status' && mk !== 'sleep') return;
+            lpTile = tile; lpMod = mk;
+            lpStartX = e.touches[0].clientX;
+            lpStartY = e.touches[0].clientY;
+            lpTimer = setTimeout(() => {
+              lpTimer = null;
+              if (!lpTile || ui.focusMod !== 'tiles') return;
+              if (openTileQuickPop(lpMod, lpTile)) {
+                lpActive = true;
+                suppressNextTileClick = true;
+                triggerHaptic();
+              }
+            }, 320);
+          }, { passive: true });
+
+          tileGridEl.addEventListener('touchmove', (e) => {
+            if (!e.touches || e.touches.length !== 1) return;
+            const cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+            if (lpTimer) {
+              if (Math.hypot(cx - lpStartX, cy - lpStartY) > 8) clearLpTimer();
+              return;
+            }
+            if (lpActive) {
+              if (e.cancelable) e.preventDefault();
+              highlightTqpAtPoint(cx, cy);
+            }
+          }, { passive: false });
+
+          const endTileLp = (cancelled) => {
+            clearLpTimer();
+            if (!lpActive) { lpTile = null; return; }
+            lpActive = false;
+            lpTile = null;
+            if (!cancelled && lpHoveredIdx >= 0 && tileQuickActions[lpHoveredIdx]) {
+              const fn = tileQuickActions[lpHoveredIdx].run;
+              closeTileQuickPop();
+              if (typeof fn === 'function') fn();
+            }
+            lpHoveredIdx = -1;
+            setTimeout(() => { suppressNextTileClick = false; }, 160);
+          };
+          tileGridEl.addEventListener('touchend', () => endTileLp(false), { passive: true });
+          tileGridEl.addEventListener('touchcancel', () => endTileLp(true), { passive: true });
+
+          // Windows / 桌面端右键磁贴直唤秒记条
+          tileGridEl.addEventListener('contextmenu', (e) => {
+            if (ui.focusMod !== 'tiles') return;
+            const tile = e.target && e.target.closest('.bento-tile');
+            if (!tile) return;
+            const mk = tile.dataset.mod || '';
+            if (mk !== 'drinks' && mk !== 'status' && mk !== 'sleep') return;
+            e.preventDefault();
+            openTileQuickPop(mk, tile);
+          });
+        }
+
+        // v1.4.0 单手回桌面与切卡统一触摸状态机（Pull-to-Tile 下拉吸回 + PWA 左边缘右滑返回 + 水平切卡，10~12px 严苛锁轴零打架）
         const bentoWrapEl = document.getElementById('bento-wrap');
         const swipeHintEl = document.getElementById('swipe-edge-hint');
+        const pullHintEl = document.getElementById('pull-tile-hint');
         if (bentoWrapEl) {
-          let swStartX = 0, swStartY = 0, swLastX = 0, swLastT = 0, swVx = 0, swDx = 0;
-          let swTracking = false, swAxis = '', swCard = null;
+          let swStartX = 0, swStartY = 0, swLastX = 0, swLastY = 0, swLastT = 0;
+          let swVx = 0, swVy = 0, swDx = 0, swDy = 0;
+          let swTracking = false, swMode = '', swCard = null, swCanPull = false, swPullReadyTicked = false;
           const getSwipeSeq = () => getEnabledModules().filter((m) => !m.isFlight);
+          const isStandalonePwa = () => Boolean((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true);
 
           bentoWrapEl.addEventListener('touchstart', (e) => {
-            swTracking = false; swAxis = ''; swDx = 0; swVx = 0; swCard = null;
+            swTracking = false; swMode = ''; swDx = 0; swDy = 0; swVx = 0; swVy = 0; swCard = null; swPullReadyTicked = false;
             if (!e.touches || e.touches.length !== 1) return;
-            if (ui.tab !== 'today' || ui.focusMod === 'tiles' || ui.focusMod === 'overview' || ui.focusMod === 'flight') return;
+            if (ui.tab !== 'today' || ui.focusMod === 'tiles' || ui.focusMod === 'overview') return;
             if (e.target && e.target.closest('input, textarea, select, .sleep-control-row, .tick-ruler, .expanded-pills')) return;
             swCard = document.getElementById(`card-${ui.focusMod}`);
             if (!swCard) return;
             swStartX = swLastX = e.touches[0].clientX;
-            swStartY = e.touches[0].clientY;
+            swStartY = swLastY = e.touches[0].clientY;
             swLastT = performance.now();
+            swCanPull = (window.scrollY || 0) <= 4;
             swTracking = true;
           }, { passive: true });
 
@@ -16996,79 +17526,179 @@
             const cy = e.touches[0].clientY;
             const rawDx = cx - swStartX;
             const rawDy = cy - swStartY;
-            if (!swAxis) {
-              if (Math.abs(rawDy) >= 11 && Math.abs(rawDy) >= Math.abs(rawDx)) {
-                swAxis = 'y'; swTracking = false; return;
-              }
-              if (Math.abs(rawDx) >= 12 && Math.abs(rawDx) > Math.abs(rawDy) * 1.15) {
-                swAxis = 'x';
+
+            if (!swMode) {
+              if (Math.abs(rawDy) >= 10 && Math.abs(rawDy) >= Math.abs(rawDx) * 1.05) {
+                if (rawDy > 0 && swCanPull && (window.scrollY || 0) <= 4) {
+                  swMode = 'pull';
+                  swCard.style.transformOrigin = 'top center';
+                } else {
+                  swMode = 'scroll';
+                  swTracking = false;
+                  return;
+                }
+              } else if (Math.abs(rawDx) >= 12 && Math.abs(rawDx) > Math.abs(rawDy) * 1.15) {
+                if (rawDx > 0 && swStartX <= 26 && (isStandalonePwa() || ui.focusMod === 'flight')) {
+                  swMode = 'edgeBack';
+                  swCard.style.transformOrigin = 'left center';
+                } else if (ui.focusMod !== 'flight') {
+                  swMode = 'x';
+                } else {
+                  swTracking = false;
+                  return;
+                }
               } else {
                 return;
               }
             }
-            if (swAxis !== 'x') return;
-            if (e.cancelable) e.preventDefault();
 
             const nowT = performance.now();
-            swVx = (cx - swLastX) / Math.max(1, nowT - swLastT);
-            swLastX = cx; swLastT = nowT;
+            const dt = Math.max(1, nowT - swLastT);
+            swVx = (cx - swLastX) / dt;
+            swVy = (cy - swLastY) / dt;
+            swLastX = cx; swLastY = cy; swLastT = nowT;
 
-            const seq = getSwipeSeq();
-            const idx = seq.findIndex((m) => m.key === ui.focusMod);
-            const dir = rawDx < 0 ? 1 : -1;
-            const target = (idx !== -1 && idx + dir >= 0 && idx + dir < seq.length) ? seq[idx + dir] : null;
+            if (swMode === 'pull') {
+              if (rawDy <= 0) {
+                swDy = 0;
+                swCard.style.transition = 'none';
+                swCard.style.transform = 'translate3d(0, 0, 0) scale(1)';
+                swCard.style.borderRadius = '';
+                swCard.style.opacity = '1';
+                if (pullHintEl) { pullHintEl.classList.remove('show', 'ready'); }
+                return;
+              }
+              if (e.cancelable) e.preventDefault();
+              swDy = rawDy;
+              const visualDy = Math.min(210, rawDy * 0.70);
+              const prog = Math.min(1, rawDy / 145);
+              const sc = 1 - prog * 0.085;
+              const rad = 16 + prog * 12;
+              swCard.style.transition = 'none';
+              swCard.style.transform = `translate3d(0, ${visualDy.toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
+              swCard.style.borderRadius = `${rad.toFixed(1)}px`;
+              swCard.style.opacity = `${(1 - prog * 0.14).toFixed(3)}`;
+              const isReady = rawDy >= 88;
+              if (isReady && !swPullReadyTicked) {
+                swPullReadyTicked = true;
+                triggerDragHaptic();
+              } else if (!isReady) {
+                swPullReadyTicked = false;
+              }
+              if (pullHintEl) {
+                pullHintEl.classList.toggle('show', rawDy > 22);
+                pullHintEl.classList.toggle('ready', isReady);
+                pullHintEl.textContent = isReady ? '松手吸回磁贴' : '下拉回到磁贴';
+              }
+              return;
+            }
 
-            const visualDx = target ? Math.max(-95, Math.min(95, rawDx * 0.42)) : Math.max(-28, Math.min(28, rawDx * 0.16));
-            swDx = rawDx;
-            swCard.style.transition = 'none';
-            swCard.style.transform = `translate3d(${visualDx.toFixed(1)}px, 0, 0)`;
+            if (swMode === 'edgeBack') {
+              if (e.cancelable) e.preventDefault();
+              swDx = Math.max(0, rawDx);
+              const vDx = Math.min(150, swDx * 0.56);
+              const p = Math.min(1, swDx / 140);
+              swCard.style.transition = 'none';
+              swCard.style.transform = `translate3d(${vDx.toFixed(1)}px, 0, 0) scale(${(1 - p * 0.04).toFixed(4)})`;
+              swCard.style.opacity = `${(1 - p * 0.18).toFixed(3)}`;
+              if (swipeHintEl) {
+                swipeHintEl.className = 'swipe-edge-hint show left';
+                swipeHintEl.textContent = swDx >= 72 ? '松手回磁贴' : '← 回到磁贴';
+              }
+              return;
+            }
 
-            if (swipeHintEl) {
-              if (target && Math.abs(rawDx) > 26) {
-                swipeHintEl.className = 'swipe-edge-hint show ' + (dir > 0 ? 'right' : 'left');
-                swipeHintEl.textContent = dir > 0 ? `${target.label} →` : `← ${target.label}`;
-              } else {
-                swipeHintEl.classList.remove('show');
+            if (swMode === 'x') {
+              if (e.cancelable) e.preventDefault();
+              const seq = getSwipeSeq();
+              const idx = seq.findIndex((m) => m.key === ui.focusMod);
+              const dir = rawDx < 0 ? 1 : -1;
+              const target = (idx !== -1 && idx + dir >= 0 && idx + dir < seq.length) ? seq[idx + dir] : null;
+              const visualDx = target ? Math.max(-95, Math.min(95, rawDx * 0.42)) : Math.max(-28, Math.min(28, rawDx * 0.16));
+              swDx = rawDx;
+              swCard.style.transition = 'none';
+              swCard.style.transform = `translate3d(${visualDx.toFixed(1)}px, 0, 0)`;
+              if (swipeHintEl) {
+                if (target && Math.abs(rawDx) > 26) {
+                  swipeHintEl.className = 'swipe-edge-hint show ' + (dir > 0 ? 'right' : 'left');
+                  swipeHintEl.textContent = dir > 0 ? `${target.label} →` : `← ${target.label}`;
+                } else {
+                  swipeHintEl.classList.remove('show');
+                }
               }
             }
           }, { passive: false });
 
-          const finishCardSwipe = (cancelled) => {
+          const finishCardGesture = (cancelled) => {
             if (!swTracking) return;
             const card = swCard;
-            const axis = swAxis;
-            const dx = swDx;
-            const vx = swVx;
-            swTracking = false; swAxis = ''; swCard = null; swDx = 0; swVx = 0;
+            const mode = swMode;
+            const dx = swDx, dy = swDy, vx = swVx, vy = swVy;
+            swTracking = false; swMode = ''; swCard = null; swDx = 0; swDy = 0; swVx = 0; swVy = 0; swPullReadyTicked = false;
             if (swipeHintEl) swipeHintEl.classList.remove('show');
-            if (!card || axis !== 'x') return;
+            if (pullHintEl) pullHintEl.classList.remove('show', 'ready');
+            if (!card || !mode || mode === 'scroll') return;
 
-            const seq = getSwipeSeq();
-            const idx = seq.findIndex((m) => m.key === ui.focusMod);
-            const dir = dx < 0 ? 1 : -1;
-            const target = (idx !== -1 && idx + dir >= 0 && idx + dir < seq.length) ? seq[idx + dir] : null;
-            const commit = !cancelled && Boolean(target) && (Math.abs(dx) > 68 || (Math.abs(dx) > 28 && Math.abs(vx) > 0.38 && ((dx < 0 && vx < 0) || (dx > 0 && vx > 0))));
+            if (mode === 'pull') {
+              const commitPull = !cancelled && (dy >= 88 || (dy >= 40 && vy > 0.45));
+              if (commitPull) {
+                const draggedRect = card.getBoundingClientRect();
+                triggerHaptic();
+                setFocusModule('tiles', null, 0, draggedRect);
+              } else {
+                card.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.24s ease, opacity 0.22s ease';
+                card.style.transform = 'translate3d(0, 0, 0) scale(1)';
+                card.style.borderRadius = '';
+                card.style.opacity = '1';
+                setTimeout(() => {
+                  card.style.transition = ''; card.style.transform = ''; card.style.transformOrigin = ''; card.style.opacity = '';
+                }, 250);
+              }
+              return;
+            }
 
-            if (commit) {
-              card.style.transition = 'transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease';
-              card.style.transform = `translate3d(${dir > 0 ? -42 : 42}px, 0, 0)`;
-              card.style.opacity = '0.35';
-              triggerHaptic();
-              setTimeout(() => {
-                card.style.transition = '';
-                card.style.transform = '';
-                card.style.opacity = '';
-                setFocusModule(target.key, null, dir);
-                if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: 'smooth' });
-              }, 115);
-            } else {
-              card.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
-              card.style.transform = 'translate3d(0, 0, 0)';
-              setTimeout(() => { card.style.transition = ''; card.style.transform = ''; }, 230);
+            if (mode === 'edgeBack') {
+              const commitBack = !cancelled && (dx >= 72 || (dx >= 32 && vx > 0.42));
+              if (commitBack) {
+                const draggedRect = card.getBoundingClientRect();
+                triggerHaptic();
+                setFocusModule('tiles', null, 0, draggedRect);
+              } else {
+                card.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease';
+                card.style.transform = 'translate3d(0, 0, 0) scale(1)';
+                card.style.opacity = '1';
+                setTimeout(() => {
+                  card.style.transition = ''; card.style.transform = ''; card.style.transformOrigin = ''; card.style.opacity = '';
+                }, 250);
+              }
+              return;
+            }
+
+            if (mode === 'x') {
+              const seq = getSwipeSeq();
+              const idx = seq.findIndex((m) => m.key === ui.focusMod);
+              const dir = dx < 0 ? 1 : -1;
+              const target = (idx !== -1 && idx + dir >= 0 && idx + dir < seq.length) ? seq[idx + dir] : null;
+              const commit = !cancelled && Boolean(target) && (Math.abs(dx) > 68 || (Math.abs(dx) > 28 && Math.abs(vx) > 0.38 && ((dx < 0 && vx < 0) || (dx > 0 && vx > 0))));
+              if (commit) {
+                card.style.transition = 'transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease';
+                card.style.transform = `translate3d(${dir > 0 ? -42 : 42}px, 0, 0)`;
+                card.style.opacity = '0.35';
+                triggerHaptic();
+                setTimeout(() => {
+                  card.style.transition = ''; card.style.transform = ''; card.style.opacity = '';
+                  setFocusModule(target.key, null, dir);
+                  if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: 'smooth' });
+                }, 115);
+              } else {
+                card.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+                card.style.transform = 'translate3d(0, 0, 0)';
+                setTimeout(() => { card.style.transition = ''; card.style.transform = ''; }, 250);
+              }
             }
           };
-          bentoWrapEl.addEventListener('touchend', () => finishCardSwipe(false), { passive: true });
-          bentoWrapEl.addEventListener('touchcancel', () => finishCardSwipe(true), { passive: true });
+          bentoWrapEl.addEventListener('touchend', () => finishCardGesture(false), { passive: true });
+          bentoWrapEl.addEventListener('touchcancel', () => finishCardGesture(true), { passive: true });
         }
 
         document.getElementById('btn-focus-exit').addEventListener('click', () => setFocusModule('tiles'));
@@ -17171,23 +17801,66 @@
           }
         }, { passive: true });
 
-        // 睡眠滑块局部轻量预览 + 每跳 0.5h 轻触微震 + 松手落盘 + ±0.5 微调按钮
+        // v1.4.0 睡眠滑块零重排悬浮玻璃读数泡 + 整点机械表冠轻弹微震 + 松手落盘
         let lastSliderVal = null;
+        let cachedSliderW = 0;
+        let sleepBubbleHideTimer = null;
         const sleepSlider = document.getElementById('sleep-slider');
-        sleepSlider.addEventListener('input', (e) => {
-          const v = Math.round(Number(e.target.value) * 2) / 2;
-          if (v !== lastSliderVal) {
-            lastSliderVal = v;
-            triggerDragHaptic();
+        const sleepBubbleTrack = document.getElementById('sleep-bubble-track');
+        const sleepBubblePill = document.getElementById('sleep-bubble-pill');
+        const positionSleepBubble = (v, popInt = false) => {
+          if (!sleepBubbleTrack || !sleepBubblePill) return;
+          if (!cachedSliderW) cachedSliderW = sleepSlider.clientWidth || 200;
+          const ratio = Math.max(0, Math.min(1, (v - 3) / 9));
+          const px = 12 + ratio * Math.max(0, cachedSliderW - 24);
+          sleepBubbleTrack.style.transform = `translate3d(${px.toFixed(1)}px, 0, 0)`;
+          sleepBubblePill.textContent = `${v.toFixed(1)} h`;
+          sleepBubblePill.classList.add('show');
+          if (popInt && !motionReduced()) {
+            sleepBubblePill.classList.remove('int-pop');
+            void sleepBubblePill.offsetWidth;
+            sleepBubblePill.classList.add('int-pop');
           }
+        };
+        const hideSleepBubble = (delayMs = 140) => {
+          clearTimeout(sleepBubbleHideTimer);
+          sleepBubbleHideTimer = setTimeout(() => {
+            if (sleepBubblePill) sleepBubblePill.classList.remove('show', 'int-pop');
+            cachedSliderW = 0;
+          }, delayMs);
+        };
+        const startSliderBubble = () => {
+          clearTimeout(sleepBubbleHideTimer);
+          cachedSliderW = sleepSlider.clientWidth || 200;
+          const v = Math.round(Number(sleepSlider.value) * 2) / 2;
+          positionSleepBubble(v, false);
+        };
+        sleepSlider.addEventListener('pointerdown', startSliderBubble, { passive: true });
+        sleepSlider.addEventListener('touchstart', startSliderBubble, { passive: true });
+        sleepSlider.addEventListener('input', (e) => {
+          clearTimeout(sleepBubbleHideTimer);
+          const v = Math.round(Number(e.target.value) * 2) / 2;
+          const isInt = Number.isInteger(v);
+          let changed = false;
+          if (v !== lastSliderVal) {
+            changed = true;
+            lastSliderVal = v;
+            if (isInt) triggerHaptic();
+            else triggerDragHaptic();
+          }
+          positionSleepBubble(v, changed && isInt);
           document.getElementById('sleep-hours-val').textContent = `${v.toFixed(1)} h`;
-          updateSleepMoodBadge(v);
           document.querySelectorAll('#sleep-ticks .tick-btn').forEach((b) => {
             b.classList.toggle('active', Number(b.dataset.val) === v);
           });
         });
+        sleepSlider.addEventListener('pointerup', () => hideSleepBubble(160), { passive: true });
+        sleepSlider.addEventListener('touchend', () => hideSleepBubble(160), { passive: true });
+        sleepSlider.addEventListener('touchcancel', () => hideSleepBubble(60), { passive: true });
+        sleepSlider.addEventListener('blur', () => hideSleepBubble(60));
         sleepSlider.addEventListener('change', (e) => {
           lastSliderVal = null;
+          hideSleepBubble(180);
           const v = Math.round(Number(e.target.value) * 2) / 2;
           const prevH = getRec(ui.date).sleep.hours;
           if (prevH !== null && Math.abs(Number(prevH) - v) < 0.05) {
@@ -17195,7 +17868,7 @@
             return;
           }
           triggerHaptic();
-          mutateRec(ui.date, (r) => { r.sleep.hours = v; }, 'sleep');
+          mutateRec(ui.date, (r) => { r.sleep.hours = v; }, 'sleep', { undoLabel: `睡眠 ${v.toFixed(1)}h` });
           refreshAfterCardEdit('sleep');
         });
         const stepSleep = (delta) => {
@@ -17964,6 +18637,14 @@
           document.getElementById('cfg-tag-in').value = ''; ui.tagFormOpen = false; touchSettings(); renderSubSettings();
         });
 
+        const pagerChkEl = document.getElementById('chk-card-pager');
+        if (pagerChkEl) {
+          pagerChkEl.addEventListener('change', (e) => {
+            state.settings.showCardPager = !!e.target.checked;
+            touchSettings();
+            toast(state.settings.showCardPager ? '已开启单卡底部翻页栏' : '已隐藏单卡底部翻页栏');
+          });
+        }
         document.getElementById('chk-dark').addEventListener('change', (e) => { saveLocalDark(e.target.checked); applyTheme(); });
 
         // 模块 3D 物件自定义上传（自动缩放到 ≤256px 透明 PNG/WebP 存本机）
@@ -18334,7 +19015,7 @@
         const assetKeys = Object.keys(customAssets || {});
         const assetBytes = assetKeys.reduce((s, k) => s + String(customAssets[k] || '').length, 0);
         const report = {
-          version: 'v1.3.9-fix3',
+          version: 'v1.4.0',
           schemaVersion: state.schemaVersion,
           theme: state.settings.theme,
           dark: localDark,
@@ -18350,7 +19031,7 @@
           themeTokenAudit: themeReport
         };
         if (console && console.groupCollapsed) {
-          console.groupCollapsed('Loody Doctor v1.3.9-fix3');
+          console.groupCollapsed('Loody Doctor v1.4.0');
           console.table(themeReport);
           console.log(report);
           console.groupEnd();
