@@ -43,7 +43,7 @@
   </script>
   <style>
     /* ==========================================================================
-       Loody v1.3.8 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
+       Loody v1.3.9-fix Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
        ========================================================================== */
     :root {
       color-scheme: light;
@@ -3900,6 +3900,100 @@
     }
     .pinned-q-card.is-shelved { opacity: 0.72; border-style: dashed; }
 
+    /* v1.3.9 演示沙盒条 · 两天对读 · 反例注解 · 症状基率 · 体重同日合并 · 阶段临时过滤 */
+    .demo-sandbox-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border-radius: 13px;
+      background: color-mix(in srgb, var(--ep-bg) 88%, var(--surface));
+      border: 1.5px solid var(--ep-border);
+      color: var(--ep-ink);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .rev-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .sym-base-row {
+      font-size: 11px;
+      color: var(--muted);
+      padding-left: 4px;
+      margin-top: -4px;
+      margin-bottom: 4px;
+    }
+    .compare-2day-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .compare-day-col {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .compare-day-col.is-exp {
+      border-color: var(--accent-soft-border);
+      background: color-mix(in srgb, var(--accent-soft) 40%, var(--bg));
+    }
+    .counterex-box {
+      margin-top: 4px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+    .arc-preview-box {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+      border: 1px dashed var(--accent-soft-border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .weight-dup-bar {
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--accent-soft) 65%, var(--surface));
+      border: 1px dashed var(--accent-soft-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .reopened-quote-box {
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--ep-bg) 65%, var(--surface));
+      border-left: 3px solid var(--ep-ink);
+      font-size: 11.5px;
+      color: var(--ep-ink);
+    }
+
     /* 隐藏物理微震动桥接节点 */
     .sr-only {
       position: fixed;
@@ -3947,8 +4041,8 @@
         </button>
         <button id="btn-top-theme" type="button" class="top-mode-btn" title="快速切换主题配色" aria-label="快速切换主题配色"></button>
         <button id="btn-top-mode" type="button" class="top-mode-btn" title="切换浅色 / 深色模式" aria-label="切换浅色或深色模式"></button>
-        <button id="btn-open-cmdk" type="button" class="cmdk-btn" title="全局检索日期与关键词 (⌘K / Ctrl+K)" aria-label="全局检索"><span id="ico-cmdk"></span><span>检索</span><span class="cmdk-kbd">⌘K</span></button>
-        <button type="button" class="kbd-btn" data-tip="快捷键：⌘K检索 · 0/Esc回磁贴 · 1~6直达模块 · ←/→切日期 · T回今天" data-tip-pos="bottom-right" aria-label="快捷键提示">?</button>
+        <button id="btn-open-cmdk" type="button" class="cmdk-btn" title="全局检索日期与关键词（按 / 或 Ctrl+K）" aria-label="全局检索"><span id="ico-cmdk"></span><span>检索</span><span id="top-search-kbd" class="cmdk-kbd">/</span></button>
+        <button id="btn-kbd-help" type="button" class="kbd-btn" data-tip="快捷键：/ 或 Ctrl+K 检索 · 0/Esc 回磁贴 · 1~6 直达模块 · ←/→ 切日期 · T 回今天" data-tip-pos="bottom-right" aria-label="快捷键提示">?</button>
       </div>
     </div>
   </header>
@@ -3963,6 +4057,12 @@
         <button id="btn-corrupt-export" type="button" class="btn btn-sm">导出原始存档</button>
         <button id="btn-corrupt-reset" type="button" class="btn btn-sm btn-danger">安全重置</button>
       </div>
+    </div>
+
+    <!-- v1.3.9 只读 42 天演示沙盒横幅（零改动本机真实存档） -->
+    <div id="demo-sandbox-banner" class="demo-sandbox-banner hidden" role="status">
+      <span>演示沙盒只读试看中（42 天示例数据 · 不会改动你的本机存档）</span>
+      <button id="btn-exit-demo" type="button" class="btn btn-primary btn-sm">退出并回到我的档案</button>
     </div>
 
     <!-- v1.3.7 本机写入失败兜底条（仅 localStorage 拒写时露出，返回磁贴也保留） -->
@@ -4451,6 +4551,7 @@
             <button id="btn-open-brief" type="button" class="btn btn-primary btn-sm"></button>
           </div>
         </div>
+        <div id="rev-phase-filter-bar" class="rev-filter-bar hidden"></div>
       </div>
 
       <!-- 1. 环比涨跌 KPI 卡片 -->
@@ -4489,6 +4590,11 @@
               <button type="button" class="seg-cap" data-cmetric="drinks">饮液</button>
             </div>
             <button id="btn-chart-ma7" type="button" class="pill pill-sm" title="叠加 7 日移动平均平滑趋势线">MA7</button>
+            <div id="chart-90d-seg" class="seg-caps hidden" role="tablist" aria-label="长区间视角">
+              <button type="button" class="seg-cap active" data-cwin="last45">后45天</button>
+              <button type="button" class="seg-cap" data-cwin="first45">前45天</button>
+              <button type="button" class="seg-cap" data-cwin="weekly">按周全程</button>
+            </div>
             <span id="chart-meta" class="meta"></span>
           </div>
         </div>
@@ -4595,9 +4701,10 @@
             <textarea id="arc-raw-paste-in" rows="3" class="input" style="resize:vertical;" placeholder="把 AI 给你的整段回复直接粘贴在这里，点下方「解析回填」自动拆分结论与行动项..."></textarea>
             <div style="display:flex;justify-content:flex-end;gap:6px;">
               <button id="btn-arc-paste-cancel" type="button" class="btn btn-sm">收起</button>
-              <button id="btn-arc-paste-run" type="button" class="btn btn-primary btn-sm">解析回填</button>
+              <button id="btn-arc-paste-run" type="button" class="btn btn-primary btn-sm">解析预览</button>
             </div>
           </div>
+          <div id="arc-preview-box" class="arc-preview-box hidden"></div>
           <div>
             <label class="label-row" for="arc-summary">AI 核心复盘结论</label>
             <textarea id="arc-summary" rows="3" class="input" style="resize:vertical;" placeholder="粘贴或提炼本期 AI 给出的核心归因与发现..."></textarea>
@@ -4679,8 +4786,8 @@
             <div><label class="label-row" for="p-age">年龄</label><input id="p-age" type="number" class="input" /></div>
           </div>
           <div class="form-2col">
-            <div><label class="label-row" for="p-target-sleep">目标睡眠 (h · 默认 7.5)</label><input id="p-target-sleep" type="number" step="0.5" min="5" max="11" class="input" placeholder="7.5" /></div>
-            <div><label class="label-row" for="p-target-ml">目标饮液 (ml · 默认 1800)</label><input id="p-target-ml" type="number" step="100" min="800" max="4500" class="input" placeholder="1800" /></div>
+            <div><label class="label-row" for="p-target-sleep"><span>目标睡眠 (4~12h)</span><button type="button" class="qsync-link btn-reset-targets" style="padding:0 4px;font-size:11px;">恢复默认</button></label><input id="p-target-sleep" type="number" step="0.5" min="4" max="12" class="input" placeholder="7.5" /></div>
+            <div><label class="label-row" for="p-target-ml">目标饮液 (600~5000ml)</label><input id="p-target-ml" type="number" step="100" min="600" max="5000" class="input" placeholder="1800" /></div>
           </div>
           <div><label class="label-row" for="p-goal">现阶段核心目标</label><input id="p-goal" type="text" class="input" /></div>
           <div><label class="label-row" for="p-sens">个人敏感体质 / 忌口</label><input id="p-sens" type="text" class="input" /></div>
@@ -4692,6 +4799,7 @@
             <input id="w-val" type="number" step="0.1" class="input" style="width:110px;" placeholder="体重 kg" />
             <button id="btn-w-add" type="button" class="btn btn-primary">记录</button>
           </div>
+          <div id="w-dup-bar" class="weight-dup-bar hidden"></div>
           <div id="w-chart" style="margin-bottom:10px;"></div>
           <div id="w-list" class="stack" style="gap:6px;"></div>
         </div>
@@ -4749,10 +4857,10 @@
           <div id="cfg-tag-list" class="pill-row"></div>
         </div>
         <div class="card">
-          <div class="card-head"><h3 class="card-title">个人达标基准线</h3><span class="meta">联动磁贴刻线、睡眠债与复盘</span></div>
+          <div class="card-head"><h3 class="card-title">个人达标基准线</h3><button type="button" class="btn btn-sm btn-reset-targets">恢复默认</button></div>
           <div class="form-2col">
-            <div><label class="label-row" for="cfg-target-sleep">目标睡眠 (h)</label><input id="cfg-target-sleep" type="number" step="0.5" min="5" max="11" class="input" placeholder="7.5" /></div>
-            <div><label class="label-row" for="cfg-target-ml">目标饮液 (ml)</label><input id="cfg-target-ml" type="number" step="100" min="800" max="4500" class="input" placeholder="1800" /></div>
+            <div><label class="label-row" for="cfg-target-sleep">目标睡眠 (4~12h)</label><input id="cfg-target-sleep" type="number" step="0.5" min="4" max="12" class="input" placeholder="7.5" /></div>
+            <div><label class="label-row" for="cfg-target-ml">目标饮液 (600~5000ml)</label><input id="cfg-target-ml" type="number" step="100" min="600" max="5000" class="input" placeholder="1800" /></div>
           </div>
         </div>
         <div class="card">
@@ -4852,13 +4960,13 @@
             <div>
               <label class="label-row" for="gh-token"><span>GitHub Token (需勾选 gist 权限)</span><span class="meta">必填</span></label>
               <div class="input-eye-wrap">
-                <input id="gh-token" type="password" autocomplete="off" class="input" placeholder="ghp_... 或 github_pat_..." />
+                <input id="gh-token" name="loody_gh_pat_sub" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="off" autocorrect="off" data-lpignore="true" data-1p-ignore="true" readonly class="input" placeholder="ghp_... 或 github_pat_..." />
                 <button id="btn-gh-eye" type="button" class="input-eye-btn" title="显示或隐藏 Token" aria-label="显示或隐藏 Token"></button>
               </div>
             </div>
             <div>
-              <label class="label-row" for="gh-gist-id"><span>Gist ID（选填）</span><span class="meta">留空将自动查找或创建私有 Gist</span></label>
-              <input id="gh-gist-id" type="text" autocomplete="off" class="input" placeholder="留空即可自动绑定 loody-sync-v2.json" />
+              <label class="label-row" for="gh-gist-id"><span>Gist ID（选填）</span><span class="meta">支持直接贴 ID 或完整 Gist 链接，留空自动查找</span></label>
+              <input id="gh-gist-id" name="loody_gh_gid_sub" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" class="input" placeholder="留空即可自动绑定 loody-sync-v2.json" />
             </div>
             <div class="pill-row">
               <button id="btn-gh-save" type="button" class="btn btn-primary btn-sm">保存配置</button>
@@ -4901,7 +5009,7 @@
           </div>
           <div id="merge-result-box" class="sub-box hidden"></div>
           <div class="pill-row" style="padding-top:8px;border-top:1px dashed var(--border);">
-            <button id="btn-reset-demo" type="button" class="btn btn-sm">加载 42 天演示数据</button>
+            <button id="btn-reset-demo" type="button" class="btn btn-sm">试看 42 天演示沙盒（只读）</button>
             <button id="btn-clear-all" type="button" class="btn btn-sm btn-danger">清空全部数据</button>
           </div>
         </div>
@@ -4985,10 +5093,10 @@
       <div id="qsync-cfg-panel" class="sub-box stack hidden" style="margin-top:0;gap:9px;">
         <div class="meta" style="line-height:1.45;">粘贴 1 个勾选 <strong>gist</strong> 权限的 GitHub Token，自动查找或新建私有 <code>loody-sync-v2.json</code>（公开 Gist 硬拦截）。</div>
         <div class="input-eye-wrap">
-          <input id="qsync-token" type="password" autocomplete="off" class="input" placeholder="GitHub Token (ghp_... 或 github_pat_...)" />
+          <input id="qsync-token" name="loody_gh_pat_quick" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="off" autocorrect="off" data-lpignore="true" data-1p-ignore="true" readonly class="input" placeholder="GitHub Token (ghp_... 或 github_pat_...)" />
           <button id="btn-qsync-eye" type="button" class="input-eye-btn" title="显示或隐藏 Token" aria-label="显示或隐藏 Token"></button>
         </div>
-        <input id="qsync-gist-id" type="text" autocomplete="off" class="input" placeholder="Gist ID（留空自动查找或新建私有 Gist）" />
+        <input id="qsync-gist-id" name="loody_gh_gid_quick" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" class="input" placeholder="Gist ID 或完整链接（留空自动查找或新建私有 Gist）" />
         <div class="pill-row" style="justify-content:space-between;">
           <button id="btn-qsync-clear" type="button" class="btn btn-sm hidden">解绑清除</button>
           <div style="display:flex;gap:6px;margin-left:auto;">
@@ -5230,7 +5338,7 @@
     </div>
   </div>
 
-  <!-- v1.3.6 桌面端 Cmd/Ctrl+K 全局检索盘 -->
+  <!-- 桌面端全局检索盘（Windows 优先 / 与 Ctrl+K） -->
   <div id="search-sheet-mask" class="sheet-mask hidden" role="dialog" aria-modal="true" aria-label="全局记录检索">
     <div class="sheet-box" style="max-width:480px;">
       <div class="sheet-grabber" aria-hidden="true"></div>
@@ -5238,7 +5346,7 @@
         <div class="card-title-wrap">
           <span id="ico-search-sheet"></span>
           <h3 class="card-title">全局检索</h3>
-          <span class="cmdk-kbd">⌘K</span>
+          <span id="modal-search-kbd" class="cmdk-kbd">/</span>
         </div>
         <button id="btn-search-close" type="button" class="btn btn-sm" style="padding:4px 9px;" aria-label="关闭"></button>
       </div>
@@ -7230,7 +7338,33 @@
         return false;
       }
 
+      // v1.3.9 严格区分「有存储内容」与「有效打卡日」：只标阶段（如出差）不计入有效打卡天数；纯备注不充当体征对照
+      function hasStatusSignCheck(rec) {
+        if (!rec || !rec.status) return false;
+        return Boolean(rec.status.tier || (rec.status.goodTags && rec.status.goodTags.length > 0) || (rec.status.badTags && rec.status.badTags.length > 0));
+      }
+      function dayHasEffectiveLog(rec) {
+        if (!rec || rec.deleted) return false;
+        if (hasTasteData(rec.taste)) return true;
+        return MODULES.some((m) => {
+          if (m.key === 'status') return hasStatusSignCheck(rec);
+          return isModLogged(rec, m.key);
+        });
+      }
       function dayHasData(rec) { return !!rec && !rec.deleted && (Boolean(rec.phase) || hasTasteData(rec.taste) || MODULES.some((m) => isModLogged(rec, m.key))); }
+
+      // 统一咖啡因晚饮口径（复盘对照、症状反查、机体说明书三处唯一真相源）
+      function isDrinksKnownForLateCaf(rec) {
+        if (!rec || !isModLogged(rec, 'drinks')) return false;
+        const items = rec.drinks?.items || [];
+        if (items.some((it) => isCafDrink(it) && !it.timePending && it.timeSlot === '18点后')) return true;
+        if (items.some((it) => isCafDrink(it) && (it.timePending || !it.timeSlot))) return false;
+        return true;
+      }
+      function hasConfirmedLateCaf(rec) {
+        if (!rec || !rec.drinks) return false;
+        return (rec.drinks.items || []).some((it) => isCafDrink(it) && !it.timePending && it.timeSlot === '18点后');
+      }
 
       function buildDemoData() {
         const today = todayKey();
@@ -7485,6 +7619,11 @@
           experiment: raw?.experiment && typeof raw.experiment === 'object' ? raw.experiment : null,
           experimentHistory: Array.isArray(raw?.experimentHistory) ? raw.experimentHistory : [],
           attrQuestions: (raw?.attrQuestions && typeof raw.attrQuestions === 'object' && !Array.isArray(raw.attrQuestions)) ? Object.assign({}, raw.attrQuestions) : {},
+          confirmedNoFlightDates: (raw?.confirmedNoFlightDates && typeof raw.confirmedNoFlightDates === 'object') ? Object.assign({}, raw.confirmedNoFlightDates) : {},
+          manualConfirmed: Array.isArray(raw?.manualConfirmed) ? raw.manualConfirmed.map((x) => Object.assign({}, x)) : [],
+          manualArchived: Array.isArray(raw?.manualArchived) ? raw.manualArchived.map((x) => Object.assign({}, x)) : [],
+          counterexampleNotes: (raw?.counterexampleNotes && typeof raw.counterexampleNotes === 'object') ? Object.assign({}, raw.counterexampleNotes) : {},
+          unlikePairs: (raw?.unlikePairs && typeof raw.unlikePairs === 'object') ? Object.assign({}, raw.unlikePairs) : {},
           records: {}
         };
         if (!Array.isArray(out.settings.drinkPresets)) out.settings.drinkPresets = def.drinkPresets;
@@ -7910,6 +8049,28 @@
           if (delTs > qTs) delete merged.attrQuestions[rk];
         });
         if (JSON.stringify(merged.attrQuestions) !== beforeQ || JSON.stringify(merged.deletedIds.attrQuestions) !== beforeDelQ) metaChanged++;
+        if (!merged.confirmedNoFlightDates) merged.confirmedNoFlightDates = {};
+        Object.entries(inc.confirmedNoFlightDates || {}).forEach(([dk, ts]) => {
+          if (ts > (merged.confirmedNoFlightDates[dk] || 0)) merged.confirmedNoFlightDates[dk] = ts;
+        });
+        if (!merged.counterexampleNotes) merged.counterexampleNotes = {};
+        Object.entries(inc.counterexampleNotes || {}).forEach(([k, v]) => {
+          if (v && (!merged.counterexampleNotes[k] || (v.updatedAt || 0) > (merged.counterexampleNotes[k].updatedAt || 0))) {
+            merged.counterexampleNotes[k] = Object.assign({}, v);
+          }
+        });
+        if (!merged.unlikePairs) merged.unlikePairs = {};
+        Object.assign(merged.unlikePairs, inc.unlikePairs || {});
+        if (Array.isArray(inc.manualConfirmed) && inc.manualConfirmed.length) {
+          const mcMap = new Map((merged.manualConfirmed || []).map((x) => [x.id, x]));
+          inc.manualConfirmed.forEach((x) => { if (x && x.id && (!mcMap.has(x.id) || (x.updatedAt || 0) > (mcMap.get(x.id).updatedAt || 0))) mcMap.set(x.id, x); });
+          merged.manualConfirmed = Array.from(mcMap.values());
+        }
+        if (Array.isArray(inc.manualArchived) && inc.manualArchived.length) {
+          const maMap = new Map((merged.manualArchived || []).map((x) => [x.id, x]));
+          inc.manualArchived.forEach((x) => { if (x && x.id && !maMap.has(x.id)) maMap.set(x.id, x); });
+          merged.manualArchived = Array.from(maMap.values());
+        }
 
         updated += metaChanged;
         merged.updatedAt = Math.max(Number(local.updatedAt) || 0, Number(inc.updatedAt) || 0, (added > 0 || updated > 0) ? Date.now() : 0);
@@ -8165,9 +8326,33 @@
         aiRawOpen: false,
         npFormOpen: false,
         tagFormOpen: false,
-        revPreset: '14d',
-        revStart: addDays(tKey, -13),
-        revEnd: tKey,
+        revPreset: (() => {
+          try {
+            const sv = localStorage.getItem('loody_rev_preset_v1');
+            if (['7d', '14d', 'thisMonth', 'lastMonth', '90d', 'thisYear'].includes(sv)) return sv;
+          } catch (e) {}
+          return '7d';
+        })(),
+        revStart: (() => {
+          try {
+            const sv = localStorage.getItem('loody_rev_preset_v1');
+            const d = parseDate(tKey);
+            if (sv === '14d') return addDays(tKey, -13);
+            if (sv === 'thisMonth') return fmtDate(new Date(d.getFullYear(), d.getMonth(), 1));
+            if (sv === 'lastMonth') return fmtDate(new Date(d.getFullYear(), d.getMonth() - 1, 1));
+            if (sv === '90d') return addDays(tKey, -89);
+            if (sv === 'thisYear') return `${d.getFullYear()}-01-01`;
+          } catch (e) {}
+          return addDays(tKey, -6);
+        })(),
+        revEnd: (() => {
+          try {
+            const sv = localStorage.getItem('loody_rev_preset_v1');
+            const d = parseDate(tKey);
+            if (sv === 'lastMonth') return fmtDate(new Date(d.getFullYear(), d.getMonth(), 0));
+          } catch (e) {}
+          return tKey;
+        })(),
         attrScope: 'range',
         attrMode: 'habit',
         selectedSymptom: '',
@@ -8206,7 +8391,16 @@
         exUndoRest: null,
         exSplitOpen: false,
         statusSwingPrompt: null,
-        showShelvedQs: false
+        showShelvedQs: false,
+        excludedPhases: {},
+        chart90dWin: 'last45',
+        openCounterExKey: null,
+        qUseCurrentTarget: {},
+        weightDupPending: null,
+        weightExpandedDates: {},
+        cmdkLimit: 24,
+        arcUndoSnap: null,
+        reopenedQQuoteKey: null
       };
 
       function buildEmptyState() {
@@ -8229,11 +8423,17 @@
           experiment: null,
           experimentHistory: [],
           attrQuestions: {},
+          confirmedNoFlightDates: {},
+          manualConfirmed: [],
+          manualArchived: [],
+          counterexampleNotes: {},
+          unlikePairs: {},
           records: {}
         };
       }
 
       let corruptRawSave = null;
+      let demoSandboxBackup = null;
       let unsavedMemoryDirty = false;
       let lastLocalSavedAt = 0;
       let lastSaveStatus = 'noop'; // 'noop' | 'saved' | 'memory'
@@ -8310,7 +8510,49 @@
         }
       }
 
+      function isDemoSandbox() { return demoSandboxBackup !== null; }
+
+      function updateDemoSandboxBanner() {
+        const el = document.getElementById('demo-sandbox-banner');
+        if (el) el.classList.toggle('hidden', !isDemoSandbox());
+      }
+
+      function enterDemoSandbox() {
+        if (isDemoSandbox()) return;
+        demoSandboxBackup = state;
+        const keepTheme = state.settings.theme;
+        const keepCustomColor = state.settings.customColor;
+        const keepCustomFlightColor = state.settings.customFlightColor;
+        const keepSavedThemes = JSON.parse(JSON.stringify(state.settings.savedThemes || []));
+        state = buildDemoData();
+        state.settings.theme = keepTheme;
+        state.settings.customColor = keepCustomColor;
+        state.settings.customFlightColor = keepCustomFlightColor;
+        state.settings.savedThemes = keepSavedThemes;
+        updateDemoSandboxBanner();
+        applyTheme();
+        if (ui.tab === 'profile' && ui.profSub === 'backup') renderSubBackup();
+        toast('已进入 42 天只读演示沙盒，随时可点顶部横幅无损退出');
+      }
+
+      function exitDemoSandbox() {
+        if (!isDemoSandbox()) return;
+        state = demoSandboxBackup;
+        demoSandboxBackup = null;
+        updateDemoSandboxBanner();
+        applyTheme();
+        if (ui.tab === 'today') renderToday();
+        else if (ui.tab === 'review') renderReview();
+        else if (ui.tab === 'profile') renderProfile();
+        toast('已退出演示沙盒，完整回到你的个人档案');
+      }
+
       function saveState(obj = state, stamp = true) {
+        if (isDemoSandbox()) {
+          lastSaveStatus = 'noop';
+          toast('当前为只读演示沙盒，修改不会写入本机存档', { duration: 2200 });
+          return false;
+        }
         if (corruptRawSave) {
           lastSaveStatus = 'memory';
           toast('当前处于坏档保护态，请先导出原始存档或点顶部「安全重置」', { duration: 3200 });
@@ -8368,6 +8610,34 @@
       let remoteHasUpdate = false;
       let latestRemoteMeta = null;
 
+      // v1.3.9-fix：自动清洗复制带入的不可见字符、引号、Bearer/token 前缀与完整 Gist 链接
+      function cleanGhToken(raw) {
+        let s = String(raw || '');
+        s = s.replace(/[\u200B-\u200D\uFEFF\r\n\t]/g, '').trim();
+        s = s.replace(/^['"`“”‘’]+|['"`“”‘’]+$/g, '').trim();
+        s = s.replace(/^(?:bearer|token)\s+/i, '').trim();
+        s = s.replace(/\s+/g, '');
+        return s;
+      }
+
+      function cleanGistId(raw) {
+        let s = String(raw || '').replace(/[\u200B-\u200D\uFEFF\r\n\t]/g, '').trim();
+        if (!s) return '';
+        const urlMatch = s.match(/gist\.github(?:usercontent)?\.com\/(?:[^/\s]+\/)?([a-f0-9]{16,40})/i);
+        if (urlMatch) return urlMatch[1];
+        const hexMatch = s.match(/([a-f0-9]{20,40})/i);
+        return hexMatch ? hexMatch[1] : s;
+      }
+
+      function maskTokenHint(raw) {
+        const tk = cleanGhToken(raw);
+        if (!tk) return '空';
+        if (tk.length <= 10) return `${tk.slice(0, 2)}***(${tk.length}位)`;
+        return `${tk.slice(0, 4)}…${tk.slice(-4)} (${tk.length}位)`;
+      }
+
+      let preferredAuthScheme = '';
+
       function loadSyncCfg() {
         try {
           const raw = localStorage.getItem(SYNC_CFG_KEY);
@@ -8380,8 +8650,8 @@
               lastSyncedAt: Number(c.lastSyncedAt || c.lastSyncAt || 0),
               lastCloudTs: Number(c.lastCloudTs || 0)
             }, {
-              token: c.token || '',
-              gistId: c.gistId || '',
+              token: cleanGhToken(c.token || ''),
+              gistId: cleanGistId(c.gistId || ''),
               fileName: c.fileName || GIST_DEFAULT_FILE
             });
           }
@@ -8392,11 +8662,13 @@
       let syncCfg = loadSyncCfg();
 
       function saveSyncCfg() {
+        syncCfg.token = cleanGhToken(syncCfg.token || '');
+        syncCfg.gistId = cleanGistId(syncCfg.gistId || '');
         try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch (e) { /* ignore */ }
       }
 
       function isSyncConfigured() {
-        return Boolean(syncCfg.token && syncCfg.token.trim());
+        return Boolean(cleanGhToken(syncCfg.token));
       }
 
       function hasPendingSync() {
@@ -8459,19 +8731,53 @@
         toast(`已还原至 ${fmtHM(snap.savedAt)} 的快照（${getDataStats(state).days} 天记录）`);
       }
 
-      function ghHeaders() {
-        return {
-          'Authorization': `Bearer ${syncCfg.token.trim()}`,
-          'Accept': 'application/vnd.github+json',
-          'X-GitHub-Api-Version': '2022-11-28'
+      function ghHeaders(schemeOverride = '', extra = null) {
+        const tk = cleanGhToken(syncCfg.token);
+        if (!tk) throw new Error('Token 为空，请粘贴有效的 GitHub Token（需勾选 gist 权限）。');
+        if (/[^\x21-\x7E]/.test(tk)) {
+          throw new Error(`Token 中包含非法字符或中文符号（当前 ${maskTokenHint(tk)}），请重新从 GitHub 复制纯英文数字密钥。`);
+        }
+        const defaultScheme = tk.startsWith('github_pat_') ? 'Bearer' : 'token';
+        const scheme = schemeOverride || preferredAuthScheme || defaultScheme;
+        const h = {
+          'Authorization': `${scheme} ${tk}`,
+          'Accept': 'application/vnd.github+json'
         };
+        if (extra && typeof extra === 'object') Object.assign(h, extra);
+        return h;
+      }
+
+      // v1.3.9-fix：自动兼容 GitHub Classic (token) 与 Fine-Grained (Bearer)，遇 401 自动换方案重试一次
+      async function ghFetchAuth(url, init = {}) {
+        const tk = cleanGhToken(syncCfg.token);
+        const primary = preferredAuthScheme || (tk.startsWith('github_pat_') ? 'Bearer' : 'token');
+        const fallback = primary === 'token' ? 'Bearer' : 'token';
+        const extraHeaders = init.extraHeaders || null;
+        const baseOpts = Object.assign({}, init);
+        delete baseOpts.extraHeaders;
+
+        let resp = await fetch(url, Object.assign({}, baseOpts, { headers: ghHeaders(primary, extraHeaders) }));
+        if (resp.status === 401) {
+          const retryResp = await fetch(url, Object.assign({}, baseOpts, { headers: ghHeaders(fallback, extraHeaders) }));
+          if (retryResp.ok || retryResp.status !== 401) {
+            preferredAuthScheme = fallback;
+            return retryResp;
+          }
+          return retryResp;
+        }
+        if (resp.ok) preferredAuthScheme = primary;
+        return resp;
       }
 
       function translateGhError(status, fallbackMsg = '') {
-        if (status === 401) return 'Token 无效或已过期（HTTP 401），请重新生成并勾选 gist 权限。';
-        if (status === 403) return '权限不足或触发 GitHub 接口频率限制（HTTP 403），请确认 Token 已勾选 gist 权限。';
-        if (status === 404) return '未找到目标 Gist（HTTP 404），请清空 Gist ID 栏并点击「验证并自动查找」。';
-        if (status === 422) return '云端数据校验未通过（HTTP 422），请稍后重试。';
+        const tkHint = maskTokenHint(syncCfg.token);
+        const rawSuffix = fallbackMsg ? ` · GitHub 返回：${fallbackMsg}` : '';
+        if (status === 401) {
+          return `Token 认证失败（HTTP 401 · 当前 ${tkHint}${rawSuffix}）。若同密钥在 LC 资产管家 / 猪猪手帐可用，请点右侧眼睛图标核对是否被浏览器误填了旧密码或漏粘了字符；若确认一致则说明该密钥在 GitHub 端已过期，请重新生成并勾选 gist 权限。`;
+        }
+        if (status === 403) return `权限不足或触发 GitHub 频率限制（HTTP 403 · 当前 ${tkHint}${rawSuffix}），请确认 Token 已勾选 gist 权限。`;
+        if (status === 404) return `未找到目标 Gist（HTTP 404${rawSuffix}），请清空 Gist ID 栏后重新点击保存并连接。`;
+        if (status === 422) return `云端数据校验未通过（HTTP 422${rawSuffix}），请稍后重试。`;
         if (status >= 500) return `GitHub 服务暂时异常（HTTP ${status}），请稍后再试。`;
         return fallbackMsg || `网络请求失败（HTTP ${status || '未知'}），请检查网络连接。`;
       }
@@ -8560,36 +8866,44 @@
 
       async function ghResolveGist() {
         const fileName = (syncCfg.fileName || GIST_DEFAULT_FILE).trim() || GIST_DEFAULT_FILE;
-        const id = (syncCfg.gistId || '').trim();
+        const id = cleanGistId(syncCfg.gistId || '');
         if (id) {
-          const resp = await fetch(`https://api.github.com/gists/${encodeURIComponent(id)}?_t=${Date.now()}`, {
-            method: 'GET', headers: ghHeaders(), cache: 'no-store'
+          const resp = await ghFetchAuth(`https://api.github.com/gists/${encodeURIComponent(id)}?_t=${Date.now()}`, {
+            method: 'GET', cache: 'no-store'
           });
           if (!resp.ok) {
             const errObj = await resp.json().catch(() => ({}));
             throw new Error(translateGhError(resp.status, errObj.message));
           }
+          const expHdr = resp.headers.get('github-authentication-token-expiration') || '';
           const gist = await resp.json();
           assertPrivateGist(gist);
-          return { exists: true, gist, fileName };
+          syncCfg.gistId = gist.id || id;
+          saveSyncCfg();
+          return { exists: true, gist, fileName, tokenExpiry: expHdr };
         }
-        // 自动扫描当前账号下最新的私有 loody-sync-v2.json Gist
-        const resp = await fetch(`https://api.github.com/gists?per_page=100&_t=${Date.now()}`, {
-          method: 'GET', headers: ghHeaders(), cache: 'no-store'
-        });
-        if (!resp.ok) {
-          const errObj = await resp.json().catch(() => ({}));
-          throw new Error(translateGhError(resp.status, errObj.message));
+        // 自动扫描当前账号下最新的私有 loody-sync-v2.json（支持最多 3 页 × 100 条，和 LC/猪猪共用账号不漏扫）
+        let found = null;
+        let expHdr = '';
+        for (let page = 1; page <= 3; page++) {
+          const resp = await ghFetchAuth(`https://api.github.com/gists?per_page=100&page=${page}&_t=${Date.now()}`, {
+            method: 'GET', cache: 'no-store'
+          });
+          if (!resp.ok) {
+            const errObj = await resp.json().catch(() => ({}));
+            throw new Error(translateGhError(resp.status, errObj.message));
+          }
+          if (!expHdr) expHdr = resp.headers.get('github-authentication-token-expiration') || '';
+          const list = await resp.json();
+          const arr = Array.isArray(list) ? list : [];
+          found = arr.find((g) => g && !g.public && g.files && g.files[fileName])
+            || arr.find((g) => g && g.files && g.files[fileName]);
+          if (found || arr.length < 100) break;
         }
-        const list = await resp.json();
-        const arr = Array.isArray(list) ? list : [];
-        const found = arr.find((g) => g && !g.public && g.files && g.files[fileName])
-          || arr.find((g) => g && g.files && g.files[fileName]);
-        if (!found) return { exists: false, gist: null, fileName };
+        if (!found) return { exists: false, gist: null, fileName, tokenExpiry: expHdr };
         assertPrivateGist(found);
-        // 拉取完整单条 Gist 详情（列表接口不含完整 content）
-        const detResp = await fetch(`https://api.github.com/gists/${encodeURIComponent(found.id)}?_t=${Date.now()}`, {
-          method: 'GET', headers: ghHeaders(), cache: 'no-store'
+        const detResp = await ghFetchAuth(`https://api.github.com/gists/${encodeURIComponent(found.id)}?_t=${Date.now()}`, {
+          method: 'GET', cache: 'no-store'
         });
         if (!detResp.ok) {
           const errObj = await detResp.json().catch(() => ({}));
@@ -8599,12 +8913,12 @@
         assertPrivateGist(fullGist);
         syncCfg.gistId = fullGist.id;
         saveSyncCfg();
-        return { exists: true, gist: fullGist, fileName };
+        return { exists: true, gist: fullGist, fileName, tokenExpiry: expHdr };
       }
 
       async function ghFetchRemote() {
-        const { exists, gist, fileName } = await ghResolveGist();
-        if (!exists || !gist) return { exists: false, gistId: '', cloudTs: 0, data: null };
+        const { exists, gist, fileName, tokenExpiry } = await ghResolveGist();
+        if (!exists || !gist) return { exists: false, gistId: '', cloudTs: 0, data: null, tokenExpiry: tokenExpiry || '' };
         assertPrivateGist(gist);
         const fileObj = gist.files && gist.files[fileName];
         if (!fileObj) return { exists: true, gistId: gist.id, cloudTs: Date.parse(gist.updated_at || '') || 0, data: null };
@@ -8629,7 +8943,7 @@
         const gistUpdatedMs = Date.parse(gist.updated_at || '') || 0;
         const dataUpdatedMs = Number(parsed.updatedAt) || 0;
         const cloudTs = Math.max(gistUpdatedMs, dataUpdatedMs);
-        return { exists: true, gistId: gist.id, cloudTs, data: parsed };
+        return { exists: true, gistId: gist.id, cloudTs, data: parsed, tokenExpiry: tokenExpiry || '' };
       }
 
       // 探活检查：默认静默不覆盖；interactive=true 时在弹窗内给出明确中文结果
@@ -8722,20 +9036,28 @@
         setSyncLog('正在验证 Token 权限并查找私有 Gist...');
         try {
           const remote = await ghFetchRemote();
+          const expTxt = remote.tokenExpiry ? ` · 密钥有效期至 ${remote.tokenExpiry.slice(0, 10)}` : '';
           if (remote.exists && remote.data) {
             const st = getDataStats(remote.data);
-            setSyncLog(`验证成功：已自动绑定私有 Gist（${remote.gistId}），云端含 ${st.days} 天记录（最后修改 ${fmtFullTime(remote.cloudTs)}）。`, 'ok');
+            setSyncLog(`验证成功：已自动绑定私有 Gist（${remote.gistId}），云端含 ${st.days} 天记录（最后修改 ${fmtFullTime(remote.cloudTs)}${expTxt}）。`, 'ok');
             ui.gistEditOpen = false;
             ui.qsyncCfgOpen = false;
             if (ui.tab === 'profile' && ui.profSub === 'backup') renderSubBackup();
             toast('私有 Gist 连接验证通过');
           } else {
-            setSyncLog(`验证成功：Token 权限正常，账号下尚无私有 ${GIST_DEFAULT_FILE}，点击「推送至私有 Gist」即可自动创建。`, 'ok');
+            setSyncLog(`验证成功：Token (${maskTokenHint(syncCfg.token)}) 权限正常${expTxt}，账号下尚无私有 ${GIST_DEFAULT_FILE}，点「推送云端」即可自动创建。`, 'ok');
+            ui.gistEditOpen = false;
+            ui.qsyncCfgOpen = false;
+            if (ui.tab === 'profile' && ui.profSub === 'backup') renderSubBackup();
             toast('Token 验证通过，可推送初始化');
           }
         } catch (err) {
+          // 校验失败时自动保持配置输入框展开，方便直接核对与重粘
+          ui.qsyncCfgOpen = true;
+          ui.gistEditOpen = true;
           setSyncLog(err.message, 'err');
-          toast('验证失败，请查看下方提示');
+          if (ui.tab === 'profile' && ui.profSub === 'backup') renderSubBackup();
+          toast('验证失败，请查看下方红字原因');
         } finally {
           syncBusy = false; updateSyncIndicators();
         }
@@ -8844,18 +9166,18 @@
 
           let resp;
           if (gistIdToUse) {
-            resp = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistIdToUse)}`, {
+            resp = await ghFetchAuth(`https://api.github.com/gists/${encodeURIComponent(gistIdToUse)}`, {
               method: 'PATCH',
-              headers: Object.assign({ 'Content-Type': 'application/json' }, ghHeaders()),
+              extraHeaders: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 description: `Loody Secret Backup · ${todayKey()} ${fmtHM(uploadStartTs)}`,
                 files: { [fileName]: { content: contentStr } }
               })
             });
           } else {
-            resp = await fetch('https://api.github.com/gists', {
+            resp = await ghFetchAuth('https://api.github.com/gists', {
               method: 'POST',
-              headers: Object.assign({ 'Content-Type': 'application/json' }, ghHeaders()),
+              extraHeaders: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 description: `Loody Secret Backup · ${todayKey()} ${fmtHM(uploadStartTs)}`,
                 public: false,
@@ -9608,6 +9930,11 @@
       }
 
       function mutateRec(dk, fn, modHint = null, opts = null) {
+        if (isDemoSandbox()) {
+          lastSaveStatus = 'noop';
+          toast('演示沙盒仅作只读试看，退出后即可正常记录');
+          return false;
+        }
         syncMidnightClockIfNeeded();
         if (!isDateWritable(dk, opts)) {
           lastSaveStatus = 'noop';
@@ -10634,8 +10961,15 @@
             subEl.textContent = `连续记录 ${streak} 天 · 近7日达标 ${sleepOk}/7`;
             subEl.classList.add('rhythm-on');
           } else {
-            const suffix = ui.date === cur ? ' · 今天' : (isTonightCycleDate(ui.date) ? ' · 今夜周期' : '');
-            subEl.textContent = `${Number(ui.date.slice(5, 7))}月${Number(ui.date.slice(8))}日 ${wkStr(ui.date)}${suffix}`;
+            const suffix = ui.date === cur ? ' · 今天' : '';
+            const phList = getPhasesForDate(ui.date);
+            let phTag = '';
+            if (phList.length) {
+              const ph = phList[0];
+              const dayNo = Math.max(1, Math.round((parseDate(ui.date) - parseDate(ph.start)) / 86400000) + 1);
+              phTag = ` · ${ph.name}第${dayNo}天`;
+            }
+            subEl.textContent = `${Number(ui.date.slice(5, 7))}月${Number(ui.date.slice(8))}日 ${wkStr(ui.date)}${suffix}${phTag}`;
             subEl.classList.toggle('rhythm-on', isTonightCycleDate(ui.date));
           }
         }
@@ -12236,12 +12570,17 @@
       function renderTasteAtlas() {
         document.querySelectorAll('#atlas-scope-row button').forEach((b) => b.classList.toggle('active', b.dataset.ascope === ui.atlasScope));
         const cur = todayKey();
+        const tonDk = addDays(cur, 1);
         const minDk = ui.atlasScope === '30d' ? addDays(cur, -29) : '';
-        const dks = Object.keys(state.records || {}).filter((k) => (!minDk || k >= minDk) && dayHasData(state.records[k]));
+        const dks = Object.keys(state.records || {})
+          .filter((k) => k <= tonDk && (!minDk || k >= minDk) && dayHasData(state.records[k]))
+          .sort();
 
         const partCnt = {}, poseCnt = {}, senseCnt = {}, modeCnt = { solo: 0, mutual: 0, dominant: 0, serviced: 0 };
         const modeGood = { solo: 0, mutual: 0, dominant: 0, serviced: 0 };
+        const slotFreq = {}, slotGood = {};
         let tasteDays = 0, flightTotal = 0;
+        const flDaysSorted = [];
 
         dks.forEach((dk) => {
           const r = state.records[dk];
@@ -12251,13 +12590,18 @@
             (r.taste.poses || []).forEach((x) => { poseCnt[x] = (poseCnt[x] || 0) + 1; });
             (r.taste.senses || []).forEach((x) => { senseCnt[x] = (senseCnt[x] || 0) + 1; });
           }
-          getFlightEntries(r).forEach((en) => {
+          const ens = getFlightEntries(r);
+          if (ens.length > 0) flDaysSorted.push(dk);
+          ens.forEach((en) => {
             const mk = en.mode === 'duo' ? 'mutual' : en.mode;
             if (modeCnt[mk] !== undefined) {
               modeCnt[mk] += 1;
               flightTotal += 1;
-              if (en.feeling === '极致解压' || en.feeling === '满足助眠' || en.feeling === '很解压') {
-                modeGood[mk] += 1;
+              const isPosFeel = en.feeling === '极致解压' || en.feeling === '满足助眠' || en.feeling === '很解压';
+              if (isPosFeel) modeGood[mk] += 1;
+              if (en.slot) {
+                slotFreq[en.slot] = (slotFreq[en.slot] || 0) + 1;
+                if (isPosFeel) slotGood[en.slot] = (slotGood[en.slot] || 0) + 1;
               }
             }
           });
@@ -12280,17 +12624,16 @@
         let bestModeStr = '';
         let bestScore = 0;
         FLIGHT_MODES.forEach((m) => {
-          if (modeGood[m.key] > bestScore) { bestScore = modeGood[m.key]; bestModeStr = `${m.label}（正向解压 ${bestScore} 次）`; }
+          if (modeGood[m.key] > bestScore) { bestScore = modeGood[m.key]; bestModeStr = `${m.label}（明确正向解压 ${bestScore} 次）`; }
         });
+        const topFreqSlot = topEntries(slotFreq, 1)[0] || null;
+        const topGoodSlot = topEntries(slotGood, 1)[0] || null;
 
-        // v1.3.6 欲念 × 训练 / 睡眠交叉统计 + 平均释放周期 & 距上次释放天数
         let exTasteSum = 0, exTasteN = 0, restTasteSum = 0, restTasteN = 0;
         let slOkTasteSum = 0, slOkTasteN = 0, slLowTasteSum = 0, slLowTasteN = 0;
-        const flDaysSorted = [];
         const tSleep = getTargetSleep();
-        dks.slice().sort().forEach((dk) => {
+        dks.forEach((dk) => {
           const r = state.records[dk];
-          if (getFlightEntries(r).length > 0) flDaysSorted.push(dk);
           const lv = Number(r.taste?.level) || 0;
           if (lv > 0) {
             const didEx = (r.exercise?.types || []).some((t) => t !== '没动');
@@ -12303,6 +12646,7 @@
             }
           }
         });
+
         let avgCycleDays = null;
         if (flDaysSorted.length >= 2) {
           let gapSum = 0;
@@ -12311,8 +12655,17 @@
           }
           avgCycleDays = (gapSum / (flDaysSorted.length - 1)).toFixed(1);
         }
-        const sinceLastFl = daysSinceLast(addDays(todayKey(), 1), (r) => getFlightEntries(r).length > 0);
-        const sinceFlTxt = sinceLastFl === null ? '暂无记录' : (sinceLastFl === 1 ? '今天已记' : `${sinceLastFl - 1} 天前`);
+        const lastFlDk = flDaysSorted.length ? flDaysSorted[flDaysSorted.length - 1] : null;
+        let sinceFlTxt = '暂无记录';
+        if (lastFlDk) {
+          if (lastFlDk === tonDk) sinceFlTxt = '刚才 · 计入今夜';
+          else if (lastFlDk === cur) sinceFlTxt = '今天已记';
+          else {
+            const diffD = Math.max(1, Math.round((parseDate(cur) - parseDate(lastFlDk)) / 86400000));
+            sinceFlTxt = `${diffD} 天前`;
+          }
+        }
+        const totalDistStr = flightTotal > 0 ? `共 ${flightTotal} 次，分布在 ${flDaysSorted.length} 天` : '暂无记录';
         const exCrossTxt = (exTasteN >= 2 && restTasteN >= 2)
           ? `运动日均温 <strong>${(exTasteSum / exTasteN).toFixed(1)}/5</strong>（${exTasteN}天） vs 休整日 <strong>${(restTasteSum / restTasteN).toFixed(1)}/5</strong>（${restTasteN}天）`
           : '运动日与休整日各记满 2 次欲念温度后解锁对比';
@@ -12331,13 +12684,14 @@
             ${renderBars(topEntries(Object.assign({}, poseCnt, senseCnt), 4), '暂无姿态或感官偏好样本')}
           </div>
           <div class="sub-box stack" style="margin-top:0;gap:7px;">
-            <div class="label-row" style="margin-bottom:0;color:var(--flight-ink);"><span>4 种释放模式分布</span><span class="meta">累计 ${flightTotal} 次</span></div>
+            <div class="label-row" style="margin-bottom:0;color:var(--flight-ink);"><span>4 种释放模式分布</span><span class="meta">${totalDistStr}</span></div>
             ${renderBars(modeEntries, '当前周期暂无释放记录')}
             ${bestModeStr ? `<div class="meta" style="margin-top:2px;color:var(--good-ink);font-weight:600;">最解压模式：${escHtml(bestModeStr)}</div>` : ''}
+            ${(topFreqSlot || topGoodSlot) ? `<div class="meta" style="color:var(--ink);">最常见时段：<strong>${topFreqSlot ? escHtml(topFreqSlot[0]) + ' (' + topFreqSlot[1] + '次)' : '暂无'}</strong> · 最解压时段：<strong>${topGoodSlot ? escHtml(topGoodSlot[0]) + ' (' + topGoodSlot[1] + '次明确好评)' : '暂无明确感受'}</strong></div>` : ''}
           </div>
           <div class="sub-box stack" style="margin-top:0;gap:6px;border-color:var(--flight-border);">
             <div class="label-row" style="margin-bottom:0;color:var(--flight-ink);"><span>欲念 × 节律交叉统计</span><span class="meta">纯本地统计</span></div>
-            <div class="meta" style="color:var(--ink);">释放周期：${avgCycleDays ? `平均每 <strong>${avgCycleDays}</strong> 天一次` : '需满 2 天释放计算'} · 最近一次：<strong>${sinceFlTxt}</strong></div>
+            <div class="meta" style="color:var(--ink);">间隔节律：${avgCycleDays ? `有记录的日子平均相隔 <strong>${avgCycleDays}</strong> 天` : '需满 2 天释放计算'} · 最近一次：<strong>${sinceFlTxt}</strong></div>
             <div class="meta" style="color:var(--ink);">训练交叉：${exCrossTxt}</div>
             <div class="meta" style="color:var(--ink);">睡眠交叉：${slCrossTxt}</div>
           </div>
@@ -12442,11 +12796,23 @@
         return { text: parts.length ? parts.join('、') : '无明显诱因', lateCaf, heavyDinner, flight };
       }
 
-      function computePeriod(start, end) {
-        const all = rangeDates(start, end);
-        const recs = all.filter((dk) => dayHasData(state.records[dk])).map((dk) => ({ dk, rec: state.records[dk] }));
+      function filterExcludedPhaseDates(dateKeys, opts = null) {
+        const useFilter = !(opts && opts.ignorePhaseExclude);
+        const excl = useFilter ? (ui.excludedPhases || {}) : {};
+        const hasExcl = Object.keys(excl).some((k) => excl[k]);
+        if (!hasExcl) return dateKeys;
+        return dateKeys.filter((dk) => {
+          const r = state.records[dk];
+          return !(r && !r.deleted && r.phase && excl[r.phase]);
+        });
+      }
+
+      function computePeriod(start, end, opts = null) {
+        const rawAll = rangeDates(start, end);
+        const all = filterExcludedPhaseDates(rawAll, opts);
+        const recs = all.filter((dk) => dayHasEffectiveLog(state.records[dk])).map((dk) => ({ dk, rec: state.records[dk] }));
         let sSum = 0, sN = 0, wSum = 0, wN = 0, vSum = 0, vN = 0, vPass = 0, pSum = 0, pN = 0;
-        let scSum = 0, scN = 0, stLoggedN = 0, mlSum = 0, drN = 0, exDays = 0, exMins = 0, exHas90Plus = false, exMissingDurN = 0;
+        let scSum = 0, scN = 0, stLoggedN = 0, mlSum = 0, drN = 0, exDays = 0, exRestDays = 0, exMins = 0, exHas90Plus = false, exMissingDurN = 0;
         let soloN = 0, mutualN = 0, dominantN = 0, servicedN = 0, napDays = 0, unpDays = 0;
         const lows = [], highs = [];
 
@@ -12457,11 +12823,12 @@
           const pv = valOf(PROTEIN_OPTS, rec.food.protein); if (pv !== null) { pSum += pv; pN++; }
           const sv = valOf(STATUS_TIERS, rec.status.tier);
           if (sv !== null) { scSum += sv; scN++; if (sv <= 2) lows.push({ dk, rec }); if (sv === 5) highs.push({ dk, rec }); }
-          if (isModLogged(rec, 'status')) stLoggedN++;
+          if (hasStatusSignCheck(rec)) stLoggedN++;
           if ((rec.drinks.items || []).length > 0) {
             mlSum += totalMl(rec.drinks.items);
             drN++;
           }
+          if (rec.exercise.types.includes('没动')) exRestDays++;
           if (rec.exercise.types.some((t) => t !== '没动')) {
             exDays++;
             const dm = durToMin(rec.exercise.duration);
@@ -12495,7 +12862,7 @@
           scoreAvg: scN ? scSum / scN : null,
           mlAvg: drN ? Math.round(mlSum / drN) : null,
           drN,
-          exDays, exMins, exHas90Plus, exMissingDurN,
+          exDays, exRestDays, exMins, exHas90Plus, exMissingDurN,
           soloN, mutualN, dominantN, servicedN, duoN: mutualN + dominantN + servicedN, napDays, unpDays, lows, highs
         };
       }
@@ -12574,44 +12941,36 @@
           const p = state.records[addDays(dk, -1)];
           return (p && dayHasData(p)) ? p : null;
         };
-        const prevLoggedDrinks = (dk) => {
-          const p = getPrevRec(dk);
-          if (!p || !isModLogged(p, 'drinks')) return false;
-          const hasConfirmedLate = (p.drinks?.items || []).some((it) => isCafDrink(it) && !it.timePending && it.timeSlot === '18点后');
-          if (hasConfirmedLate) return true;
-          if ((p.drinks?.items || []).some((it) => isCafDrink(it) && (it.timePending || !it.timeSlot))) return false;
-          return true;
-        };
+        const prevLoggedDrinks = (dk) => isDrinksKnownForLateCaf(getPrevRec(dk));
         const prevLoggedDinner = (dk) => {
           const p = getPrevRec(dk);
           return Boolean(p && (p.food.dinner.cats.length > 0 || p.food.lateSnack));
         };
-        const knownFlightSlotsDay = (r) => {
+        const confirmedNoneMap = state.confirmedNoFlightDates || {};
+        const knownFlightSlotsDay = (dk, r) => {
           const ens = getFlightEntries(r);
-          // 存在老记录未知时段 (slot==='') 时不参与分时段归因；未释放但记录完整的日子作为明确对照组
           if (ens.some((e) => !e.slot)) return false;
-          if (ens.length > 0 || r.doneAt) return true;
-          return MODULES.filter((m) => !m.isFlight && isModLogged(r, m.key)).length >= 3;
+          if (ens.length > 0) return true;
+          return Boolean(confirmedNoneMap[dk]);
         };
         const loggedMainFood = (r) => Boolean(r.food.oil || r.food.lunch.cats.length > 0 || r.food.dinner.cats.length > 0);
-        const loggedExEffortOrRest = (r) => Boolean(r.exercise.types.includes('没动') || (r.exercise.types.length > 0 && r.exercise.effort));
+        const loggedGoodExOrRest = (r) => Boolean(r.exercise.types.includes('没动') || r.exercise.effort === '微汗正好' || r.exercise.effort === '累得很爽');
 
         const fmtWake = (dk, r) => `${r.sleep.wake || '-'} (${r.sleep.hours !== null ? r.sleep.hours + 'h' : '-'})`;
         const fmtTier = (dk, r, v) => `${v}/5 ${r.status.tier || ''}`;
-        const fmtBad = (dk, r, hit) => hit ? (r.status.badTags.join('·') || '有异常体征') : '无异常体征';
-        const fmtEdema = (dk, r, hit) => hit ? '水肿' : (r.status.badTags.length ? r.status.badTags.join('·') : '无水肿');
+        const fmtBad = (dk, r, hit) => hit ? (r.status.badTags.join('·') || '选了异常标签') : '没选异常标签';
+        const fmtEdema = (dk, r, hit) => hit ? '水肿' : (r.status.badTags.length ? r.status.badTags.join('·') : '没选水肿');
 
         const tSleep = customSleepTarget || getTargetSleep();
-        // 严格三态过滤（确认有 / 确认没有 / 未记录）+ 精准体征口径 + 方案 A 释放分时段归因 + 动态个人睡眠目标
-        evalMean('late_caf_wake', '晚间喝过提神饮品的那几天，第二天醒来怎么样？', '前夜 18:00 后提神 → 次日醒来恢复', (dk) => prevLoggedDrinks(dk), (dk) => getT1Factors(dk).lateCaf, (dk, r) => valOf(WAKE_OPTS, r.sleep.wake), fmtWake, 3, '档', true);
-        evalRate('heavy_dinner_edema', '前夜吃得过晚或吃撑的日子，第二天更容易水肿吗？', '前夜过晚/吃撑进食 → 次日水肿率', (dk, r) => prevLoggedDinner(dk) && isModLogged(r, 'status'), (dk) => getT1Factors(dk).heavyDinner, (dk, r) => r.status.badTags.includes('水肿'), fmtEdema, false);
+        evalMean('late_caf_wake', '晚间喝过提神饮品的那几天，第二天醒来怎么样？', '前夜 18:00 后提神 → 次日醒来恢复', (dk) => prevLoggedDrinks(dk), (dk) => hasConfirmedLateCaf(getPrevRec(dk)), (dk, r) => valOf(WAKE_OPTS, r.sleep.wake), fmtWake, 3, '档', true);
+        evalRate('heavy_dinner_edema', '前夜吃得过晚或吃撑的日子，第二天更容易水肿吗？', '前夜过晚/吃撑进食 → 次日水肿率', (dk, r) => prevLoggedDinner(dk) && hasStatusSignCheck(r), (dk) => getT1Factors(dk).heavyDinner, (dk, r) => r.status.badTags.includes('水肿'), fmtEdema, false);
         evalMean('sleep_target_status', `睡满 ${tSleep.toFixed(1)} 小时的日子，白天的综合状态怎么样？`, `睡眠 ≥ ${tSleep.toFixed(1)}h → 当日综合状态分`, (dk, r) => r.sleep.hours !== null, (dk, r) => r.sleep.hours >= tSleep, (dk, r) => valOf(STATUS_TIERS, r.status.tier), fmtTier, 5, '分', true);
-        evalRate('oily_food_bad', '偏油偏咸或点外卖的日子，更容易出现不对劲体征吗？', '偏油偏咸或点外卖 → 异常体征触发率', (dk, r) => loggedMainFood(r) && isModLogged(r, 'status'), (dk, r) => r.food.oil === '偏油偏咸' || r.food.lunch.takeout || r.food.dinner.takeout, (dk, r) => r.status.badTags.length > 0, fmtBad, false);
-        evalMean('veg_status', '蔬菜吃够的日子，白天的状态有没有更稳？', '蔬菜达标 (≥3/4) → 当日综合状态分', (dk, r) => valOf(VEG_OPTS, r.food.veg) !== null, (dk, r) => (valOf(VEG_OPTS, r.food.veg) || 0) >= 3, (dk, r) => valOf(STATUS_TIERS, r.status.tier), fmtTier, 5, '分', true);
-        evalMean('exercise_status', '保持良性运动的日子，当天综合状态怎么样？', '良性运动日 → 当日综合状态分', (dk, r) => loggedExEffortOrRest(r), (dk, r) => r.exercise.effort === '微汗正好' || r.exercise.effort === '累得很爽', (dk, r) => valOf(STATUS_TIERS, r.status.tier), fmtTier, 5, '分', true);
+        evalRate('oily_food_bad', '偏油偏咸或点外卖的日子，更容易选到不对劲标签吗？', '偏油偏咸或点外卖 → 不对劲标签占比', (dk, r) => loggedMainFood(r) && hasStatusSignCheck(r), (dk, r) => r.food.oil === '偏油偏咸' || r.food.lunch.takeout || r.food.dinner.takeout, (dk, r) => r.status.badTags.length > 0, fmtBad, false);
+        evalMean('veg_status', '蔬菜吃够的日子，平均状态有差吗？', '蔬菜达标 (≥3/4) → 当日综合状态均分', (dk, r) => valOf(VEG_OPTS, r.food.veg) !== null, (dk, r) => (valOf(VEG_OPTS, r.food.veg) || 0) >= 3, (dk, r) => valOf(STATUS_TIERS, r.status.tier), fmtTier, 5, '分', true);
+        evalMean('exercise_status', '保持「微汗正好 / 累得很爽」的日子，对比没动怎么样？', '微汗/累得很爽 vs 没动 → 当日综合状态', (dk, r) => loggedGoodExOrRest(r), (dk, r) => r.exercise.effort === '微汗正好' || r.exercise.effort === '累得很爽', (dk, r) => valOf(STATUS_TIERS, r.status.tier), fmtTier, 5, '分', true);
         if (!hidePrivate) {
-          evalMean('flight_bedtime_wake', '睡前有释放记录的那几晚，今晨醒来恢复怎么样？', '同日睡前释放 → 今晨醒来恢复', (dk, r) => knownFlightSlotsDay(r), (dk, r) => getFlightEntries(r).some((e) => e.slot === '睡前'), (dk, r) => valOf(WAKE_OPTS, r.sleep.wake), fmtWake, 3, '档', true);
-          evalMean('flight_day_status', '晨起或白天有释放记录的日子，当天综合状态怎么样？', '同日晨起/白天/傍晚释放 → 当日综合状态', (dk, r) => knownFlightSlotsDay(r), (dk, r) => getFlightEntries(r).some((e) => e.slot && e.slot !== '睡前'), (dk, r) => valOf(STATUS_TIERS, r.status.tier), fmtTier, 5, '分', true);
+          evalMean('flight_bedtime_wake', '睡前有释放记录的那几晚，今晨醒来恢复怎么样？', '同日睡前释放 → 今晨醒来恢复', (dk, r) => knownFlightSlotsDay(dk, r), (dk, r) => getFlightEntries(r).some((e) => e.slot === '睡前'), (dk, r) => valOf(WAKE_OPTS, r.sleep.wake), fmtWake, 3, '档', true);
+          evalMean('flight_day_status', '晨起或白天有释放记录的日子，当天综合状态怎么样？', '同日晨起/白天/傍晚释放 → 当日综合状态', (dk, r) => knownFlightSlotsDay(dk, r), (dk, r) => getFlightEntries(r).some((e) => e.slot && e.slot !== '睡前'), (dk, r) => valOf(STATUS_TIERS, r.status.tier), fmtTier, 5, '分', true);
         }
 
         return results.sort((a, b) => b.strength - a.strength);
@@ -12633,7 +12992,9 @@
 
       function computeSymptomTraces(dateKeys, opts = null) {
         const hidePrivate = Boolean(opts && 'hidePrivate' in opts ? opts.hidePrivate : stealthMode);
-        const recs = dateKeys.filter((dk) => dayHasData(state.records[dk])).map((dk) => ({ dk, rec: state.records[dk] }));
+        const recs = filterExcludedPhaseDates(dateKeys, opts)
+          .filter((dk) => dayHasEffectiveLog(state.records[dk]))
+          .map((dk) => ({ dk, rec: state.records[dk] }));
         const map = new Map();
         const addHit = (sym, entry) => {
           if (!map.has(sym)) map.set(sym, []);
@@ -12652,14 +13013,15 @@
 
         const getPrev = (dk) => {
           const p = state.records[addDays(dk, -1)];
-          return (p && dayHasData(p)) ? p : null;
+          return (p && dayHasEffectiveLog(p)) ? p : null;
         };
 
+        const confirmedNoneMap = state.confirmedNoFlightDates || {};
         const causesDef = [
           {
-            label: '前夜偏油偏咸 / 外卖',
-            valid: (dk) => { const p = getPrev(dk); return Boolean(p && (p.food.oil || p.food.lunch.cats.length || p.food.dinner.cats.length)); },
-            test: (dk) => { const p = getPrev(dk); return Boolean(p && (p.food.oil === '偏油偏咸' || p.food.dinner.takeout || p.food.lunch.takeout)); }
+            label: '前夜偏油偏咸 / 晚间外卖',
+            valid: (dk) => { const p = getPrev(dk); return Boolean(p && (p.food.oil || p.food.dinner.cats.length)); },
+            test: (dk) => { const p = getPrev(dk); return Boolean(p && (p.food.oil === '偏油偏咸' || p.food.dinner.takeout)); }
           },
           {
             label: '前夜 20:30 后晚饭 / 吃撑',
@@ -12668,13 +13030,8 @@
           },
           {
             label: '前夜 18:00 后提神饮品',
-            valid: (dk) => {
-              const p = getPrev(dk);
-              if (!p || !isModLogged(p, 'drinks')) return false;
-              if ((p.drinks.items || []).some((it) => isCafDrink(it) && !it.timePending && it.timeSlot === '18点后')) return true;
-              return !(p.drinks.items || []).some((it) => isCafDrink(it) && (it.timePending || !it.timeSlot));
-            },
-            test: (dk) => { const p = getPrev(dk); return Boolean(p && (p.drinks.items || []).some((it) => isCafDrink(it) && !it.timePending && it.timeSlot === '18点后')); }
+            valid: (dk) => isDrinksKnownForLateCaf(getPrev(dk)),
+            test: (dk) => hasConfirmedLateCaf(getPrev(dk))
           },
           {
             label: '当日睡眠不足 (<6.5h)',
@@ -12718,7 +13075,7 @@
             valid: (dk, r) => {
               const ens = getFlightEntries(r);
               if (ens.some((e) => !e.slot)) return false;
-              return ens.length > 0 || Boolean(r.doneAt) || MODULES.filter((m) => !m.isFlight && isModLogged(r, m.key)).length >= 3;
+              return ens.length > 0 || Boolean(confirmedNoneMap[dk]);
             },
             test: (dk, r) => getFlightEntries(r).some((e) => e.slot === '睡前')
           });
@@ -12727,20 +13084,42 @@
         const symptoms = [];
         map.forEach((hitDays, name) => {
           const total = hitDays.length;
+          const hitDkSet = new Set(hitDays.map((x) => x.dk));
+          const nonHitDays = recs.filter(({ dk, rec }) => {
+            if (hitDkSet.has(dk)) return false;
+            if (name === '醒来很累') return Boolean(rec.sleep?.wake);
+            if (name === '状态低谷') return valOf(STATUS_TIERS, rec.status?.tier) !== null;
+            return hasStatusSignCheck(rec);
+          });
+          const blankStatusDays = recs.length - hitDays.length - nonHitDays.length;
+
           const causes = causesDef.map((c) => {
             const known = hitDays.filter(({ dk, rec }) => c.valid(dk, rec));
             const knownN = known.length;
             const matched = known.filter(({ dk, rec }) => c.test(dk, rec));
+            const baseKnown = nonHitDays.filter(({ dk, rec }) => c.valid(dk, rec));
+            const baseKnownN = baseKnown.length;
+            const baseMatched = baseKnown.filter(({ dk, rec }) => c.test(dk, rec));
             return {
               label: c.label,
               hitN: matched.length,
               knownN,
               unknownN: total - knownN,
               total,
-              rate: knownN ? Math.round((matched.length / knownN) * 100) : 0
+              rate: knownN ? Math.round((matched.length / knownN) * 100) : 0,
+              baseHitN: baseMatched.length,
+              baseKnownN,
+              baseRate: baseKnownN ? Math.round((baseMatched.length / baseKnownN) * 100) : null,
+              blankStatusDays,
+              isTiny: knownN < 2
             };
-          }).filter((x) => x.hitN > 0 && x.knownN > 0).sort((a, b) => b.rate - a.rate || b.hitN - a.hitN);
-          symptoms.push({ name, total, hitDays, causes });
+          }).filter((x) => x.hitN > 0 && x.knownN > 0).sort((a, b) => {
+            const aConf = a.knownN >= 2 ? 1 : 0;
+            const bConf = b.knownN >= 2 ? 1 : 0;
+            if (aConf !== bConf) return bConf - aConf;
+            return b.rate - a.rate || b.hitN - a.hitN;
+          });
+          symptoms.push({ name, total, hitDays, causes, nonHitN: nonHitDays.length, blankStatusDays });
         });
 
         return symptoms.sort((a, b) => b.total - a.total);
@@ -12865,11 +13244,17 @@
       // =========================================================================
       let currentDetailAttr = null;
       let currentDetailBackFn = null;
+      let detailSavedScrollY = null;
 
       function closeDetailSheet() {
         document.getElementById('detail-sheet-mask').classList.add('hidden');
         currentDetailAttr = null;
         currentDetailBackFn = null;
+        if (detailSavedScrollY !== null) {
+          const y = detailSavedScrollY;
+          detailSavedScrollY = null;
+          requestAnimationFrame(() => window.scrollTo(0, y));
+        }
       }
 
       function openSymptomDetailSheet(symItem) {
@@ -12985,6 +13370,7 @@
       }
 
       function openDayDetailSheet(dk, fromList = false) {
+        if (!fromList) detailSavedScrollY = window.scrollY || 0;
         if (!fromList) { currentDetailAttr = null; currentDetailBackFn = null; }
         const backBtn = document.getElementById('btn-detail-back');
         backBtn.classList.toggle('hidden', !fromList || !currentDetailBackFn);
@@ -13061,8 +13447,8 @@
         openOverlaySheet('detail-sheet-mask', 'sheet-detail');
       }
 
-      // 微实验收尾复盘弹层
-      const EXP_VERDICTS = ['继续坚持', '再观察几天', '暂时看不出', '这次样本太少'];
+      // 微实验收尾复盘弹层（新增「不适合我」）
+      const EXP_VERDICTS = ['继续坚持', '再观察几天', '暂时看不出', '不适合我', '这次样本太少'];
       let expCloseVerdict = '';
       let expCloseStatsCache = null;
 
@@ -13079,16 +13465,26 @@
         const diffStr = (c, p, u) => (c !== null && p !== null)
           ? `（对比前 ${prevP.span} 天 ${c - p >= 0 ? '+' : ''}${(c - p).toFixed(2)}${u}）`
           : '';
+        const expComparableMornings = curP.recs.filter(({ rec }) => Boolean(rec.sleep.wake) || valOf(STATUS_TIERS, rec.status.tier) !== null).length;
+        const expActionLogged = curP.recs.filter(({ rec }) => {
+          const rk = exp.ruleKey || '';
+          if (rk === 'late_caf_wake') return isDrinksKnownForLateCaf(rec);
+          if (rk === 'sleep_target_status') return rec.sleep.hours !== null;
+          if (rk === 'veg_status') return valOf(VEG_OPTS, rec.food.veg) !== null;
+          if (rk === 'exercise_status') return isModLogged(rec, 'exercise');
+          if (rk === 'heavy_dinner_edema' || rk === 'oily_food_bad') return isModLogged(rec, 'food');
+          return rec.sleep.hours !== null || isModLogged(rec, 'food') || isModLogged(rec, 'exercise') || hasStatusSignCheck(rec);
+        }).length;
         const summaryLines = [
-          `实验周期：${start} 至 ${end}（共 ${curP.span} 天，有效记录 <strong>${curP.recs.length}</strong> 天）`,
+          `实验周期：${start} 至 ${end}（共 ${curP.span} 天 · 确认试过 <strong>${expActionLogged}</strong> 天 · 可比早晨/状态 <strong>${expComparableMornings}</strong> 天）`,
           `醒来恢复：<strong>${curP.wakeAvg !== null ? curP.wakeAvg.toFixed(2) + '/3' : '暂无'}</strong>${diffStr(curP.wakeAvg, prevP.wakeAvg, '档')}`,
           `综合状态：<strong>${curP.scoreAvg !== null ? curP.scoreAvg.toFixed(2) + '/5' : '暂无'}</strong>${diffStr(curP.scoreAvg, prevP.scoreAvg, '分')}`,
           `日均睡眠：<strong>${curP.sleepAvg !== null ? curP.sleepAvg.toFixed(1) + 'h' : '暂无'}</strong>${diffStr(curP.sleepAvg, prevP.sleepAvg, 'h')}`
         ];
         expCloseStatsCache = {
-          start, end, loggedDays: curP.recs.length, span: curP.span,
+          start, end, loggedDays: expActionLogged, comparableDays: expComparableMornings, span: curP.span,
           wakeAvg: curP.wakeAvg, scoreAvg: curP.scoreAvg, sleepAvg: curP.sleepAvg,
-          metricsText: `有效记录 ${curP.recs.length}/${curP.span} 天 · 醒来 ${curP.wakeAvg !== null ? curP.wakeAvg.toFixed(2) + '/3' : '-'} · 状态 ${curP.scoreAvg !== null ? curP.scoreAvg.toFixed(2) + '/5' : '-'}`
+          metricsText: `试过 ${expActionLogged}/${curP.span} 天 · 可比 ${expComparableMornings} 天 · 醒来 ${curP.wakeAvg !== null ? curP.wakeAvg.toFixed(2) + '/3' : '-'} · 状态 ${curP.scoreAvg !== null ? curP.scoreAvg.toFixed(2) + '/5' : '-'}`
         };
         expCloseVerdict = '';
 
@@ -13139,10 +13535,72 @@
           return;
         }
 
-        const dates = a.all.length > 45 ? a.all.slice(-45) : a.all;
-        document.getElementById('chart-meta').textContent = a.all.length > 45
-          ? `最近 45 天`
-          : `共 ${dates.length} 天`;
+        const seg90 = document.getElementById('chart-90d-seg');
+        const isLongRange = a.all.length > 45;
+        if (seg90) {
+          seg90.classList.toggle('hidden', !isLongRange);
+          seg90.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.cwin === ui.chart90dWin));
+        }
+        let dates = a.all;
+        let weeklyMode = false;
+        if (isLongRange) {
+          if (ui.chart90dWin === 'first45') {
+            dates = a.all.slice(0, 45);
+            document.getElementById('chart-meta').textContent = `前 45 天 (${dates[0].slice(5)}~${dates[dates.length - 1].slice(5)})`;
+          } else if (ui.chart90dWin === 'weekly') {
+            weeklyMode = true;
+            document.getElementById('chart-meta').textContent = `按周聚合 (${a.all.length} 天)`;
+          } else {
+            dates = a.all.slice(-45);
+            document.getElementById('chart-meta').textContent = `后 45 天 (${dates[0].slice(5)}~${dates[dates.length - 1].slice(5)})`;
+          }
+        } else {
+          document.getElementById('chart-meta').textContent = `共 ${dates.length} 天`;
+        }
+        if (weeklyMode) {
+          const wks = [];
+          for (let wi = 0; wi < a.all.length; wi += 7) {
+            const slice = a.all.slice(wi, wi + 7);
+            let lSum = 0, lN = 0, scSum = 0, scN = 0;
+            slice.forEach((dk) => {
+              const r = state.records[dk];
+              if (!dayHasEffectiveLog(r)) return;
+              if (isDrinks && (r.drinks?.items || []).length) { lSum += totalMl(r.drinks.items); lN++; }
+              else if (!isDrinks && r.sleep?.hours !== null) { lSum += Number(r.sleep.hours); lN++; }
+              const sv = valOf(STATUS_TIERS, r.status.tier);
+              if (sv !== null) { scSum += sv; scN++; }
+            });
+            wks.push({ lbl: slice[0].slice(5), leftAvg: lN ? lSum / lN : null, scAvg: scN ? scSum / scN : null });
+          }
+          const padL = 36, padR = 32, padT = 22, padB = 34, plotH = 160;
+          const W = Math.max(320, Math.min(680, (scroll.clientWidth || 340) - 12));
+          const H = padT + plotH + padB;
+          const stepX = (W - padL - padR) / Math.max(1, wks.length);
+          const maxMlAxis = Math.max(2600, Math.ceil((tMl * 1.4) / 500) * 500);
+          const yL = isDrinks ? (v) => padT + plotH - (Math.min(maxMlAxis, v) / maxMlAxis) * plotH : (v) => padT + plotH - (Math.min(12, v) / 12) * plotH;
+          const yS = (s) => padT + plotH - ((s - 0.5) / 5) * plotH;
+          let wSvg = `<svg viewBox="0 0 ${W} ${H}" style="display:block;width:100%;height:auto;">`;
+          const pts = [];
+          wks.forEach((wk, idx) => {
+            const cx = padL + (idx + 0.5) * stepX;
+            const bw = Math.min(22, Math.max(8, stepX * 0.48));
+            if (wk.leftAvg !== null) {
+              const y = yL(wk.leftAvg);
+              wSvg += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${(padT + plotH - y).toFixed(1)}" rx="3.5" fill="var(--chart-bar)" opacity="0.86"><title>${wk.lbl}周均：${isDrinks ? Math.round(wk.leftAvg) + 'ml' : wk.leftAvg.toFixed(1) + 'h'}</title></rect>`;
+            }
+            if (wk.scAvg !== null) pts.push({ cx, cy: yS(wk.scAvg), lbl: wk.lbl, sc: wk.scAvg });
+            if (wks.length <= 8 || idx % 2 === 0 || idx === wks.length - 1) {
+              wSvg += `<text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${wk.lbl}</text>`;
+            }
+          });
+          if (pts.length >= 2) {
+            wSvg += `<path d="${pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.cx.toFixed(1)} ${p.cy.toFixed(1)}`).join(' ')}" fill="none" stroke="var(--chart-line)" stroke-width="2.2" stroke-linecap="round"/>`;
+          }
+          pts.forEach((p) => { wSvg += `<circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="3.5" fill="var(--surface)" stroke="var(--chart-line)" stroke-width="2"><title>${p.lbl}周均状态：${p.sc.toFixed(1)}/5</title></circle>`; });
+          wSvg += '</svg>';
+          scroll.innerHTML = wSvg;
+          return;
+        }
 
         // 手机端 14 天内自适应容器宽免横滚
         const isCompactMobileFit = dates.length <= 14;
@@ -13238,19 +13696,19 @@
             if (warn) svg += `<rect x="${(cx - 1.2).toFixed(1)}" y="${trackY + 17}" width="2.4" height="6" rx="1" fill="var(--bad-ink)" opacity="0.8"/>`;
           }
 
-          // MA7 移动平均线计算（对当前左轴指标向前回溯 7 日有效均值）
           if (showMA7) {
             let mSum = 0, mCnt = 0;
             for (let k = 0; k < 7; k++) {
               const r7 = state.records[addDays(dk, -k)];
-              if (!dayHasData(r7)) continue;
+              if (!dayHasEffectiveLog(r7)) continue;
               if (isDrinks) {
                 if ((r7.drinks?.items || []).length > 0) { mSum += totalMl(r7.drinks.items); mCnt++; }
               } else {
                 if (r7.sleep && r7.sleep.hours !== null) { mSum += Number(r7.sleep.hours); mCnt++; }
               }
             }
-            if (mCnt >= 2) ma7Pts.push({ cx, cy: yLeft(mSum / mCnt) });
+            const hasCurVal = isDrinks ? Boolean(rec && (rec.drinks?.items || []).length > 0) : Boolean(rec && rec.sleep && rec.sleep.hours !== null);
+            if (mCnt >= 3 || (mCnt >= 2 && hasCurVal)) ma7Pts.push({ cx, cy: yLeft(mSum / mCnt), idx: i });
           }
 
           // X 轴日期标签
@@ -13261,10 +13719,22 @@
           }
         });
 
-        // 3.5 叠加 7 日均线（MA7）
-        if (showMA7 && ma7Pts.length >= 2) {
-          const maPath = ma7Pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.cx.toFixed(1)} ${p.cy.toFixed(1)}`).join(' ');
-          svg += `<path d="${maPath}" fill="none" stroke="var(--accent-mid)" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>`;
+        if (showMA7 && ma7Pts.length >= 1) {
+          const maRuns = [];
+          let curMa = [ma7Pts[0]];
+          for (let k = 1; k < ma7Pts.length; k++) {
+            if (ma7Pts[k].idx - ma7Pts[k - 1].idx <= 2) curMa.push(ma7Pts[k]);
+            else { maRuns.push(curMa); curMa = [ma7Pts[k]]; }
+          }
+          maRuns.push(curMa);
+          maRuns.forEach((run) => {
+            if (run.length >= 2) {
+              const dStr = run.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.cx.toFixed(1)} ${p.cy.toFixed(1)}`).join(' ');
+              svg += `<path d="${dStr}" fill="none" stroke="var(--accent-mid)" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>`;
+            } else {
+              svg += `<circle cx="${run[0].cx.toFixed(1)}" cy="${run[0].cy.toFixed(1)}" r="3.2" fill="var(--accent-mid)" opacity="0.92"/>`;
+            }
+          });
         }
 
         // 4. 状态折线与节点（跨空白漏记日自动断开，不拉虚假直线）
@@ -13573,9 +14043,167 @@
         return '';
       }
 
+      function openNoFlightPickerSheet(dateKeys) {
+        currentDetailAttr = null;
+        currentDetailBackFn = null;
+        document.getElementById('btn-detail-back').classList.add('hidden');
+        document.getElementById('btn-detail-edit-day').classList.add('hidden');
+        document.getElementById('detail-sheet-title').textContent = '勾选确定未发生释放的日期';
+        document.getElementById('detail-sheet-sub').textContent = '仅用于你想做「有 vs 无释放」对照；日常绝不会追问或擅自推断。';
+        const body = document.getElementById('detail-sheet-body');
+        const renderList = () => {
+          body.innerHTML = '';
+          if (!state.confirmedNoFlightDates) state.confirmedNoFlightDates = {};
+          const candidates = dateKeys.filter((dk) => {
+            const r = state.records[dk];
+            return dayHasEffectiveLog(r) && getFlightEntries(r).length === 0;
+          }).sort((a, b) => b.localeCompare(a)).slice(0, 30);
+          if (!candidates.length) {
+            body.innerHTML = '<div class="meta" style="padding:12px 0;">当前范围内暂无可勾选的空白释放日。</div>';
+            return;
+          }
+          candidates.forEach((dk) => {
+            const on = Boolean(state.confirmedNoFlightDates[dk]);
+            const r = state.records[dk];
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'sheet-day-row';
+            row.style.borderColor = on ? 'var(--accent)' : '';
+            row.style.background = on ? 'var(--accent-soft)' : '';
+            row.innerHTML = `<div><strong>${dk}</strong> <span class="meta">${wkStr(dk)} · 睡${r.sleep.hours ?? '-'}h · ${r.status.tier || '未记状态'}</span></div><span class="badge">${on ? '✓ 确定无' : '未确认'}</span>`;
+            row.addEventListener('click', () => {
+              if (on) delete state.confirmedNoFlightDates[dk];
+              else state.confirmedNoFlightDates[dk] = Date.now();
+              saveState();
+              renderList();
+              renderAttrSection();
+            });
+            body.appendChild(row);
+          });
+        };
+        renderList();
+        openOverlaySheet('detail-sheet-mask', 'sheet-detail');
+      }
+
+      function openTwoDayCompareSheet(attrItem) {
+        if (!attrItem || !attrItem.expDays?.length || !attrItem.baseDays?.length) {
+          toast('两组各需至少 1 天有效记录才能对读');
+          return;
+        }
+        currentDetailAttr = null;
+        currentDetailBackFn = null;
+        document.getElementById('btn-detail-back').classList.add('hidden');
+        document.getElementById('btn-detail-edit-day').classList.add('hidden');
+        document.getElementById('detail-sheet-title').textContent = '两天对读';
+        document.getElementById('detail-sheet-sub').textContent = `${attrItem.title} · 挑选普通日、睡眠最接近但变量相反的两天`;
+
+        const pairs = [];
+        const unlikeMap = state.unlikePairs || {};
+        attrItem.expDays.forEach((e) => {
+          const er = state.records[e.dk];
+          if (!er) return;
+          attrItem.baseDays.forEach((b) => {
+            const br = state.records[b.dk];
+            if (!br) return;
+            const pairKey = `${attrItem.ruleKey}|${e.dk}|${b.dk}`;
+            if (unlikeMap[pairKey]) return;
+            const phasePen = (er.phase ? 2 : 0) + (br.phase ? 2 : 0);
+            const hDiff = (er.sleep?.hours !== null && br.sleep?.hours !== null) ? Math.abs(Number(er.sleep.hours) - Number(br.sleep.hours)) : 1.5;
+            const score = phasePen * 5 + hDiff;
+            pairs.push({ e, b, pairKey, score, hDiff });
+          });
+        });
+        pairs.sort((x, y) => x.score - y.score);
+        let pairIdx = 0;
+
+        const body = document.getElementById('detail-sheet-body');
+        const renderPair = () => {
+          body.innerHTML = '';
+          if (!pairs.length) {
+            body.innerHTML = '<div class="meta" style="padding:14px 0;">暂时没有更多可对读的相似日子了。</div>';
+            return;
+          }
+          const cur = pairs[pairIdx % pairs.length];
+          const renderCol = (entry, isExp) => {
+            const r = state.records[entry.dk];
+            const t1 = getT1Factors(entry.dk);
+            const dMl = (r.drinks?.items || []).length ? `${totalMl(r.drinks.items)}ml` : '未记';
+            return `
+              <div class="compare-day-col ${isExp ? 'is-exp' : ''}">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <strong>${entry.dk.slice(5)} ${wkStr(entry.dk).slice(1)}</strong>
+                  <span class="badge">${isExp ? '触发组' : '对照组'}</span>
+                </div>
+                <div>结果：<strong>${escHtml(entry.outcome)}</strong></div>
+                <div class="meta">睡眠：${r.sleep.hours !== null ? r.sleep.hours + 'h' : '未记'} ${escHtml(r.sleep.bedtime || '')}</div>
+                <div class="meta">饮品：${dMl} ${r.drinks.caffeineTime ? '· ' + r.drinks.caffeineTime : ''}</div>
+                <div class="meta">饮食：午[${escHtml((r.food.lunch.cats || []).join('·') || '-')}] 晚[${escHtml((r.food.dinner.cats || []).join('·') || '-')}]</div>
+                <div class="meta">运动：${escHtml((r.exercise.types || []).join('·') || '未记')} ${escHtml(r.exercise.effort || '')}</div>
+                ${t1.text && t1.text !== '-' && t1.text !== '无明显诱因' ? `<div class="meta">前夜：${escHtml(t1.text)}</div>` : ''}
+                ${r.status.note && !stealthMode ? `<div style="padding:5px 7px;border-radius:7px;background:var(--surface);border:1px solid var(--border);font-size:11.5px;">注：${escHtml(r.status.note)}</div>` : ''}
+              </div>
+            `;
+          };
+          body.innerHTML = `
+            <div class="compare-2day-grid">
+              ${renderCol(cur.e, true)}
+              ${renderCol(cur.b, false)}
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px;">
+              <span class="meta" style="font-size:11.5px;">第 ${(pairIdx % pairs.length) + 1}/${pairs.length} 对</span>
+              <div style="display:inline-flex;gap:6px;">
+                <button type="button" class="btn btn-sm" id="btn-cmp-unlike">这两天不像</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-cmp-next">换一对</button>
+              </div>
+            </div>
+          `;
+          body.querySelector('#btn-cmp-next').addEventListener('click', () => { pairIdx = (pairIdx + 1) % pairs.length; renderPair(); });
+          body.querySelector('#btn-cmp-unlike').addEventListener('click', () => {
+            if (!state.unlikePairs) state.unlikePairs = {};
+            state.unlikePairs[cur.pairKey] = Date.now();
+            saveState();
+            pairs.splice(pairIdx % pairs.length, 1);
+            if (pairIdx >= pairs.length) pairIdx = 0;
+            renderPair();
+            toast('已标记这两天不像，为你换下一对');
+          });
+        };
+        renderPair();
+        openOverlaySheet('detail-sheet-mask', 'sheet-detail');
+      }
+
+      function findCounterExampleForAttr(item) {
+        if (!item || !item.expDays?.length) return null;
+        if (item.kind === 'mean') {
+          const sorted = [...item.expDays].sort((a, b) => item.isPos ? (a.val - b.val) : (b.val - a.val));
+          return sorted[0] || null;
+        }
+        return item.expDays.find((x) => item.isPos ? !x.hit : x.hit === false) || item.expDays[0] || null;
+      }
+
+      function startMicroExpFromQuestion(ruleKey, qObj) {
+        const nowTs = Date.now();
+        const title = qObj.note || qObj.title || '观察微实验';
+        state.experiment = {
+          id: 'exp_' + nowTs,
+          title,
+          ruleKey,
+          sourceQuestionKey: ruleKey,
+          startDate: todayKey(),
+          status: 'active',
+          updatedAt: nowTs
+        };
+        const saved = saveState();
+        if (saved) {
+          toast(`已从问号启动微实验：「${title}」`);
+          renderToday({ skipDateBar: true });
+          renderReviewArchive();
+        }
+      }
+
       function renderAttrSection(aCtx) {
         const a = aCtx || computePeriod(ui.revStart, ui.revEnd);
-        const scopeDates = ui.attrScope === 'all' ? Object.keys(state.records).sort() : a.all;
+        const scopeDates = ui.attrScope === 'all' ? filterExcludedPhaseDates(Object.keys(state.records).sort()) : a.all;
         const allEvaluated = computeAttributions(scopeDates, { includeAll: true });
         const attrs = allEvaluated.filter((x) => !x.isFlat);
         const isSymMode = ui.attrMode === 'symptom';
@@ -13591,7 +14219,6 @@
 
         if (!state.attrQuestions || typeof state.attrQuestions !== 'object') state.attrQuestions = {};
 
-        // 独立置顶区：「上次你想知道……」（即使差值拉平掉出自动排名，也永不消失）
         if (pinnedBox) {
           const allQEntries = Object.entries(state.attrQuestions).filter(([rk, q]) => {
             if (!q || !q.note) return false;
@@ -13621,9 +14248,16 @@
               pinnedBox.appendChild(emptyM);
             }
             toShow.forEach(([rk, qObj]) => {
-              const evalItem = allEvaluated.find((x) => x.ruleKey === rk) || null;
+              const createdTarget = Number(qObj.targetSleep) || null;
+              const curTarget = getTargetSleep();
+              const targetChanged = rk === 'sleep_target_status' && createdTarget && Math.abs(createdTarget - curTarget) >= 0.1;
+              const useNowTarget = Boolean(ui.qUseCurrentTarget[rk]);
+              const evalItem = (targetChanged && !useNowTarget)
+                ? (computeAttributions(scopeDates, { includeAll: true, targetSleep: createdTarget }).find((x) => x.ruleKey === rk) || null)
+                : (allEvaluated.find((x) => x.ruleKey === rk) || null);
               const deltaTxt = describeQuestionDelta(qObj, evalItem);
               const isShelved = qObj.status === 'shelved';
+              const showReopenQuote = ui.reopenedQQuoteKey === rk;
               const row = document.createElement('div');
               row.className = 'pinned-q-card' + (isShelved ? ' is-shelved' : '');
               const nowDesc = evalItem
@@ -13631,29 +14265,42 @@
                   ? `这一回两边差不多（${evalItem.expLabel} vs ${evalItem.baseLabel}）`
                   : `现在：${evalItem.impactText}（${evalItem.expN} vs ${evalItem.baseN} 天）`)
                 : '当前所选区间样本尚不足（可切全部历史）';
+              const savedDayLbl = qObj.savedAt ? fmtDate(new Date(qObj.savedAt)).slice(5) : '';
               row.innerHTML = `
+                ${showReopenQuote ? `<div class="reopened-quote-box">听听当时的原话（${savedDayLbl || '早先'}）：「${escHtml(qObj.note)}」</div>` : ''}
                 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
                   <div style="font-size:12.5px;font-weight:700;color:var(--ink);">？ ${escHtml(qObj.note)}</div>
                   ${deltaTxt ? `<span class="attr-q-badge">${escHtml(deltaTxt)}</span>` : ''}
                 </div>
-                <div class="meta" style="font-size:11.5px;">${escHtml(qObj.title || evalItem?.title || rk)}</div>
+                <div class="meta" style="font-size:11.5px;">${escHtml(qObj.title || evalItem?.title || rk)}${targetChanged ? ` · <button type="button" class="qsync-link btn-pq-target" style="padding:0 3px;font-size:11px;text-decoration:underline;">${useNowTarget ? `改按当时目标 ${createdTarget.toFixed(1)}h 看` : `沿用当时目标 ${createdTarget.toFixed(1)}h · 按现在 ${curTarget.toFixed(1)}h 重看`}</button>` : ''}</div>
                 <div class="meta" style="font-size:11.5px;color:var(--ink);">当时 (${qObj.totalN || '-'}天)：${escHtml(qObj.impactText || '-')} → <strong>${escHtml(nowDesc)}</strong></div>
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:2px;">
-                  ${evalItem ? `<button type="button" class="attr-sample-btn btn-pq-days"><span>看这 ${evalItem.totalN} 天</span>${ico('chevRight', 'ico-xs')}</button>` : '<span></span>'}
+                  <div style="display:inline-flex;gap:5px;flex-wrap:wrap;">
+                    ${evalItem ? `<button type="button" class="attr-sample-btn btn-pq-days"><span>看这 ${evalItem.totalN} 天</span>${ico('chevRight', 'ico-xs')}</button>` : ''}
+                    ${evalItem ? `<button type="button" class="attr-mini-btn btn-pq-2day">两天对读</button>` : ''}
+                    ${!isShelved ? `<button type="button" class="attr-mini-btn btn-pq-try">试几天</button>` : ''}
+                  </div>
                   <div style="display:inline-flex;gap:5px;">
                     <button type="button" class="btn btn-sm btn-pq-shelve" style="min-height:24px;padding:1px 8px;font-size:11px;">${isShelved ? '继续观察' : '搁置'}</button>
                     <button type="button" class="btn btn-sm btn-pq-del" style="min-height:24px;padding:1px 8px;font-size:11px;">删除</button>
                   </div>
                 </div>
               `;
+              const tBtn = row.querySelector('.btn-pq-target');
+              if (tBtn) tBtn.addEventListener('click', () => { ui.qUseCurrentTarget[rk] = !ui.qUseCurrentTarget[rk]; renderAttrSection(a); });
               const dBtn = row.querySelector('.btn-pq-days');
               if (dBtn && evalItem) dBtn.addEventListener('click', () => openAttrDetailSheet(evalItem));
+              const twoBtn = row.querySelector('.btn-pq-2day');
+              if (twoBtn && evalItem) twoBtn.addEventListener('click', () => openTwoDayCompareSheet(evalItem));
+              const tryBtn = row.querySelector('.btn-pq-try');
+              if (tryBtn) tryBtn.addEventListener('click', () => startMicroExpFromQuestion(rk, qObj));
               row.querySelector('.btn-pq-shelve').addEventListener('click', () => {
                 state.attrQuestions[rk].status = isShelved ? 'active' : 'shelved';
                 state.attrQuestions[rk].updatedAt = Date.now();
+                if (isShelved) ui.reopenedQQuoteKey = rk;
                 const saved = saveState();
                 renderAttrSection(a);
-                if (saved) toast(isShelved ? '已恢复观察' : '已搁置该问号');
+                if (saved) toast(isShelved ? '已恢复观察，已为你亮出当时的原话' : '已搁置该问号');
               });
               row.querySelector('.btn-pq-del').addEventListener('click', () => {
                 if (!state.deletedIds) state.deletedIds = { weights: {}, reviews: {}, experimentHistory: {}, attrQuestions: {} };
@@ -13676,7 +14323,7 @@
           } else {
             const scopeRangeStr = ui.attrScope === 'all'
               ? (() => {
-                  const vks = Object.keys(state.records || {}).filter((k) => dayHasData(state.records[k])).sort();
+                  const vks = Object.keys(state.records || {}).filter((k) => dayHasEffectiveLog(state.records[k])).sort();
                   return vks.length ? `全部历史 (${vks[0]} ~ ${vks[vks.length - 1]})` : '全部历史';
                 })()
               : `${a.start} ~ ${a.end}`;
@@ -13690,6 +14337,12 @@
               const qOpen = ui.openAttrQKey === item.ruleKey;
               const isPrivateRule = item.ruleKey === 'flight_bedtime_wake' || item.ruleKey === 'flight_day_status';
               const copyPreviewOpen = isPrivateRule && ui.openAttrCopyKey === item.ruleKey;
+              const ceOpen = ui.openCounterExKey === item.ruleKey;
+              const ceDay = ceOpen ? findCounterExampleForAttr(item) : null;
+              const ceRec = ceDay ? state.records[ceDay.dk] : null;
+              const ceKey = ceDay ? `${item.ruleKey}|${ceDay.dk}` : '';
+              const ceSaved = ceKey ? (state.counterexampleNotes || {})[ceKey] : null;
+
               const card = document.createElement('div');
               card.className = 'attr-card';
               card.innerHTML = `
@@ -13703,12 +14356,22 @@
                 </div>
                 <div class="attr-foot">
                   <div class="attr-foot-left">
-                    <button type="button" class="attr-mini-btn btn-attr-copy" title="复制这一条对照题目和两组结果">${ico('copy', 'ico-xs')}<span>复制这一条</span></button>
-                    <button type="button" class="attr-mini-btn btn-attr-q ${qSaved ? 'has-q' : ''}" title="随手留个观察问号，后续新增样本自动提醒">${ico('help', 'ico-xs')}<span>${qSaved ? '已留问号' : '留个问号'}</span></button>
+                    <button type="button" class="attr-mini-btn btn-attr-copy" title="复制这一条对照题目和两组结果">${ico('copy', 'ico-xs')}<span>复制</span></button>
+                    <button type="button" class="attr-mini-btn btn-attr-q ${qSaved ? 'has-q' : ''}" title="随手留个观察问号，置顶追踪">${ico('help', 'ico-xs')}<span>${qSaved ? '已留问号' : '留问号'}</span></button>
+                    <button type="button" class="attr-mini-btn btn-attr-2day" title="挑两天相近但变量相反的记录并排读">两天对读</button>
+                    ${item.isPos ? `<button type="button" class="attr-mini-btn btn-attr-ce" title="帮我找一次规律失灵的反例">找反例</button>` : ''}
                     ${deltaTxt ? `<span class="attr-q-badge">${escHtml(deltaTxt)}</span>` : ''}
                   </div>
-                  <button type="button" class="attr-sample-btn"><span>查看这 ${item.totalN} 天</span>${ico('chevRight', 'ico-xs')}</button>
+                  <button type="button" class="attr-sample-btn"><span>这 ${item.totalN} 天</span>${ico('chevRight', 'ico-xs')}</button>
                 </div>
+                ${(ceOpen && ceDay) ? `
+                  <div class="counterex-box">
+                    <div><strong>反例日：${ceDay.dk} ${wkStr(ceDay.dk)}</strong> · 当日结果：${escHtml(ceDay.outcome)}${ceRec?.status?.note && !stealthMode ? ` · 当时备注：「${escHtml(ceRec.status.note)}」` : ''}</div>
+                    <div class="pill-row">
+                      ${['这次有原因', '挺意外', '先放着'].map((lbl) => `<button type="button" class="pill pill-sm btn-ce-tag ${ceSaved?.tag === lbl ? 'active' : ''}" data-cetag="${lbl}" style="min-height:26px;padding:2px 9px;font-size:11px;">${lbl}</button>`).join('')}
+                    </div>
+                  </div>
+                ` : ''}
                 ${copyPreviewOpen ? `
                   <div class="attr-copy-preview">
                     <div style="color:var(--flight-ink);font-weight:700;">该条含私密释放题目，实际首行预览：</div>
@@ -13733,6 +14396,23 @@
                 ` : ''}
               `;
               card.querySelector('.attr-sample-btn').addEventListener('click', () => openAttrDetailSheet(item));
+              card.querySelector('.btn-attr-2day').addEventListener('click', () => openTwoDayCompareSheet(item));
+              const ceBtn = card.querySelector('.btn-attr-ce');
+              if (ceBtn) ceBtn.addEventListener('click', () => { ui.openCounterExKey = (ui.openCounterExKey === item.ruleKey) ? null : item.ruleKey; renderAttrSection(a); });
+              if (ceOpen && ceDay) {
+                card.querySelectorAll('.btn-ce-tag').forEach((tb) => {
+                  tb.addEventListener('click', () => {
+                    if (!state.counterexampleNotes) state.counterexampleNotes = {};
+                    state.counterexampleNotes[ceKey] = {
+                      ruleKey: item.ruleKey, ruleTitle: item.title, dk: ceDay.dk, outcome: ceDay.outcome,
+                      tag: tb.dataset.cetag, updatedAt: Date.now()
+                    };
+                    const ok = saveState();
+                    renderAttrSection(a);
+                    if (ok) toast(`已给反例日标为「${tb.dataset.cetag}」`);
+                  });
+                });
+              }
               const buildAttrShareText = (maskedTitle = false) => {
                 const missTxt = item.missingN > 0 ? `（另有 ${item.missingN} 天缺少对应字段未计入）` : '';
                 const headTitle = maskedTitle ? '观察 A（对照结果）' : item.aiTitle;
@@ -13814,6 +14494,19 @@
               attrGrid.appendChild(card);
             });
           }
+
+          if (!stealthMode) {
+            const flLoggedInScope = scopeDates.filter((dk) => getFlightEntries(state.records[dk]).length > 0).length;
+            const confirmedNoneInScope = scopeDates.filter((dk) => Boolean((state.confirmedNoFlightDates || {})[dk])).length;
+            if (flLoggedInScope > 0) {
+              const flNote = document.createElement('div');
+              flNote.className = 'meta';
+              flNote.style.cssText = 'grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;border-radius:10px;background:var(--bg);border:1px dashed var(--flight-border);font-size:11.5px;';
+              flNote.innerHTML = `<span>释放记录：范围内 ${flLoggedInScope} 天有记录${confirmedNoneInScope ? ` · 已手动确认 ${confirmedNoneInScope} 天未发生` : '（未填日默认留空，不推断为无）'}</span><button type="button" class="btn btn-sm" id="btn-open-noflight-picker" style="min-height:24px;padding:1px 9px;font-size:11px;">勾选确定未发生的日期</button>`;
+              flNote.querySelector('#btn-open-noflight-picker').addEventListener('click', () => openNoFlightPickerSheet(scopeDates));
+              attrGrid.appendChild(flNote);
+            }
+          }
         } else {
           const traces = computeSymptomTraces(scopeDates);
           const symPills = document.getElementById('symptom-pills');
@@ -13821,7 +14514,7 @@
           symPills.innerHTML = '';
           symDetail.innerHTML = '';
           if (!traces.length) {
-            symDetail.innerHTML = '<div class="meta" style="padding:8px 0;">当前范围内暂无异常体征或疲劳记录，状态很稳！可切换「全部历史」查看跨周期溯源。</div>';
+            symDetail.innerHTML = '<div class="meta" style="padding:8px 0;">当前范围内暂无选中的异常标签或疲劳记录；可切换「全部历史」查看跨周期溯源。</div>';
           } else {
             if (!traces.some((x) => x.name === ui.selectedSymptom)) ui.selectedSymptom = traces[0].name;
             traces.forEach((trItem) => {
@@ -13843,16 +14536,18 @@
               </div>
               ${topCauses.length ? topCauses.map((c) => `
                 <div class="sym-cause-row">
-                  <span style="font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(c.label)}</span>
-                  <div class="bar-track"><div class="bar-fill ${c.rate >= 60 ? 'neg' : 'base'}" style="width:${c.rate}%"></div></div>
-                  <span style="text-align:right;font-weight:700;color:${c.rate >= 60 ? 'var(--bad-ink)' : 'var(--muted)'};" title="${c.unknownN ? `共${c.total}天，其中${c.knownN}天有前置记录，另${c.unknownN}天未记` : ''}">${c.hitN}/${c.knownN}${c.unknownN ? `(${c.unknownN}未记)` : ''} · ${c.rate}%</span>
+                  <span style="font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(c.label)}${c.isTiny ? ' <span class="meta" style="font-size:10px;">(极小样本)</span>' : ''}</span>
+                  <div class="bar-track"><div class="bar-fill ${!c.isTiny && c.rate >= 60 ? 'neg' : 'base'}" style="width:${c.rate}%"></div></div>
+                  <span style="text-align:right;font-weight:700;color:${!c.isTiny && c.rate >= 60 ? 'var(--bad-ink)' : 'var(--muted)'};">${c.hitN}/${c.knownN}${c.unknownN ? `(${c.unknownN}未记)` : ''} · ${c.rate}%</span>
                 </div>
+                <div class="sym-base-row">其他日子呢：${c.baseRate !== null ? `明确没出现该不适的日子里占 ${c.baseHitN}/${c.baseKnownN} (${c.baseRate}%)` : '其他日子该项记录尚少'}${cur.blankStatusDays > 0 ? ` · 另有 ${cur.blankStatusDays} 天体征空白单列` : ''}</div>
               `).join('') : '<div class="meta">这几天的前夜与当日记录中暂无明显共现诱因，可继续补充饮食/睡眠细节。</div>'}
             `;
             panel.querySelector('#btn-sym-open-days').addEventListener('click', () => openSymptomDetailSheet(cur));
             symDetail.appendChild(panel);
           }
         }
+        return attrs;
       }
 
       function renderReview() {
@@ -13870,23 +14565,58 @@
         const prevStart = addDays(prevEnd, -(a.span - 1));
         const prevA = computePeriod(prevStart, prevEnd);
 
-        // 1. 环比 KPI（严格三态分母口径）
+        const phFilterBar = document.getElementById('rev-phase-filter-bar');
+        if (phFilterBar) {
+          const phInWin = getPhasesInRange(ui.revStart, ui.revEnd);
+          const uniqPhNames = [...new Set(phInWin.map((x) => x.name))];
+          phFilterBar.classList.toggle('hidden', !uniqPhNames.length);
+          phFilterBar.innerHTML = '';
+          if (uniqPhNames.length) {
+            const lbl = document.createElement('span');
+            lbl.className = 'meta';
+            lbl.style.fontSize = '11.5px';
+            lbl.textContent = '区间含阶段：';
+            phFilterBar.appendChild(lbl);
+            uniqPhNames.forEach((pn) => {
+              const isExcl = Boolean(ui.excludedPhases[pn]);
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'pill pill-sm ep-pill' + (isExcl ? ' active' : '');
+              b.textContent = isExcl ? `已拿掉「${pn}」· 恢复` : `暂时拿掉这趟「${pn}」`;
+              b.addEventListener('click', () => {
+                ui.excludedPhases[pn] = !ui.excludedPhases[pn];
+                renderReview();
+              });
+              phFilterBar.appendChild(b);
+            });
+          }
+        }
+
+        const covDeltaPill = (() => {
+          if (prevA.span === 0) return '<span class="delta-pill">无上期</span>';
+          const diff = Math.round(a.completeness - prevA.completeness);
+          if (diff === 0) return '<span class="delta-pill">持平</span>';
+          const cls = diff > 0 ? 'up' : 'down';
+          return `<span class="delta-pill ${cls}" data-tip="上期覆盖率 ${prevA.completeness}%">${diff > 0 ? `多 ${diff} 个百分点` : `少 ${Math.abs(diff)} 个百分点`}</span>`;
+        })();
+        const sleepSubTxt = a.sN === 0
+          ? `这 ${a.span} 天没有睡眠记录`
+          : `已记 ${a.sN}/${a.span} 天${a.wakeAvg !== null ? ` · 恢复 ${a.wakeAvg.toFixed(1)}/3` : ''}`;
+        const exHasAny = a.exDays > 0 || a.exRestDays > 0;
+        const exValTxt = !exHasAny ? '未记' : `${a.exDays} 天`;
         const exSubTxt = a.exDays
           ? `${a.exHas90Plus ? '至少 ' : '累计约 '}${a.exMins} 分钟${a.exHas90Plus ? '（含90m+）' : ''}${a.exMissingDurN ? ` · ${a.exMissingDurN}天未填时长` : ''}`
-          : '本期未记运动';
+          : (a.exRestDays > 0 ? `确认休整 ${a.exRestDays} 天` : '本期未记运动');
         document.getElementById('rev-kpis').innerHTML = `
           <div class="kpi-card">
-            <div class="kpi-top"><span class="kpi-lbl">有记录天数</span>${renderDeltaPill(a.completeness, prevA.completeness, '%', true)}</div>
+            <div class="kpi-top"><span class="kpi-lbl">有效打卡天数</span>${covDeltaPill}</div>
             <div class="kpi-val">${a.recs.length}/${a.span} 天</div>
             <div class="kpi-sub">覆盖率 ${a.completeness}%</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-top"><span class="kpi-lbl">日均睡眠</span>${renderDeltaPill(a.sleepAvg, prevA.sleepAvg, 'h', true)}</div>
             <div class="kpi-val">${a.sleepAvg !== null ? a.sleepAvg.toFixed(1) + ' h' : '-'}</div>
-            <div class="kpi-sub">${(() => {
-              const d7 = computeSleepDebt7d(ui.revEnd);
-              return `已记 ${a.sN}/${a.span} 天${d7 ? ' · ' + d7.label : ` · 恢复 ${a.wakeAvg !== null ? a.wakeAvg.toFixed(1) + '/3' : '-'}`}`;
-            })()}</div>
+            <div class="kpi-sub">${sleepSubTxt}</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-top"><span class="kpi-lbl">综合状态均分</span>${renderDeltaPill(a.scoreAvg, prevA.scoreAvg, '', true)}</div>
@@ -13894,8 +14624,8 @@
             <div class="kpi-sub">已记 ${a.scN}/${a.span} 天 · 蔬菜达标 ${a.vegPassRate ?? '-'}%</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-top"><span class="kpi-lbl">运动频次</span>${renderDeltaPill(a.exDays, prevA.exDays, '天', true)}</div>
-            <div class="kpi-val">${a.exDays} 天</div>
+            <div class="kpi-top"><span class="kpi-lbl">运动频次</span>${exHasAny ? renderDeltaPill(a.exDays, prevA.exDays, '天', true) : '<span class="delta-pill">未记</span>'}</div>
+            <div class="kpi-val">${exValTxt}</div>
             <div class="kpi-sub">${exSubTxt}</div>
           </div>
           <div class="kpi-card">
@@ -13912,7 +14642,7 @@
         renderPhaseMirror(a.all);
 
         // 3. 习惯对照 / 症状反查（支持局部刷新问号，绝不重画 KPI 与图表）
-        renderAttrSection(a);
+        const attrs = renderAttrSection(a) || [];
 
         // 4. 分段热力图（点击就地弹出单日快照抽屉，不打断浏览）
         document.getElementById('rev-dist-meta').textContent = a.span <= 14 ? `逐日卡片（${a.span} 天 · 点击看详情）` : `按月分组（${a.span} 天 · 点击看详情）`;
@@ -13921,16 +14651,17 @@
         if (a.span <= 14) {
           const grid = document.createElement('div'); grid.className = 'dist-grid';
           a.all.forEach((dk) => {
-            const rec = state.records[dk]; const has = dayHasData(rec);
+            const rec = state.records[dk]; const has = dayHasEffectiveLog(rec);
             const tier = has ? STATUS_TIERS.find((t) => t.label === rec.status.tier) : null;
             const ph = getPhasesForDate(dk);
+            const drStr = (has && (rec.drinks?.items || []).length > 0) ? `${totalMl(rec.drinks.items)}ml` : '饮品未记';
             const tile = document.createElement('button'); tile.type = 'button'; tile.className = 'dist-tile';
             tile.innerHTML = `
               <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);">
                 <span>${dk.slice(5)} ${wkStr(dk).slice(1)}</span><span class="s-dot ${tier ? tier.dot : ''}"></span>
               </div>
-              <div style="font-size:12.5px;font-weight:700;">${has ? (tier ? `${tier.val}/5 ${tier.label}` : '已记录') : '未记录'}</div>
-              <div class="kpi-sub">睡 ${has && rec.sleep.hours !== null ? rec.sleep.hours + 'h' : '-'} · ${has ? totalMl(rec.drinks.items) + 'ml' : '-'}</div>
+              <div style="font-size:12.5px;font-weight:700;">${has ? (tier ? `${tier.val}/5 ${tier.label}` : '已记录') : (ph.length ? escHtml(ph[0].name) : '未记录')}</div>
+              <div class="kpi-sub">睡 ${has && rec.sleep.hours !== null ? rec.sleep.hours + 'h' : '-'} · ${drStr}</div>
               ${ph.length ? '<span class="ep-line"></span>' : ''}
             `;
             tile.addEventListener('click', () => openDayDetailSheet(dk, false));
@@ -13945,12 +14676,12 @@
             wrap.innerHTML = `<div class="meta" style="font-weight:700;margin-bottom:5px;">${ym.replace('-', '年')}月</div>`;
             const row = document.createElement('div'); row.className = 'heat-row';
             dates.forEach((dk) => {
-              const rec = state.records[dk]; const has = dayHasData(rec);
+              const rec = state.records[dk]; const has = dayHasEffectiveLog(rec);
               const tier = has ? STATUS_TIERS.find((t) => t.label === rec.status.tier) : null;
               const ph = getPhasesForDate(dk);
               const cell = document.createElement('button'); cell.type = 'button';
               cell.className = 'heat-cell ' + (tier ? tier.dot : '');
-              cell.title = `${dk} ${tier ? tier.ai : (has ? '已记录' : '未记录')}${ph.length ? ' · 阶段:' + ph[0].name : ''}`;
+              cell.title = `${dk} ${tier ? tier.ai : (has ? '已记录' : (ph.length ? ph[0].name : '未记录'))}${ph.length && has ? ' · 阶段:' + ph[0].name : ''}`;
               cell.innerHTML = `<span>${Number(dk.slice(8))}</span>${ph.length ? '<span class="ep-line"></span>' : ''}`;
               cell.addEventListener('click', () => openDayDetailSheet(dk, false));
               row.appendChild(cell);
@@ -14617,7 +15348,7 @@
         // 底部角标
         ctx.fillStyle = C.muted;
         ctx.font = `600 14px ${fontBase}`;
-        const footTxt = `Generated locally by Loody v1.3.8 · ${todayKey()}`;
+        const footTxt = `Generated locally by Loody v1.3.9-fix · ${todayKey()}`;
         ctx.fillText(footTxt, (W - ctx.measureText(footTxt).width) / 2, totalH - 28);
 
         const fname = `loody-brief-${a.start.replace(/-/g, '')}-${a.end.replace(/-/g, '')}.png`;
@@ -14647,104 +15378,179 @@
       // 8.6 v1.3.6 《我的机体说明书》动态沉淀抽屉
       // =========================================================================
       function renderBodyManual() {
-        const allDks = Object.keys(state.records || {}).filter((k) => dayHasData(state.records[k])).sort();
+        const allDks = Object.keys(state.records || {}).filter((k) => dayHasEffectiveLog(state.records[k])).sort();
         const recs = allDks.map((dk) => ({ dk, rec: state.records[dk] }));
         document.getElementById('manual-sample-badge').textContent = `全历史 ${recs.length} 天`;
         const body = document.getElementById('manual-body');
         if (recs.length < 3) {
-          body.innerHTML = '<div class="empty-state"><div class="empty-state-title">样本还在蓄力中</div><div class="meta">累计记录满 3 天以上，Loody 将自动沉淀你的「黄金续航配方」「头号性能红线」与「最佳恢复节律」。</div></div>';
+          body.innerHTML = '<div class="empty-state"><div class="empty-state-title">样本还在蓄力中</div><div class="meta">累计有效记录满 3 天以上，Loody 将为你整理可认同的规律、观察中的问号与反例注解。</div></div>';
           return;
         }
 
         const tSleep = getTargetSleep();
         const highDays = recs.filter(({ rec }) => (valOf(STATUS_TIERS, rec.status.tier) || 0) >= 4);
-        const formulaItems = [];
+        const candidates = [];
+
         if (highDays.length >= 2) {
           const hs = highDays.filter(({ rec }) => rec.sleep.hours !== null);
-          if (hs.length) {
+          if (hs.length === 1) {
+            candidates.push({ id: 'obs_high_sleep', text: `精神不错的 ${highDays.length} 天里只记过 1 晚睡眠（${Number(hs[0].rec.sleep.hours).toFixed(1)}h），暂不推算达标率` });
+          } else if (hs.length >= 2) {
             const avgH = hs.reduce((s, x) => s + Number(x.rec.sleep.hours), 0) / hs.length;
-            const passR = Math.round((hs.filter((x) => Number(x.rec.sleep.hours) >= tSleep).length / hs.length) * 100);
-            formulaItems.push(`高状态日（≥4/5，共 ${highDays.length} 天）平均睡 <strong>${avgH.toFixed(1)}h</strong>，达标率 <strong>${passR}%</strong>`);
+            const passDays = hs.filter((x) => Number(x.rec.sleep.hours) >= tSleep);
+            const passR = Math.round((passDays.length / hs.length) * 100);
+            const vegPassSet = new Set(highDays.filter(({ rec }) => (valOf(VEG_OPTS, rec.food.veg) || 0) >= 3).map((x) => x.dk));
+            const collinear = passDays.length >= 2 && passDays.length === vegPassSet.size && passDays.every((x) => vegPassSet.has(x.dk));
+            candidates.push({
+              id: 'obs_high_sleep',
+              text: `高状态日（≥4/5，共 ${highDays.length} 天，其中 ${hs.length} 晚有睡眠）平均睡 ${avgH.toFixed(1)}h，达标率 ${passR}%${collinear ? '（与蔬菜吃够的日子完全重合，常一起发生，暂时分不开）' : ''}`
+            });
           }
-          const hNoLateCaf = highDays.filter(({ dk }) => {
-            const p = state.records[addDays(dk, -1)];
-            return p && isModLogged(p, 'drinks');
-          });
-          if (hNoLateCaf.length >= 2) {
-            const cleanR = Math.round((hNoLateCaf.filter(({ dk }) => state.records[addDays(dk, -1)].drinks.caffeineTime !== '18点后').length / hNoLateCaf.length) * 100);
-            formulaItems.push(`前夜避开 18:00 后提神占比 <strong>${cleanR}%</strong>（有效前夜 ${hNoLateCaf.length} 天）`);
+
+          const hCafKnown = highDays.filter(({ dk }) => isDrinksKnownForLateCaf(state.records[addDays(dk, -1)]));
+          if (hCafKnown.length >= 2) {
+            const cleanR = Math.round((hCafKnown.filter(({ dk }) => !hasConfirmedLateCaf(state.records[addDays(dk, -1)])).length / hCafKnown.length) * 100);
+            candidates.push({ id: 'obs_high_caf', text: `高状态日前夜避开 18:00 后提神占比 ${cleanR}%（有效前夜 ${hCafKnown.length} 天）` });
           }
+
           const hVeg = highDays.filter(({ rec }) => valOf(VEG_OPTS, rec.food.veg) !== null);
           if (hVeg.length >= 2) {
             const vPass = Math.round((hVeg.filter(({ rec }) => (valOf(VEG_OPTS, rec.food.veg) || 0) >= 3).length / hVeg.length) * 100);
-            formulaItems.push(`蔬菜达标占比 <strong>${vPass}%</strong> · 有运动占比 <strong>${Math.round((highDays.filter(({ rec }) => rec.exercise.types.some((t) => t !== '没动')).length / highDays.length) * 100)}%</strong>`);
+            candidates.push({ id: 'obs_high_veg', text: `高状态日里蔬菜达标占比 ${vPass}%（已记蔬菜 ${hVeg.length} 天）` });
+          }
+          const hExKnown = highDays.filter(({ rec }) => isModLogged(rec, 'exercise'));
+          if (hExKnown.length >= 2) {
+            const exR = Math.round((hExKnown.filter(({ rec }) => rec.exercise.types.some((t) => t !== '没动')).length / hExKnown.length) * 100);
+            candidates.push({ id: 'obs_high_ex', text: `高状态日里有运动记录占比 ${exR}%（已记运动/休整 ${hExKnown.length} 天）` });
           }
         }
+
         const allAttrs = computeAttributions(allDks, { hidePrivate: stealthMode });
-        const topPosList = allAttrs.filter((x) => x.isPos).slice(0, 2);
-        topPosList.forEach((p) => formulaItems.push(`已验证正向助推：<strong>${escHtml(p.aiTitle)}</strong>（${escHtml(p.impactText)}）`));
-        if (!formulaItems.length) formulaItems.push('继续补充状态与睡眠记录，高状态共性配方将自动浮现。');
-
-        const redLines = [];
-        allAttrs.filter((x) => !x.isPos).slice(0, 2).forEach((n) => {
-          redLines.push(`负向损耗因子：<strong>${escHtml(n.aiTitle)}</strong>（${escHtml(n.impactText)}，样本 ${n.totalN} 天）`);
-        });
-        const traces = computeSymptomTraces(allDks, { hidePrivate: stealthMode });
-        if (traces.length) {
-          const ts = traces[0];
-          redLines.push(`最高频不适：<strong>${escHtml(ts.name)}</strong>（累计 ${ts.total} 天）${ts.causes[0] ? ` · 头号共现「${escHtml(ts.causes[0].label)}」(${ts.causes[0].rate}%)` : ''}`);
-        }
-        if (!redLines.length) redLines.push('全历史暂未检出显著负向损耗红线，继续保持！');
-
-        let flSectionHtml = '';
-        if (!stealthMode) {
-          const flDays = recs.filter(({ rec }) => getFlightEntries(rec).length > 0);
-          let avgGap = null;
-          if (flDays.length >= 2) {
-            let sumG = 0;
-            for (let i = 1; i < flDays.length; i++) {
-              sumG += Math.max(1, Math.round((parseDate(flDays[i].dk) - parseDate(flDays[i - 1].dk)) / 86400000));
-            }
-            avgGap = (sumG / (flDays.length - 1)).toFixed(1);
-          }
-          const modeGood = {}, slotGood = {};
-          flDays.forEach(({ rec }) => {
-            getFlightEntries(rec).forEach((en) => {
-              const isGood = en.feeling === '极致解压' || en.feeling === '满足助眠' || en.feeling === '很解压';
-              const mk = flightModeInfo(en.mode)?.label || '释放';
-              modeGood[mk] = (modeGood[mk] || 0) + (isGood ? 2 : 1);
-              if (en.slot) slotGood[en.slot] = (slotGood[en.slot] || 0) + (isGood ? 2 : 1);
-            });
+        allAttrs.slice(0, 4).forEach((aItem) => {
+          candidates.push({
+            id: `attr_${aItem.ruleKey}`,
+            text: `${aItem.aiTitle}（${aItem.impactText}，样本 ${aItem.totalN} 天）`
           });
-          const bestM = Object.entries(modeGood).sort((a, b) => b[1] - a[1])[0];
-          const bestS = Object.entries(slotGood).sort((a, b) => b[1] - a[1])[0];
-          flSectionHtml = `
-            <div class="manual-sec is-flight">
-              <div class="manual-sec-title" style="color:var(--flight-ink);">${ico('flight', 'ico-sm')}三、最佳恢复与释放节律</div>
-              <div class="manual-bullet" style="border-color:var(--flight-border);">全历史释放周期：${avgGap ? `平均每 <strong>${avgGap}</strong> 天一次（累计 ${flDays.length} 天）` : '样本积累中'}</div>
-              <div class="manual-bullet" style="border-color:var(--flight-border);">最友好方式与时段：${bestM ? `<strong>${escHtml(bestM[0])}</strong>` : '待沉淀'}${bestS ? ` · 偏好时段 <strong>${escHtml(bestS[0])}</strong>` : ''}</div>
-            </div>
-          `;
-        } else {
-          flSectionHtml = `
-            <div class="manual-sec">
-              <div class="manual-sec-title">${ico('sleep', 'ico-sm')}三、恢复节律</div>
-              <div class="manual-bullet">当前处于简洁视图，个体私密恢复细节已自动折叠。</div>
-            </div>
-          `;
-        }
+        });
 
-        body.innerHTML = `
-          <div class="manual-sec">
-            <div class="manual-sec-title" style="color:var(--good-ink);">${ico('sparkles', 'ico-sm')}一、黄金续航配方</div>
-            ${formulaItems.map((x) => `<div class="manual-bullet">${x}</div>`).join('')}
-          </div>
-          <div class="manual-sec">
-            <div class="manual-sec-title" style="color:var(--bad-ink);">${ico('flag', 'ico-sm')}二、头号性能红线</div>
-            ${redLines.map((x) => `<div class="manual-bullet">${x}</div>`).join('')}
-          </div>
-          ${flSectionHtml}
-        `;
+        const statusCheckedDays = recs.filter(({ rec }) => hasStatusSignCheck(rec)).length;
+        const confirmedList = Array.isArray(state.manualConfirmed) ? state.manualConfirmed : [];
+        const archivedList = Array.isArray(state.manualArchived) ? state.manualArchived : [];
+        const confirmedIds = new Set(confirmedList.map((x) => x.id));
+        const unconfirmedCandidates = candidates.filter((c) => !confirmedIds.has(c.id));
+
+        const activeQs = Object.entries(state.attrQuestions || {}).filter(([rk, q]) => {
+          if (!q || !q.note || q.status === 'shelved') return false;
+          if (stealthMode && (rk === 'flight_bedtime_wake' || rk === 'flight_day_status')) return false;
+          return true;
+        });
+
+        const ceEntries = Object.values(state.counterexampleNotes || {}).filter((x) => {
+          if (!x || !x.dk) return false;
+          if (stealthMode && (x.ruleKey === 'flight_bedtime_wake' || x.ruleKey === 'flight_day_status')) return false;
+          return true;
+        });
+        const autoCe = [];
+        allAttrs.filter((x) => x.isPos).slice(0, 2).forEach((pItem) => {
+          const ce = findCounterExampleForAttr(pItem);
+          if (ce && !ceEntries.some((x) => x.ruleKey === pItem.ruleKey && x.dk === ce.dk)) {
+            autoCe.push({ ruleKey: pItem.ruleKey, ruleTitle: pItem.title, dk: ce.dk, outcome: ce.outcome, tag: '' });
+          }
+        });
+
+        body.innerHTML = '';
+
+        const sec1 = document.createElement('div');
+        sec1.className = 'manual-sec';
+        sec1.innerHTML = `<div class="manual-sec-title" style="color:var(--good-ink);">${ico('check', 'ico-sm')}一、我自己认同的 (${confirmedList.length})</div>`;
+        if (!confirmedList.length) {
+          sec1.innerHTML += '<div class="meta">这里只放你亲手点过「像我」的规律；可在下方「最近在看的」里把认同的观察收进来。</div>';
+        } else {
+          confirmedList.forEach((item) => {
+            const row = document.createElement('div');
+            row.className = 'manual-bullet';
+            row.innerHTML = `
+              <div>${escHtml(item.text)}</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px;">
+                <span class="meta" style="font-size:10.5px;">认同于 ${item.confirmedAt ? fmtDate(new Date(item.confirmedAt)).slice(5) : '-'}</span>
+                <button type="button" class="btn btn-sm btn-man-past" style="min-height:22px;padding:1px 8px;font-size:10.5px;">那阵子才这样</button>
+              </div>
+            `;
+            row.querySelector('.btn-man-past').addEventListener('click', () => {
+              if (!Array.isArray(state.manualArchived)) state.manualArchived = [];
+              state.manualArchived.unshift({
+                id: item.id + '_' + Date.now(),
+                text: item.text,
+                startDate: item.confirmedAt ? fmtDate(new Date(item.confirmedAt)) : allDks[0],
+                endDate: todayKey(),
+                archivedAt: Date.now()
+              });
+              state.manualConfirmed = (state.manualConfirmed || []).filter((x) => x.id !== item.id);
+              const ok = saveState();
+              renderBodyManual();
+              if (ok) toast('已归档为过去式（保留起止日期）');
+            });
+            sec1.appendChild(row);
+          });
+        }
+        if (archivedList.length) {
+          const pastBox = document.createElement('div');
+          pastBox.className = 'meta';
+          pastBox.style.cssText = 'font-size:11px;padding-top:4px;border-top:1px dashed var(--border);';
+          pastBox.innerHTML = `<div>过去式归档 (${archivedList.length})：</div>` + archivedList.slice(0, 3).map((p) => `<div style="opacity:0.82;">· [${escHtml(p.startDate || '')} ~ ${escHtml(p.endDate || '')}] ${escHtml(p.text)}</div>`).join('');
+          sec1.appendChild(pastBox);
+        }
+        body.appendChild(sec1);
+
+        const sec2 = document.createElement('div');
+        sec2.className = 'manual-sec';
+        sec2.innerHTML = `<div class="manual-sec-title" style="color:var(--ep-ink);">${ico('sparkles', 'ico-sm')}二、最近在看的</div>`;
+        if (statusCheckedDays < 2 && !activeQs.length && !unconfirmedCandidates.length) {
+          sec2.innerHTML += '<div class="meta">当前体征与状态记录还少（只记饮水无法推断机体规律），多记几天状态与睡眠后再来翻看。</div>';
+        } else {
+          activeQs.forEach(([rk, q]) => {
+            const d = document.createElement('div');
+            d.className = 'manual-bullet';
+            d.innerHTML = `<strong>？ ${escHtml(q.note)}</strong><div class="meta" style="font-size:11px;">${escHtml(q.title || rk)} · 当时 ${escHtml(q.impactText || '-')}</div>`;
+            sec2.appendChild(d);
+          });
+          unconfirmedCandidates.forEach((cand) => {
+            const d = document.createElement('div');
+            d.className = 'manual-bullet';
+            d.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;';
+            d.innerHTML = `<span style="flex:1;">${escHtml(cand.text)}</span><button type="button" class="btn btn-sm btn-man-like" style="min-height:24px;padding:1px 9px;font-size:11px;flex-shrink:0;">像我</button>`;
+            d.querySelector('.btn-man-like').addEventListener('click', () => {
+              if (!Array.isArray(state.manualConfirmed)) state.manualConfirmed = [];
+              state.manualConfirmed.unshift({ id: cand.id, text: cand.text, confirmedAt: Date.now(), updatedAt: Date.now() });
+              const ok = saveState();
+              renderBodyManual();
+              if (ok) toast('已收入「我自己认同的」');
+            });
+            sec2.appendChild(d);
+          });
+          if (!activeQs.length && !unconfirmedCandidates.length) {
+            sec2.innerHTML += '<div class="meta">当前自动发现都已被你归入认同列表，可在复盘页随时留新问号。</div>';
+          }
+        }
+        body.appendChild(sec2);
+
+        const sec3 = document.createElement('div');
+        sec3.className = 'manual-sec';
+        sec3.innerHTML = `<div class="manual-sec-title" style="color:var(--muted);">${ico('flag', 'ico-sm')}三、也有例外</div>`;
+        const allCeShow = [...ceEntries, ...autoCe].slice(0, 4);
+        if (!allCeShow.length) {
+          sec3.innerHTML += '<div class="meta">出现正向规律后，点「找反例」会把例外日子和当时备注沉淀在这里。</div>';
+        } else {
+          allCeShow.forEach((ce) => {
+            const r = state.records[ce.dk];
+            const noteStr = (r?.status?.note && !stealthMode) ? ` · 当时备注：「${r.status.note}」` : '';
+            const d = document.createElement('div');
+            d.className = 'manual-bullet';
+            d.innerHTML = `<div><strong>${ce.dk} ${wkStr(ce.dk)}</strong> · ${escHtml(ce.outcome)}${ce.tag ? ` <span class="badge">${escHtml(ce.tag)}</span>` : ''}</div><div class="meta" style="font-size:11px;">对应观察：${escHtml(ce.ruleTitle || ce.ruleKey)}${escHtml(noteStr)}</div>`;
+            sec3.appendChild(d);
+          });
+        }
+        body.appendChild(sec3);
       }
 
       function openBodyManual() {
@@ -14768,9 +15574,10 @@
         }
       }
 
-      function renderCmdKResults(rawQ) {
+      function renderCmdKResults(rawQ, keepLimit = false) {
         const q = String(rawQ || '').trim();
         const qLow = q.toLowerCase();
+        if (!keepLimit) ui.cmdkLimit = 24;
         const resBox = document.getElementById('cmdk-results');
         const metaEl = document.getElementById('cmdk-meta');
         cmdkMatches = [];
@@ -14817,24 +15624,41 @@
           }
           const blob = chunks.filter(Boolean).join(' ').toLowerCase();
           if (!qLow || blob.includes(qLow)) {
-            const notePart = r.status.note ? (stealthMode ? '含备注（已折起）' : `注:${r.status.note}`) : '';
-            const summary = [
-              r.phase ? `[${r.phase}]` : '',
-              r.sleep.hours !== null ? `睡${r.sleep.hours}h` : '',
-              r.status.tier || '',
-              (r.status.badTags || []).length ? `异常:${r.status.badTags.slice(0, 2).join('·')}` : '',
-              (r.exercise.types || []).some((t) => t !== '没动') ? `运动:${r.exercise.types.join('·')}${(r.exercise.muscles || []).length ? '(' + r.exercise.muscles.join('/') + ')' : ''}` : '',
-              notePart
-            ].filter(Boolean).join(' · ') || '已记录';
-            cmdkMatches.push({ kind: 'day', dk, title: `${dk} ${wkStr(dk)}`, sub: summary });
+            let line1Title = `${dk} ${wkStr(dk)}`;
+            let line2Sub = '';
+            const hitDrink = qLow ? (r.drinks.items || []).find((it) => `${it.name} ${it.cat}`.toLowerCase().includes(qLow)) : null;
+            const hitEx = qLow ? ((r.exercise.types || []).some((t) => t.toLowerCase().includes(qLow)) || (r.exercise.muscles || []).some((m) => `练${m} ${m}`.toLowerCase().includes(qLow))) : false;
+
+            if (hitDrink) {
+              const slotLbl = isCafDrink(hitDrink) ? (hitDrink.timePending ? '时段待确认' : (hitDrink.timeSlot || '')) : '';
+              line1Title = `${hitDrink.name} ${hitDrink.ml} ml${slotLbl ? ' · ' + slotLbl : ''} (${dk.slice(5)})`;
+              const nextR = state.records[addDays(dk, 1)];
+              const nextWake = (nextR && !nextR.deleted && nextR.sleep?.wake) ? `次晨${nextR.sleep.wake}` : '';
+              line2Sub = [nextWake, r.sleep.hours !== null ? `当日睡${r.sleep.hours}h` : '', r.status.tier || ''].filter(Boolean).join(' · ') || `${dk} 饮品记录`;
+            } else if (hitEx) {
+              const mStr = (r.exercise.muscles || []).length ? `(${r.exercise.muscles.join('/')})` : '';
+              line1Title = `${r.exercise.types.join('·')}${mStr}${r.exercise.duration ? ' · ' + r.exercise.duration : ''} (${dk.slice(5)})`;
+              line2Sub = [r.exercise.effort || '', r.status.tier ? `状态:${r.status.tier}` : '', r.sleep.hours !== null ? `睡${r.sleep.hours}h` : ''].filter(Boolean).join(' · ') || `${dk} 运动记录`;
+            } else {
+              const notePart = r.status.note ? (stealthMode ? '含备注（已折起）' : `注:${r.status.note}`) : '';
+              line2Sub = [
+                r.phase ? `[${r.phase}]` : '',
+                r.sleep.hours !== null ? `睡${r.sleep.hours}h` : '',
+                r.status.tier || '',
+                (r.status.badTags || []).length ? `异常:${r.status.badTags.slice(0, 2).join('·')}` : '',
+                (r.exercise.types || []).some((t) => t !== '没动') ? `运动:${r.exercise.types.join('·')}${(r.exercise.muscles || []).length ? '(' + r.exercise.muscles.join('/') + ')' : ''}` : '',
+                notePart
+              ].filter(Boolean).join(' · ') || '已记录';
+            }
+            cmdkMatches.push({ kind: 'day', dk, title: line1Title, sub: line2Sub });
           }
         });
 
-        const shown = cmdkMatches.slice(0, 24);
+        const shown = cmdkMatches.slice(0, ui.cmdkLimit);
         metaEl.textContent = q ? `命中 ${cmdkMatches.length} 条记录（↑/↓ 选择 · Enter 打开快照）` : `最近记录（共 ${allDks.length} 天 · 输入日期或关键词即搜）`;
         resBox.innerHTML = '';
         if (!shown.length) {
-          resBox.innerHTML = '<div class="meta" style="padding:14px 4px;text-align:center;">未找到匹配记录，试试输入「水肿」「出差」「跑步」或「12-08」。</div>';
+          resBox.innerHTML = '<div class="meta" style="padding:14px 4px;text-align:center;">未找到匹配记录，试试输入「奶茶」「水肿」「出差」「练背」或「12-08」。</div>';
           return;
         }
         shown.forEach((m, idx) => {
@@ -14846,11 +15670,23 @@
               <strong style="font-size:13px;">${escHtml(m.title)}</strong>
               <span class="meta" style="font-size:11px;">${m.kind === 'blocked' ? '未到达' : (m.kind === 'jump' && !dayHasData(state.records[m.dk]) ? '直跳编辑' : '查看快照')}</span>
             </div>
-            <div class="meta" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(m.sub)}</div>
+            <div class="meta" style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(m.sub)}</div>
           `;
           btn.addEventListener('click', () => executeCmdKItem(m));
           resBox.appendChild(btn);
         });
+        if (cmdkMatches.length > ui.cmdkLimit) {
+          const moreBtn = document.createElement('button');
+          moreBtn.type = 'button';
+          moreBtn.className = 'btn btn-sm';
+          moreBtn.style.width = '100%';
+          moreBtn.textContent = `继续看（还有 ${cmdkMatches.length - ui.cmdkLimit} 条）`;
+          moreBtn.addEventListener('click', () => {
+            ui.cmdkLimit += 24;
+            renderCmdKResults(rawQ, true);
+          });
+          resBox.appendChild(moreBtn);
+        }
       }
 
       function executeCmdKItem(m) {
@@ -14881,8 +15717,8 @@
         const lw = ws.length ? ws[ws.length - 1] : null;
         const fw = ws.length >= 2 ? ws[0] : null;
         const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
-        const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasData(state.records[k])).length;
-        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.3.8';
+        const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasEffectiveLog(state.records[k])).length;
+        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.3.9-fix';
         document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
         document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
         const hubBkSub = document.getElementById('hub-backup-sub');
@@ -14910,27 +15746,101 @@
         if (pTm) pTm.value = getTargetMl();
         document.getElementById('w-date').value = ui.weightDate || todayKey();
 
-        const ws = [...(p.weights || [])].sort((a, b) => a.date.localeCompare(b.date));
+        const dupBar = document.getElementById('w-dup-bar');
+        if (dupBar) {
+          const pend = ui.weightDupPending;
+          dupBar.classList.toggle('hidden', !pend);
+          if (pend) {
+            dupBar.innerHTML = `<span>${pend.date} 已有 ${pend.existingVal} kg，这笔 ${pend.newVal} kg 要怎么记？</span><span style="display:inline-flex;gap:5px;"><button type="button" class="btn btn-primary btn-sm" id="btn-w-dup-fix" style="min-height:24px;padding:1px 9px;font-size:11px;">修正刚才</button><button type="button" class="btn btn-sm" id="btn-w-dup-add" style="min-height:24px;padding:1px 9px;font-size:11px;">另记一次</button></span>`;
+            dupBar.querySelector('#btn-w-dup-fix').addEventListener('click', () => {
+              const target = (state.profile.weights || []).find((x) => x.id === pend.existingId);
+              if (target) target.value = pend.newVal;
+              ui.weightDupPending = null;
+              const ok = saveState();
+              renderSubBody();
+              if (ok) toast(`已修正 ${pend.date} 体重为 ${pend.newVal} kg`);
+            });
+            dupBar.querySelector('#btn-w-dup-add').addEventListener('click', () => {
+              state.profile.weights.push({ id: 'w_' + Date.now(), date: pend.date, value: pend.newVal, createdAt: Date.now() });
+              ui.weightDupPending = null;
+              const ok = saveState();
+              renderSubBody();
+              if (ok) toast(`已另记一笔 ${pend.newVal} kg`);
+            });
+          }
+        }
+
+        const ws = [...(p.weights || [])].sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0));
         document.getElementById('w-latest-meta').textContent = ws.length ? `最新 ${ws[ws.length - 1].value} kg` : '暂无记录';
 
         const chart = document.getElementById('w-chart');
         if (ws.length >= 2) {
           const vals = ws.map((x) => x.value);
           const min = Math.min(...vals) - 0.3, max = Math.max(...vals) + 0.3;
-          const pts = ws.map((w, i) => `${(18 + (i / (ws.length - 1)) * 284).toFixed(1)},${(74 - ((w.value - min) / (max - min || 1)) * 54).toFixed(1)}`);
-          chart.innerHTML = `<svg viewBox="0 0 320 90" style="width:100%;height:90px;background:var(--bg);border:1px solid var(--border);border-radius:10px;">
+          const t0 = parseDate(ws[0].date).getTime();
+          const t1 = parseDate(ws[ws.length - 1].date).getTime();
+          const spanMs = Math.max(86400000, t1 - t0);
+          const pts = ws.map((w, i) => {
+            const xRatio = t1 === t0 ? (i / (ws.length - 1)) : ((parseDate(w.date).getTime() - t0) / spanMs);
+            const x = 18 + xRatio * 284;
+            const y = 70 - ((w.value - min) / (max - min || 1)) * 50;
+            return `${x.toFixed(1)},${y.toFixed(1)}`;
+          });
+          chart.innerHTML = `<svg viewBox="0 0 320 94" style="width:100%;height:94px;background:var(--bg);border:1px solid var(--border);border-radius:10px;">
             <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}"/>
             ${pts.map((pt, i) => { const [cx, cy] = pt.split(','); return `<circle cx="${cx}" cy="${cy}" r="3.2" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"><title>${ws[i].date}: ${ws[i].value}kg</title></circle>`; }).join('')}
+            <text x="18" y="88" font-size="9" fill="var(--muted)">${ws[0].date.slice(5)}</text>
+            <text x="302" y="88" text-anchor="end" font-size="9" fill="var(--muted)">${ws[ws.length - 1].date.slice(5)}</text>
           </svg>`;
-        } else chart.innerHTML = '<div class="meta">记录满 2 笔体重后显示趋势折线</div>';
+        } else chart.innerHTML = '<div class="meta">记录满 2 笔体重后显示真实时间轴折线</div>';
 
+        const byDate = new Map();
+        [...ws].reverse().forEach((w) => {
+          if (!byDate.has(w.date)) byDate.set(w.date, []);
+          byDate.get(w.date).push(w);
+        });
         const list = document.getElementById('w-list'); list.innerHTML = '';
-        [...ws].reverse().slice(0, 8).forEach((w) => {
+        Array.from(byDate.entries()).slice(0, 8).forEach(([dk, arr]) => {
+          const latest = arr[0];
+          const isExp = Boolean(ui.weightExpandedDates[dk]);
           const row = document.createElement('div'); row.className = 'list-row';
-          row.innerHTML = `<span><strong>${w.value} kg</strong> <span class="meta">${w.date}</span></span>`;
+          row.innerHTML = `<span><strong>${latest.value} kg</strong> <span class="meta">${dk}${arr.length > 1 ? ` · 共 ${arr.length} 笔` : ''}</span></span>`;
+          const actWrap = document.createElement('div');
+          actWrap.style.cssText = 'display:inline-flex;align-items:center;gap:5px;';
+          if (arr.length > 1) {
+            const expBtn = document.createElement('button');
+            expBtn.type = 'button'; expBtn.className = 'btn btn-sm';
+            expBtn.textContent = isExp ? '收起' : `展开(${arr.length})`;
+            expBtn.addEventListener('click', () => { ui.weightExpandedDates[dk] = !ui.weightExpandedDates[dk]; renderSubBody(); });
+            actWrap.appendChild(expBtn);
+          }
           const del = document.createElement('button'); del.type = 'button'; del.className = 'btn btn-sm'; del.textContent = '删除';
-          del.addEventListener('click', () => { if (!state.deletedIds) state.deletedIds = { weights: {}, reviews: {}, experimentHistory: {} }; state.deletedIds.weights[w.id] = Date.now(); state.profile.weights = state.profile.weights.filter((x) => x.id !== w.id); saveState(); renderSubBody(); });
-          row.appendChild(del); list.appendChild(row);
+          del.addEventListener('click', () => {
+            if (!state.deletedIds) state.deletedIds = { weights: {}, reviews: {}, experimentHistory: {}, attrQuestions: {} };
+            state.deletedIds.weights[latest.id] = Date.now();
+            state.profile.weights = state.profile.weights.filter((x) => x.id !== latest.id);
+            saveState(); renderSubBody();
+          });
+          actWrap.appendChild(del);
+          row.appendChild(actWrap);
+          list.appendChild(row);
+          if (arr.length > 1 && isExp) {
+            arr.slice(1).forEach((subW) => {
+              const sRow = document.createElement('div');
+              sRow.className = 'list-row';
+              sRow.style.cssText = 'margin-left:14px;padding:6px 10px;opacity:0.88;';
+              sRow.innerHTML = `<span class="meta">${subW.value} kg（同日较早一笔）</span>`;
+              const sDel = document.createElement('button'); sDel.type = 'button'; sDel.className = 'btn btn-sm'; sDel.textContent = '删除';
+              sDel.addEventListener('click', () => {
+                if (!state.deletedIds) state.deletedIds = { weights: {}, reviews: {}, experimentHistory: {}, attrQuestions: {} };
+                state.deletedIds.weights[subW.id] = Date.now();
+                state.profile.weights = state.profile.weights.filter((x) => x.id !== subW.id);
+                saveState(); renderSubBody();
+              });
+              sRow.appendChild(sDel);
+              list.appendChild(sRow);
+            });
+          }
         });
       }
 
@@ -15203,9 +16113,9 @@
 
       function renderSubBackup() {
         ui.confirmReset = false; ui.confirmClear = false; ui.confirmRollbackSub = false;
-        document.getElementById('btn-reset-demo').textContent = '加载 42 天演示数据';
+        document.getElementById('btn-reset-demo').textContent = isDemoSandbox() ? '退出 42 天演示沙盒' : '试看 42 天演示沙盒（只读）';
         document.getElementById('btn-clear-all').textContent = '清空全部数据';
-        const recCount = Object.keys(state.records).filter((k) => dayHasData(state.records[k])).length;
+        const recCount = Object.keys(state.records).filter((k) => dayHasEffectiveLog(state.records[k])).length;
         document.getElementById('schema-health').innerHTML = `
           <div class="kpi-card"><div class="kpi-lbl">数据协议</div><div class="kpi-val">Schema v2</div><div class="kpi-sub">按模块独立合并</div></div>
           <div class="kpi-card"><div class="kpi-lbl">已记天数 / 阶段</div><div class="kpi-val">${recCount} 天 / ${computeContiguousPhases().length} 段</div><div class="kpi-sub">本地安全存储</div></div>
@@ -15278,7 +16188,7 @@
       function exportJsonBackup() {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.3.8-${todayKey().replace(/-/g, '')}.json`;
+        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.3.9-fix-${todayKey().replace(/-/g, '')}.json`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         toast('已导出 JSON 备份');
       }
@@ -15410,6 +16320,18 @@
         document.getElementById('ico-manual-sheet').innerHTML = ico('book');
         document.getElementById('btn-manual-close').innerHTML = ico('x', 'ico-sm');
         document.getElementById('ico-cmdk').innerHTML = ico('search', 'ico-xs');
+        const isMacOS = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+        const searchKeyLbl = isMacOS ? '⌘K' : '/';
+        const topKbdEl = document.getElementById('top-search-kbd');
+        const modKbdEl = document.getElementById('modal-search-kbd');
+        const openCmdkBtn = document.getElementById('btn-open-cmdk');
+        const kbdHelpBtn = document.getElementById('btn-kbd-help');
+        if (topKbdEl) topKbdEl.textContent = searchKeyLbl;
+        if (modKbdEl) modKbdEl.textContent = searchKeyLbl;
+        if (openCmdkBtn) openCmdkBtn.title = isMacOS ? '全局检索日期与关键词（按 / 或 ⌘K）' : '全局检索日期与关键词（按 / 或 Ctrl+K）';
+        if (kbdHelpBtn) kbdHelpBtn.dataset.tip = isMacOS
+          ? '快捷键：/ 或 ⌘K 检索 · 0/Esc 回磁贴 · 1~6 直达模块 · ←/→ 切日期 · T 回今天'
+          : '快捷键：/ 或 Ctrl+K 检索 · 0/Esc 回磁贴 · 1~6 直达模块 · ←/→ 切日期 · T 回今天';
         document.getElementById('ico-search-sheet').innerHTML = ico('search');
         document.getElementById('btn-search-close').innerHTML = ico('x', 'ico-sm');
         document.getElementById('ico-phase-bar').innerHTML = ico('flag', 'ico-xs');
@@ -15663,13 +16585,14 @@
         });
         document.getElementById('btn-qsync-eye').addEventListener('click', () => {
           const inp = document.getElementById('qsync-token');
+          inp.removeAttribute('readonly');
           const showing = inp.type === 'text';
           inp.type = showing ? 'password' : 'text';
           document.getElementById('btn-qsync-eye').innerHTML = ico(showing ? 'eye' : 'eyeOff', 'ico-sm');
         });
-        document.getElementById('btn-qsync-save').addEventListener('click', () => {
-          const tk = document.getElementById('qsync-token').value.trim();
-          const gid = document.getElementById('qsync-gist-id').value.trim();
+        const saveQuickSyncCfg = () => {
+          const tk = cleanGhToken(document.getElementById('qsync-token').value);
+          const gid = cleanGistId(document.getElementById('qsync-gist-id').value);
           if (!tk) {
             setSyncLog('请输入勾选了 gist 权限的 GitHub Token。', 'err');
             return toast('Token 不能为空');
@@ -15677,11 +16600,20 @@
           const changedGist = gid !== (syncCfg.gistId || '');
           syncCfg.token = tk;
           syncCfg.gistId = gid;
+          preferredAuthScheme = '';
           if (changedGist) syncCfg.lastCloudTs = 0;
           saveSyncCfg();
-          ui.qsyncCfgOpen = false;
           renderQuickSyncModal();
           ghTestConnection();
+        };
+        document.getElementById('btn-qsync-save').addEventListener('click', saveQuickSyncCfg);
+        ['qsync-token', 'qsync-gist-id'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const unlock = () => { if (el.hasAttribute('readonly')) el.removeAttribute('readonly'); };
+          el.addEventListener('focus', unlock);
+          el.addEventListener('pointerdown', unlock);
+          el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveQuickSyncCfg(); } });
         });
         document.getElementById('btn-qsync-clear').addEventListener('click', () => {
           syncCfg = { token: '', gistId: '', fileName: GIST_DEFAULT_FILE, lastSyncedAt: 0, lastCloudTs: 0 };
@@ -15837,19 +16769,37 @@
         window.addEventListener('orientationchange', () => setTimeout(() => updateDockSlider(true), 120));
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => updateDockSlider(true));
 
-        // 桌面端键盘快捷键
+        // 桌面端键盘快捷键（Windows 优先：/ 键零冲突直唤检索 + Ctrl+K / Alt+K + 全局 Esc 随时退层）
         document.addEventListener('keydown', (e) => {
-          if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') {
-            e.preventDefault();
-            const sm = document.getElementById('search-sheet-mask');
+          const kLow = (e.key || '').toLowerCase();
+          const sm = document.getElementById('search-sheet-mask');
+          const toggleSearch = () => {
             if (sm && !sm.classList.contains('hidden')) sm.classList.add('hidden');
             else openCmdKSearch();
+          };
+          // 1) Ctrl+K / Ctrl+Shift+K / Alt+K / ⌘K（兼容 Windows Edge/Chrome 与 Mac）
+          if (((e.ctrlKey || e.metaKey) && !e.altKey && kLow === 'k') || (e.altKey && !e.ctrlKey && !e.metaKey && kLow === 'k')) {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleSearch();
+            return;
+          }
+          // 2) Esc 在任意输入框与弹层内均生效（修复焦点在输入框时按 Esc 无反应的糙点）
+          if (e.key === 'Escape') {
+            if (closeTopLayer()) {
+              e.preventDefault();
+              if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                document.activeElement.blur();
+              }
+            }
             return;
           }
           const tag = (e.target.tagName || '').toLowerCase();
-          if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.metaKey || e.ctrlKey || e.altKey) return;
-          if (e.key === 'Escape') {
-            if (closeTopLayer()) e.preventDefault();
+          if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable || e.metaKey || e.ctrlKey || e.altKey) return;
+          // 3) Windows 最顺手的单键 `/` 全局检索（任意页面、无弹层时即按即搜，绝不被浏览器地址栏抢键）
+          if (e.key === '/' && !isAnyOverlayOpen()) {
+            e.preventDefault();
+            openCmdKSearch();
             return;
           }
           // 任意弹层打开时拦截全局数字/方向快捷键，杜绝后台串改
@@ -16463,16 +17413,23 @@
           toast(isSyncConfigured() ? `${dayLbl}已收工（可随时点击顶栏备份）` : `${dayLbl}记录已收工存档`);
         });
 
-        // 复盘页
+        // 复盘页（记住上次所选预设，默认近 7 天）
         document.querySelectorAll('#rev-presets button').forEach((b) => {
           b.addEventListener('click', () => {
             const cur = todayKey(); const d = parseDate(cur); ui.revPreset = b.dataset.preset;
+            try { localStorage.setItem('loody_rev_preset_v1', ui.revPreset); } catch (e) {}
             if (ui.revPreset === '7d') { ui.revStart = addDays(cur, -6); ui.revEnd = cur; }
             else if (ui.revPreset === '14d') { ui.revStart = addDays(cur, -13); ui.revEnd = cur; }
             else if (ui.revPreset === 'thisMonth') { ui.revStart = fmtDate(new Date(d.getFullYear(), d.getMonth(), 1)); ui.revEnd = cur; }
             else if (ui.revPreset === 'lastMonth') { ui.revStart = fmtDate(new Date(d.getFullYear(), d.getMonth() - 1, 1)); ui.revEnd = fmtDate(new Date(d.getFullYear(), d.getMonth(), 0)); }
             else if (ui.revPreset === '90d') { ui.revStart = addDays(cur, -89); ui.revEnd = cur; }
             else if (ui.revPreset === 'thisYear') { ui.revStart = `${d.getFullYear()}-01-01`; ui.revEnd = cur; }
+            renderReview();
+          });
+        });
+        document.querySelectorAll('#chart-90d-seg button').forEach((b) => {
+          b.addEventListener('click', () => {
+            ui.chart90dWin = b.dataset.cwin;
             renderReview();
           });
         });
@@ -16628,18 +17585,58 @@
           }
         });
 
-        // AI 复盘回复「一键粘贴智能解析回填」
         const applyParsedArchive = (rawTxt) => {
           const parsed = parseAiArchiveReply(rawTxt);
+          const pvBox = document.getElementById('arc-preview-box');
           if (!parsed.summary && !parsed.actions.length) {
-            toast('未能识别出结论或行动项，可手动微调粘贴内容');
+            toast('未识别到结构化结论或行动项，请检查粘贴内容');
             return false;
           }
-          if (parsed.summary) document.getElementById('arc-summary').value = parsed.summary;
-          if (parsed.actions.length) document.getElementById('arc-actions').value = parsed.actions.join('\n');
-          document.getElementById('arc-raw-paste-box').classList.add('hidden');
-          document.getElementById('arc-raw-paste-in').value = '';
-          toast(`已自动回填结论与 ${parsed.actions.length} 条行动项`);
+          const isStructured = /【Loody 存档摘要】|(?:核心结论|结论|摘要|核心发现)[：:]|(?:行动项|微调建议|行动建议)[：:]/.test(rawTxt) || parsed.actions.length > 0;
+          const sumEl = document.getElementById('arc-summary');
+          const actEl = document.getElementById('arc-actions');
+          const hasExistingSum = Boolean(sumEl.value.trim());
+          const hasExistingAct = Boolean(actEl.value.trim());
+
+          const commitFill = () => {
+            ui.arcUndoSnap = { summary: sumEl.value, actions: actEl.value };
+            if (parsed.summary) sumEl.value = parsed.summary;
+            if (parsed.actions.length) actEl.value = parsed.actions.join('\n');
+            document.getElementById('arc-raw-paste-box').classList.add('hidden');
+            document.getElementById('arc-raw-paste-in').value = '';
+            if (pvBox) pvBox.classList.add('hidden');
+            toast(`已回填结论与 ${parsed.actions.length} 条行动项`, {
+              actionLabel: '撤销回填',
+              duration: 4200,
+              onAction: () => {
+                if (ui.arcUndoSnap) {
+                  sumEl.value = ui.arcUndoSnap.summary;
+                  actEl.value = ui.arcUndoSnap.actions;
+                  ui.arcUndoSnap = null;
+                  toast('已撤销本次回填');
+                }
+              }
+            });
+          };
+
+          if (pvBox && (!isStructured || hasExistingSum || hasExistingAct)) {
+            const sumHint = parsed.summary ? (hasExistingSum ? '将替换现有摘要' : '将填入摘要') : '保留现有摘要';
+            const actHint = parsed.actions.length ? (hasExistingAct ? `将替换现有行动（共 ${parsed.actions.length} 条）` : `将填入 ${parsed.actions.length} 条行动`) : '将保留上次行动';
+            pvBox.classList.remove('hidden');
+            pvBox.innerHTML = `
+              <div style="font-weight:700;color:var(--accent-soft-ink);">${!isStructured ? '检测到非标准结构文本 · 仅预览未覆盖' : '回填预览'}（${sumHint} / ${actHint}）</div>
+              ${parsed.summary ? `<div class="meta" style="color:var(--ink);">摘要：${escHtml(parsed.summary.slice(0, 110))}${parsed.summary.length > 110 ? '…' : ''}</div>` : ''}
+              ${parsed.actions.length ? `<div class="meta" style="color:var(--ink);">行动：${escHtml(parsed.actions.join(' ； '))}</div>` : ''}
+              <div style="display:flex;justify-content:flex-end;gap:6px;">
+                <button type="button" class="btn btn-sm" id="btn-arc-pv-cancel" style="min-height:26px;padding:2px 9px;font-size:11px;">取消</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-arc-pv-apply" style="min-height:26px;padding:2px 10px;font-size:11px;">确认回填</button>
+              </div>
+            `;
+            pvBox.querySelector('#btn-arc-pv-cancel').addEventListener('click', () => pvBox.classList.add('hidden'));
+            pvBox.querySelector('#btn-arc-pv-apply').addEventListener('click', commitFill);
+            return true;
+          }
+          commitFill();
           return true;
         };
         document.getElementById('btn-arc-smart-paste').addEventListener('click', async () => {
@@ -16789,7 +17786,15 @@
           if (!isValidDateKey(d) || d > todayKey()) return toast('这一天还没到');
           ui.weightDate = d;
           if (!v || v < 20 || v > 300) return toast('请输入有效体重');
-          state.profile.weights.push({ id: 'w_' + Date.now(), date: d, value: v });
+          const sameDay = (state.profile.weights || []).filter((x) => x.date === d);
+          if (sameDay.length > 0) {
+            const lastSame = sameDay[sameDay.length - 1];
+            ui.weightDupPending = { date: d, newVal: v, existingId: lastSame.id, existingVal: lastSame.value };
+            document.getElementById('w-val').value = '';
+            renderSubBody();
+            return;
+          }
+          state.profile.weights.push({ id: 'w_' + Date.now(), date: d, value: v, createdAt: Date.now() });
           document.getElementById('w-val').value = '';
           const ok = saveState();
           renderSubBody();
@@ -16820,19 +17825,43 @@
           });
         });
         const onTargetSleepChange = (e) => {
-          const v = Math.max(4, Math.min(12, Math.round((Number(e.target.value) || 7.5) * 2) / 2));
+          const raw = String(e.target.value || '').trim();
+          const num = Number(raw);
+          if (!raw || !Number.isFinite(num) || num < 4 || num > 12) {
+            e.target.value = getTargetSleep();
+            if (raw) toast('目标睡眠需在 4 ~ 12 小时之间');
+            return;
+          }
+          const v = Math.round(num * 2) / 2;
           state.settings.targetSleep = v;
-          touchSettings();
+          const ok = touchSettings();
           ['p-target-sleep', 'cfg-target-sleep'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = v; });
-          toast(`目标睡眠已设为 ${v.toFixed(1)}h`);
+          if (ok) toast(`目标睡眠已设为 ${v.toFixed(1)}h`);
         };
         const onTargetMlChange = (e) => {
-          const v = Math.max(600, Math.min(5000, Math.round((Number(e.target.value) || 1800) / 50) * 50));
+          const raw = String(e.target.value || '').trim();
+          const num = Number(raw);
+          if (!raw || !Number.isFinite(num) || num < 600 || num > 5000) {
+            e.target.value = getTargetMl();
+            if (raw) toast('目标饮液需在 600 ~ 5000 ml 之间');
+            return;
+          }
+          const v = Math.round(num / 100) * 100;
           state.settings.targetMl = v;
-          touchSettings();
+          const ok = touchSettings();
           ['p-target-ml', 'cfg-target-ml'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = v; });
-          toast(`目标饮液已设为 ${v}ml`);
+          if (ok) toast(`目标饮液已设为 ${v}ml`);
         };
+        document.querySelectorAll('.btn-reset-targets').forEach((b) => {
+          b.addEventListener('click', () => {
+            state.settings.targetSleep = 7.5;
+            state.settings.targetMl = 1800;
+            const ok = touchSettings();
+            ['p-target-sleep', 'cfg-target-sleep'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = 7.5; });
+            ['p-target-ml', 'cfg-target-ml'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = 1800; });
+            if (ok) toast('已恢复默认目标（7.5h / 1800ml）');
+          });
+        });
         ['p-target-sleep', 'cfg-target-sleep'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.addEventListener('change', onTargetSleepChange);
@@ -17008,28 +18037,10 @@
         });
 
         document.getElementById('btn-reset-demo').addEventListener('click', () => {
-          const btn = document.getElementById('btn-reset-demo');
-          if (!ui.confirmReset) {
-            ui.confirmReset = true;
-            btn.textContent = '再次点击确认加载';
-            clearTimeout(confirmResetTimer);
-            confirmResetTimer = setTimeout(() => { ui.confirmReset = false; btn.textContent = '加载 42 天演示数据'; }, 3000);
-            return;
-          }
-          clearTimeout(confirmResetTimer);
-          if (!createRollbackSnapshot('加载演示数据前')) return;
-          const keepTheme = state.settings.theme;
-          const keepCustomColor = state.settings.customColor;
-          const keepCustomFlightColor = state.settings.customFlightColor;
-          const keepSavedThemes = JSON.parse(JSON.stringify(state.settings.savedThemes || []));
-          state = buildDemoData();
-          state.settings.theme = keepTheme;
-          state.settings.customColor = keepCustomColor;
-          state.settings.customFlightColor = keepCustomFlightColor;
-          state.settings.savedThemes = keepSavedThemes;
-          state.settings.updatedAt = Date.now();
-          saveState(); applyTheme(); renderSubBackup(); toast('已加载 42 天演示数据');
+          if (isDemoSandbox()) { exitDemoSandbox(); return; }
+          enterDemoSandbox();
         });
+        document.getElementById('btn-exit-demo').addEventListener('click', exitDemoSandbox);
 
         document.getElementById('btn-clear-all').addEventListener('click', () => {
           const btn = document.getElementById('btn-clear-all');
@@ -17081,6 +18092,7 @@
         // GitHub Secret Gist 配置与操作
         document.getElementById('btn-gh-eye').addEventListener('click', () => {
           const inp = document.getElementById('gh-token');
+          inp.removeAttribute('readonly');
           const showing = inp.type === 'text';
           inp.type = showing ? 'password' : 'text';
           document.getElementById('btn-gh-eye').innerHTML = ico(showing ? 'eye' : 'eyeOff', 'ico-sm');
@@ -17089,9 +18101,9 @@
           ui.gistEditOpen = true;
           renderSubBackup();
         });
-        document.getElementById('btn-gh-save').addEventListener('click', () => {
-          const tk = document.getElementById('gh-token').value.trim();
-          const gid = document.getElementById('gh-gist-id').value.trim();
+        const saveSubGistCfg = (resetSyncedAt = false) => {
+          const tk = cleanGhToken(document.getElementById('gh-token').value);
+          const gid = cleanGistId(document.getElementById('gh-gist-id').value);
           if (!tk) {
             setSyncLog('请输入 GitHub Token（需勾选 gist 权限）。', 'err');
             return toast('Token 不能为空');
@@ -17099,26 +18111,22 @@
           const changedGist = gid !== (syncCfg.gistId || '');
           syncCfg.token = tk;
           syncCfg.gistId = gid;
-          if (changedGist) { syncCfg.lastCloudTs = 0; }
+          preferredAuthScheme = '';
+          if (changedGist) { syncCfg.lastCloudTs = 0; if (resetSyncedAt) syncCfg.lastSyncedAt = 0; }
           saveSyncCfg();
-          ui.gistEditOpen = false;
           renderSubBackup();
           setSyncLog('配置已保存至本机浏览器，正在验证连接...', '');
           ghTestConnection();
-        });
-        document.getElementById('btn-gh-test').addEventListener('click', () => {
-          const tk = document.getElementById('gh-token').value.trim();
-          const gid = document.getElementById('gh-gist-id').value.trim();
-          if (!tk) {
-            setSyncLog('请输入 GitHub Token（需勾选 gist 权限）。', 'err');
-            return toast('Token 不能为空');
-          }
-          const changedGist = gid !== (syncCfg.gistId || '');
-          syncCfg.token = tk;
-          syncCfg.gistId = gid;
-          if (changedGist) { syncCfg.lastCloudTs = 0; syncCfg.lastSyncedAt = 0; }
-          saveSyncCfg();
-          ghTestConnection();
+        };
+        document.getElementById('btn-gh-save').addEventListener('click', () => saveSubGistCfg(false));
+        document.getElementById('btn-gh-test').addEventListener('click', () => saveSubGistCfg(true));
+        ['gh-token', 'gh-gist-id'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const unlock = () => { if (el.hasAttribute('readonly')) el.removeAttribute('readonly'); };
+          el.addEventListener('focus', unlock);
+          el.addEventListener('pointerdown', unlock);
+          el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveSubGistCfg(false); } });
         });
         document.getElementById('btn-gh-test-quick').addEventListener('click', () => ghTestConnection());
         document.getElementById('btn-gh-pull').addEventListener('click', () => ghPullWithPreview());
@@ -17239,7 +18247,7 @@
         const assetKeys = Object.keys(customAssets || {});
         const assetBytes = assetKeys.reduce((s, k) => s + String(customAssets[k] || '').length, 0);
         const report = {
-          version: 'v1.3.8',
+          version: 'v1.3.9-fix',
           schemaVersion: state.schemaVersion,
           theme: state.settings.theme,
           dark: localDark,
@@ -17255,7 +18263,7 @@
           themeTokenAudit: themeReport
         };
         if (console && console.groupCollapsed) {
-          console.groupCollapsed('Loody Doctor v1.3.8');
+          console.groupCollapsed('Loody Doctor v1.3.9-fix');
           console.table(themeReport);
           console.log(report);
           console.groupEnd();
