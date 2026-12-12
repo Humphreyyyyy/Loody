@@ -43,7 +43,7 @@
   </script>
   <style>
     /* ==========================================================================
-       Loody v1.4.0 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
+       Loody v1.4.2 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
        ========================================================================== */
     :root {
       color-scheme: light;
@@ -3787,22 +3787,7 @@
       transition: all 0.14s ease;
     }
     .exp-mini-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .tile-quick-btn {
-      position: relative;
-      z-index: 4;
-      border: 1px solid var(--accent-soft-border);
-      background: color-mix(in srgb, var(--surface) 88%, var(--accent-soft));
-      color: var(--accent-soft-ink);
-      border-radius: 999px;
-      padding: 2px 8px;
-      min-height: 24px;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: transform 0.12s ease, background 0.14s ease;
-    }
-    .tile-quick-btn:active { transform: scale(0.92); }
+    /* v1.4.1 已移除饮品磁贴上的快捷 +500 按钮，保持磁贴纯净 */
     .tile-status-shrink .tile-art-stage {
       width: 50px;
       height: 50px;
@@ -4128,6 +4113,304 @@
     .tqp-dot.t2, .tqp-dot.t1 { background: var(--bad-ink); }
     .tqp-btn.hovered .tqp-dot { transform: scale(1.25); box-shadow: 0 0 0 2px var(--surface); }
 
+    /* v1.4.1 今日实时机体电量波（Body Battery） */
+    .battery-strip {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 86%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 15px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      box-shadow: var(--shadow-card), inset 0 1px 0 var(--card-specular);
+      transition: border-color 0.16s ease, transform 0.14s ease;
+    }
+    @media (hover: hover) and (pointer: fine) { .battery-strip:hover { border-color: var(--accent); } }
+    .battery-strip:active { transform: scale(0.99); }
+    .battery-strip-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex-shrink: 0; }
+    .battery-score-pill {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-soft-ink);
+      border: 1px solid var(--accent-soft-border);
+      white-space: nowrap;
+    }
+    .battery-score-pill.good { background: var(--good-bg); border-color: var(--good-border); color: var(--good-ink); }
+    .battery-score-pill.bad { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-ink); }
+    .battery-mini-wave { flex: 1; min-width: 68px; max-width: 180px; height: 22px; overflow: visible; display: block; }
+    .battery-detail-card {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      animation: tilesEnter 0.22s ease;
+    }
+    .battery-factors { display: flex; flex-wrap: wrap; gap: 6px; }
+    .battery-factor-chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .battery-factor-chip.pos { background: var(--good-bg); border-color: var(--good-border); color: var(--good-ink); }
+    .battery-factor-chip.neg { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-ink); }
+    .battery-forecast {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px dashed var(--border-strong);
+    }
+
+    /* v1.4.1 今日节律时间轴视图（总览模式可一键切换） */
+    .overview-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 2px 2px 0;
+    }
+    .timeline-card {
+      padding: 14px 15px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card), inset 0 1px 0 var(--card-specular);
+    }
+    .timeline-list {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-left: 18px;
+    }
+    .timeline-list::before {
+      content: '';
+      position: absolute;
+      left: 5px;
+      top: 12px;
+      bottom: 12px;
+      width: 2px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--accent-soft-border) 0%, var(--border) 60%, var(--accent-soft-border) 100%);
+    }
+    .tl-item {
+      position: relative;
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 13px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: border-color 0.15s ease, transform 0.14s ease, background 0.15s ease;
+    }
+    @media (hover: hover) and (pointer: fine) { .tl-item:hover { border-color: var(--accent); background: var(--surface-soft); transform: translateX(2px); } }
+    .tl-item:active { transform: scale(0.985); }
+    .tl-item::before {
+      content: '';
+      position: absolute;
+      left: -17px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2.5px solid var(--accent-mid);
+      box-shadow: 0 0 0 2px var(--surface);
+    }
+    .tl-item.is-good::before { border-color: var(--good-ink); }
+    .tl-item.is-bad::before { border-color: var(--bad-ink); }
+    .tl-item.is-flight { border-color: var(--flight-border); background: color-mix(in srgb, var(--flight-bg) 52%, var(--bg)); }
+    .tl-item.is-flight::before { border-color: var(--flight-ink); }
+    .tl-time-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+      min-width: 48px;
+      text-align: center;
+    }
+    .tl-time-badge.exact { background: var(--accent-soft); border-color: var(--accent-soft-border); color: var(--accent-soft-ink); }
+    .tl-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .tl-title { font-size: 13px; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tl-sub { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* v1.4.1 24h 作息弧带图（Sleep Timing Band） */
+    .sleep-band-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .sleep-band-stat {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .sleep-band-stat strong { color: var(--ink); }
+    .sleep-band-stat.warn { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-ink); }
+    .sleep-band-stat.warn strong { color: var(--bad-ink); }
+    .sleep-band-stat.good { background: var(--good-bg); border-color: var(--good-border); color: var(--good-ink); }
+    .sleep-band-stat.good strong { color: var(--good-ink); }
+
+    /* v1.4.2 一键情境胶囊（Routines） */
+    .routine-trigger-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 4px 10px;
+      min-height: 28px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+    }
+    @media (hover: hover) and (pointer: fine) { .routine-trigger-btn:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-soft-ink); } }
+    .routine-trigger-btn:active { transform: scale(0.95); }
+
+    .routine-card {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.15s ease;
+    }
+    .routine-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .routine-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .routine-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* v1.4.2 满血黄金样本库（Golden Days Specimen Vault） */
+    .golden-dna-box {
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--good-bg) 68%, var(--surface)) 0%, color-mix(in srgb, var(--accent-soft) 52%, var(--surface)) 100%);
+      border: 1px solid var(--good-border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .golden-dna-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .golden-dna-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border: 1px solid var(--good-border);
+      color: var(--good-ink);
+    }
+    .golden-strip {
+      display: flex;
+      gap: 9px;
+      overflow-x: auto;
+      padding: 2px 2px 6px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .golden-strip::-webkit-scrollbar { display: none; }
+    .golden-card {
+      flex: 0 0 176px;
+      border: 1px solid var(--good-border);
+      background: linear-gradient(155deg, color-mix(in srgb, var(--surface) 82%, var(--good-bg)) 0%, color-mix(in srgb, var(--bg) 88%, var(--good-bg)) 100%);
+      border-radius: 15px;
+      padding: 11px 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      box-shadow: var(--shadow-card), inset 0 1px 0 var(--card-specular);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    @media (hover: hover) and (pointer: fine) { .golden-card:hover { border-color: var(--good-ink); transform: translateY(-2px); } }
+    .golden-card:active { transform: scale(0.97); }
+    .golden-card-date { font-size: 12.5px; font-weight: 800; color: var(--good-ink); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .golden-card-line { font-size: 11.5px; color: var(--ink); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .golden-card-cta { font-size: 10.5px; font-weight: 700; color: var(--good-ink); opacity: 0.85; padding-top: 4px; border-top: 1px dashed var(--good-border); }
+
+    /* v1.4.2 全年身体年轮热力墙（365 天年度矩阵） */
+    .matrix-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .matrix-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .matrix-scale { display: inline-flex; align-items: center; gap: 4px; }
+    .matrix-sw { width: 10px; height: 10px; border-radius: 2.5px; display: inline-block; }
+
     /* 隐藏物理微震动桥接节点 */
     .sr-only {
       position: fixed;
@@ -4221,7 +4504,10 @@
             <button id="date-sub-text" type="button" class="date-sub-btn" title="轻点切换连续记录与本周睡眠达标"></button>
             <button id="btn-exp-mini" type="button" class="exp-mini-chip hidden" title="展开本周微实验"><span id="ico-exp-banner"></span><span id="today-exp-mini-text"></span></button>
           </div>
-          <button id="btn-go-today" type="button" class="btn btn-sm hidden">回今天</button>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <button id="btn-routine-open" type="button" class="routine-trigger-btn" title="一键套用情境骨架（不覆盖已手填项，支持撤销）"><span id="ico-routine-btn"></span><span>情境</span></button>
+            <button id="btn-go-today" type="button" class="btn btn-sm hidden">回今天</button>
+          </div>
         </div>
 
         <div id="today-exp-banner" class="exp-banner hidden" style="margin-bottom:8px;">
@@ -4252,6 +4538,27 @@
         </div>
       </div>
 
+      <!-- 1.5 今日实时机体电量波（无睡眠/醒来数据时静默隐藏，绝不硬算） -->
+      <div id="today-battery-wrap" class="stack hidden" style="gap:8px;">
+        <button id="btn-battery-toggle" type="button" class="battery-strip" aria-expanded="false">
+          <div class="battery-strip-left">
+            <span id="battery-score-pill" class="battery-score-pill">续航 --%</span>
+            <span id="battery-short-txt" class="meta" style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+          </div>
+          <svg id="battery-mini-wave" class="battery-mini-wave" viewBox="0 0 140 24" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <span class="fold-chev" id="chev-battery"></span>
+        </button>
+        <div id="today-battery-detail" class="battery-detail-card hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:13px;">今日精力节律估算（07:00 → 23:00）</strong>
+            <span id="battery-detail-meta" class="meta" style="font-size:11px;"></span>
+          </div>
+          <div id="battery-full-chart" style="width:100%;"></div>
+          <div id="battery-forecast" class="battery-forecast"></div>
+          <div id="battery-factors" class="battery-factors"></div>
+        </div>
+      </div>
+
       <!-- 2A. 首页自适应 Bento 磁贴网格（默认态） -->
       <div id="bento-tiles" class="bento-tiles" role="list" aria-label="今日记录模块"></div>
 
@@ -4261,6 +4568,16 @@
         <span class="expanded-divider" aria-hidden="true"></span>
         <div id="expanded-pills" class="expanded-pills" role="tablist" aria-label="快捷切换模块"></div>
       </div>
+
+      <!-- 2C. 总览模式切换条 & 今日节律时间轴视图（v1.4.1） -->
+      <div id="overview-mode-bar" class="overview-mode-bar hidden">
+        <span id="overview-mode-meta" class="meta" style="font-size:12px;font-weight:600;"></span>
+        <div id="overview-mode-seg" class="seg-caps" role="tablist" aria-label="总览展示方式">
+          <button type="button" class="seg-cap active" data-ovmode="timeline">时间轴</button>
+          <button type="button" class="seg-cap" data-ovmode="cards">完整表单</button>
+        </div>
+      </div>
+      <div id="today-timeline-wrap" class="timeline-card hidden"></div>
 
       <!-- 3. 6 张记录卡片（克制减负 · 按需展开） -->
       <div id="bento-wrap" class="bento-wrap">
@@ -4735,6 +5052,24 @@
         </div>
       </div>
 
+      <!-- 3.2 24 小时作息弧带图（v1.4.1 · 跨零点连续纵轴 · 社会时差波动一目了然） -->
+      <div id="sleep-band-card" class="card hidden">
+        <div class="card-head" style="flex-wrap:wrap;">
+          <div class="card-title-wrap"><span id="ico-rev-sband"></span><h2 class="card-title">24 小时作息弧带图</h2></div>
+          <span id="sleep-band-meta" class="meta"></span>
+        </div>
+        <div id="sleep-band-stats" class="sleep-band-stats"></div>
+        <div class="chart-legend" style="margin-bottom:8px;">
+          <span class="leg-item"><span style="width:10px;height:10px;border-radius:999px;background:var(--accent);display:inline-block;"></span>精确入睡→醒来</span>
+          <span class="leg-item"><span style="width:10px;height:10px;border-radius:999px;background:var(--chart-bar);border:1px dashed var(--accent-mid);display:inline-block;"></span>按时段/时长推算</span>
+          <span class="leg-item"><span style="width:14px;height:8px;border-radius:3px;background:color-mix(in srgb, var(--good-ink) 16%, transparent);border:1px dashed var(--good-border);display:inline-block;"></span>理想节律带</span>
+        </div>
+        <div id="sleep-band-shell" class="chart-shell">
+          <div id="sleep-band-scroll" class="chart-scroll"></div>
+          <div id="sleep-band-tooltip" class="chart-tooltip hidden"></div>
+        </div>
+      </div>
+
       <!-- 3.5 阶段对比镜（检测到特殊阶段时自动亮出，零干扰） -->
       <div id="phase-mirror-card" class="card hidden">
         <div class="card-head" style="flex-wrap:wrap;">
@@ -4751,6 +5086,31 @@
           <span id="rev-dist-meta" class="meta"></span>
         </div>
         <div id="rev-dist-board"></div>
+      </div>
+
+      <!-- 4.2 满血黄金样本库（Golden Days Specimen Vault · v1.4.2） -->
+      <div id="golden-days-card" class="card">
+        <div class="card-head" style="flex-wrap:wrap;">
+          <div class="card-title-wrap"><span id="ico-rev-golden"></span><h2 class="card-title">满血黄金样本库</h2></div>
+          <span id="golden-days-meta" class="meta"></span>
+        </div>
+        <div id="golden-dna-wrap"></div>
+        <div id="golden-days-strip" class="golden-strip"></div>
+      </div>
+
+      <!-- 4.5 全年身体年轮热力墙（365 天多图层矩阵 · v1.4.2） -->
+      <div id="annual-matrix-card" class="card">
+        <div class="card-head" style="flex-wrap:wrap;">
+          <div class="card-title-wrap"><span id="ico-rev-matrix"></span><h2 class="card-title">全年身体年轮热力墙</h2></div>
+          <div id="matrix-layer-seg" class="seg-caps" role="tablist" aria-label="热力墙图层">
+            <button type="button" class="seg-cap active" data-mlayer="sleep">睡眠</button>
+            <button type="button" class="seg-cap" data-mlayer="exercise">运动</button>
+            <button type="button" class="seg-cap" data-mlayer="status">状态</button>
+            <button type="button" class="seg-cap" data-mlayer="flight" id="btn-matrix-flight">释放</button>
+          </div>
+        </div>
+        <div id="annual-matrix-scroll" class="matrix-scroll"></div>
+        <div id="annual-matrix-foot" class="matrix-foot"></div>
       </div>
 
       <!-- 5. 轻量 AI 复盘动作卡（原始代码框与高级开关默认折叠） -->
@@ -5146,6 +5506,45 @@
       </div>
     </section>
   </main>
+
+  <!-- v1.4.2 一键情境胶囊弹层（不覆盖已手填项 · 一键撤回 · 就地编辑） -->
+  <div id="routine-sheet-mask" class="sheet-mask hidden" role="dialog" aria-modal="true" aria-label="一键情境胶囊">
+    <div class="sheet-box" style="max-width:460px;">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="card-head" style="margin-bottom:0;">
+        <div class="card-title-wrap"><span id="ico-sheet-routine"></span><h3 class="card-title">一键情境胶囊</h3></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="btn-routine-edit-toggle" type="button" class="btn btn-sm">+ 新增/管理</button>
+          <button id="btn-routine-close" type="button" class="btn btn-sm">关闭</button>
+        </div>
+      </div>
+      <div class="meta" style="margin-top:-4px;">仅填补当日空白项，绝不覆盖你已手填的记录；套用后支持顶栏一键撤回。</div>
+      <div id="routine-add-form" class="sub-box stack hidden" style="margin-top:0;gap:8px;">
+        <div class="form-2col">
+          <input id="rt-name" type="text" maxlength="10" class="input" placeholder="情境名，如：加班日" />
+          <input id="rt-water" type="number" step="50" min="0" max="2000" class="input" placeholder="基础饮水 ml（可留空）" />
+        </div>
+        <div class="form-2col">
+          <select id="rt-lunch" class="select"><option value="">午饭不预设</option></select>
+          <select id="rt-dinner" class="select"><option value="">晚饭不预设</option></select>
+        </div>
+        <div class="form-2col">
+          <select id="rt-ex" class="select"><option value="">运动不预设</option></select>
+          <select id="rt-protein" class="select">
+            <option value="">蛋白不预设</option>
+            <option value="偏少">蛋白：偏少</option>
+            <option value="正常">蛋白：正常</option>
+            <option value="很扎实">蛋白：很扎实</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <button id="btn-routine-reset-def" type="button" class="qsync-link" style="font-size:11.5px;">恢复默认 3 套</button>
+          <button id="btn-routine-save-new" type="button" class="btn btn-primary btn-sm">保存情境</button>
+        </div>
+      </div>
+      <div id="routine-list" class="sheet-scroll" style="max-height:54vh;gap:9px;"></div>
+    </div>
+  </div>
 
   <!-- 今日特殊状态轻弹层（不撑高首屏） -->
   <div id="phase-sheet-mask" class="sheet-mask hidden" role="dialog" aria-modal="true" aria-label="今日特殊状态">
@@ -7178,6 +7577,23 @@
         return '傍晚';
       }
 
+      function getEntryModes(e) {
+        if (!e) return [];
+        const normM = (m) => m === 'duo' ? 'mutual' : (m || 'none');
+        if (Array.isArray(e.modes) && e.modes.length) {
+          const clean = [...new Set(e.modes.map(normM).filter((x) => x && x !== 'none'))];
+          if (clean.length) return clean;
+        }
+        const single = normM(e.mode);
+        return (single && single !== 'none') ? [single] : [];
+      }
+
+      function formatEntryModesLabel(e, sep = ' + ') {
+        const ms = getEntryModes(e);
+        if (!ms.length) return '释放';
+        return ms.map((k) => flightModeInfo(k)?.label || '释放').join(sep);
+      }
+
       function normalizeFlightObj(rawFl, fallbackTs = 0) {
         const base = { mode: 'none', count: 1, feeling: '', details: [], entries: [], deletedEntryIds: {} };
         if (!rawFl || typeof rawFl !== 'object') return base;
@@ -7187,16 +7603,20 @@
         let entries = [];
         if (Array.isArray(rawFl.entries) && rawFl.entries.length) {
           entries = rawFl.entries
-            .filter((e) => e && normMode(e.mode) !== 'none')
-            .map((e, idx) => ({
-              id: e.id || `fl_${fallbackTs || Date.now()}_${idx}`,
-              mode: normMode(e.mode),
-              slot: FLIGHT_SLOTS.includes(e.slot) ? e.slot : '',
-              feeling: normFeel(e.feeling),
-              details: Array.isArray(e.details) ? [...e.details] : [],
-              createdAt: Number(e.createdAt) || fallbackTs || Date.now(),
-              updatedAt: Number(e.updatedAt || e.createdAt) || fallbackTs || Date.now()
-            }));
+            .filter((e) => e && getEntryModes(e).length > 0)
+            .map((e, idx) => {
+              const ms = getEntryModes(e);
+              return {
+                id: e.id || `fl_${fallbackTs || Date.now()}_${idx}`,
+                mode: ms[0],
+                modes: ms,
+                slot: FLIGHT_SLOTS.includes(e.slot) ? e.slot : '',
+                feeling: normFeel(e.feeling),
+                details: Array.isArray(e.details) ? [...e.details] : [],
+                createdAt: Number(e.createdAt) || fallbackTs || Date.now(),
+                updatedAt: Number(e.updatedAt || e.createdAt) || fallbackTs || Date.now()
+              };
+            });
         } else {
           const legMode = normMode(rawFl.mode);
           if (legMode !== 'none') {
@@ -7208,6 +7628,7 @@
               entries.push({
                 id: `fl_leg_${fallbackTs || 1}_${i}`,
                 mode: legMode,
+                modes: [legMode],
                 slot: '',
                 feeling: i === 0 ? legFeel : '',
                 details: i === 0 ? [...legDet] : [],
@@ -7410,6 +7831,11 @@
             { id: 'dp4', name: '清爽果茶', cat: '果茶', ml: 500, sugar: '少糖', caf: true }
           ],
           phaseCatalog: ['高压冲刺', '出差外食', '生病恢复', '控碳减脂', '假期休整'],
+          routines: [
+            { id: 'rt_work', name: '标准工作日', lunchCat: '米饭/盖浇', dinnerCat: '现炒/家常', exType: '', waterMl: 500, protein: '正常', veg: '正常够吃' },
+            { id: 'rt_gym', name: '撸铁训练日', lunchCat: '米饭/盖浇', dinnerCat: '清淡/轻食', exType: '力量/器械', exDur: '45m', exEff: '练得很爽', waterMl: 500, protein: '很扎实', veg: '正常够吃' },
+            { id: 'rt_chill', name: '彻底躺平日', lunchCat: '粉面/汤面', dinnerCat: '现炒/家常', exType: '没动', waterMl: 350, protein: '', veg: '' }
+          ],
           tags: {
             meals: ['米饭/盖浇', '粉面/汤面', '馄饨/饺子', '现炒/家常', '西餐/意面', '汉堡/炸鸡', '麻辣烫/冒菜', '火锅/烧烤', '聚餐/应酬', '清淡/轻食', '没吃'],
             extras: ['炸鸡/小炸物', '甜点/蛋糕', '烤串/卤味', '膨化/零食', '面包/烘焙', '水果', '坚果/酸奶', '便利店/关东煮'],
@@ -7530,7 +7956,15 @@
           // 睡眠（受前夜 T-1 提神 & 高压影响 + 偶发午睡样本）
           const badSleep = prevLateCaf || inStress;
           rec.sleep.hours = badSleep ? (r < 0.45 ? 5.5 : 6.0) : (r < 0.2 ? 6.5 : r < 0.72 ? 7.5 : 8.0);
-          rec.sleep.bedtime = badSleep ? (r < 0.5 ? '1~2点' : '0~1点') : (r < 0.55 ? '22~23点' : '23~0点');
+          const demoExactBedMin = badSleep ? (r < 0.5 ? (1 * 60 + 20) : (0 * 60 + 35)) : (r < 0.55 ? (23 * 60 + 10) : (23 * 60 + 45));
+          const demoWakeMin = (demoExactBedMin + Math.round(rec.sleep.hours * 60)) % 1440;
+          const fmtHM = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+          if (r > 0.35) {
+            rec.sleep.bedtime = fmtHM(demoExactBedMin);
+            rec.sleep.wakeTime = fmtHM(demoWakeMin);
+          } else {
+            rec.sleep.bedtime = badSleep ? (r < 0.5 ? '1~2点' : '0~1点') : (r < 0.55 ? '22~23点' : '23~0点');
+          }
           rec.sleep.wake = badSleep ? '很累/没睡醒' : (rec.sleep.hours >= 7.5 && !prevFlightDrain ? '精神很好' : '一般');
           if (badSleep && r > 0.35) {
             rec.sleep.nap = { dur: r > 0.65 ? '30m' : '20m', feel: r > 0.7 ? '略懵' : '清醒回血' };
@@ -7765,6 +8199,7 @@
         out.settings.drinkPresets = out.settings.drinkPresets.filter((p) => p && p.name).map((p) => Object.assign({}, p, { ml: sanitizeDrinkMl(p.ml, 350) }));
         if (!Array.isArray(out.settings.savedThemes)) out.settings.savedThemes = [];
         if (!Array.isArray(out.settings.phaseCatalog)) out.settings.phaseCatalog = def.phaseCatalog;
+        if (!Array.isArray(out.settings.routines)) out.settings.routines = def.routines.map((x) => Object.assign({}, x));
         if (!out.settings.modules) out.settings.modules = def.modules;
         if (!out.settings.waterMl) out.settings.waterMl = def.waterMl;
         out.settings.waterMl = {
@@ -8276,7 +8711,7 @@
       }
 
       function isAnyOverlayOpen() {
-        const ids = ['sync-preview-mask', 'search-sheet-mask', 'manual-sheet-mask', 'taste-atlas-mask', 'taste-space-mask', 'brief-sheet-mask', 'detail-sheet-mask', 'exp-close-mask', 'quick-sync-mask', 'theme-sheet-mask', 'preset-modal-mask', 'phase-sheet-mask'];
+        const ids = ['sync-preview-mask', 'search-sheet-mask', 'manual-sheet-mask', 'taste-atlas-mask', 'taste-space-mask', 'brief-sheet-mask', 'detail-sheet-mask', 'exp-close-mask', 'quick-sync-mask', 'theme-sheet-mask', 'preset-modal-mask', 'routine-sheet-mask', 'phase-sheet-mask'];
         return ids.some((id) => {
           const el = document.getElementById(id);
           return el && !el.classList.contains('hidden');
@@ -8297,6 +8732,7 @@
           { id: 'quick-sync-mask', fn: () => document.getElementById('quick-sync-mask').classList.add('hidden') },
           { id: 'theme-sheet-mask', fn: () => document.getElementById('theme-sheet-mask').classList.add('hidden') },
           { id: 'preset-modal-mask', fn: () => document.getElementById('preset-modal-mask').classList.add('hidden') },
+          { id: 'routine-sheet-mask', fn: () => document.getElementById('routine-sheet-mask').classList.add('hidden') },
           { id: 'phase-sheet-mask', fn: () => { ui.phasePickerOpen = false; renderPhaseFooter(getRec(ui.date)); } }
         ];
         for (const item of order) {
@@ -8311,7 +8747,7 @@
       }
 
       function closeAllTransientSheets() {
-        ['sync-preview-mask', 'search-sheet-mask', 'manual-sheet-mask', 'taste-atlas-mask', 'taste-space-mask', 'brief-sheet-mask', 'detail-sheet-mask', 'exp-close-mask', 'quick-sync-mask', 'theme-sheet-mask', 'preset-modal-mask'].forEach((id) => {
+        ['sync-preview-mask', 'search-sheet-mask', 'manual-sheet-mask', 'taste-atlas-mask', 'taste-space-mask', 'brief-sheet-mask', 'detail-sheet-mask', 'exp-close-mask', 'quick-sync-mask', 'theme-sheet-mask', 'preset-modal-mask', 'routine-sheet-mask'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.classList.add('hidden');
         });
@@ -8385,6 +8821,7 @@
         ui.foodYestPrompt = null;
         ui.drinksYestPrompt = null;
         dateBadgeMode = false;
+        ui.batteryOpen = false;
         if (opts && opts.closeCal) ui.calOpen = false;
         if (opts && opts.focusMod) {
           if (ui.focusMod !== opts.focusMod) {
@@ -8412,6 +8849,9 @@
         if (dot) dot.classList.toggle('hidden', !stealthMode);
         const legFl = document.getElementById('chart-leg-flight');
         if (legFl) legFl.classList.toggle('hidden', stealthMode);
+        const matFl = document.getElementById('btn-matrix-flight');
+        if (matFl) matFl.classList.toggle('hidden', stealthMode);
+        if (stealthMode && ui.matrixLayer === 'flight') ui.matrixLayer = 'status';
       }
 
       function toggleStealthMode() {
@@ -8476,6 +8916,24 @@
         return saveState();
       }
 
+      function resolveRevPresetRange(preset, anchorDk) {
+        const d = parseDate(anchorDk);
+        if (preset === '14d') return { start: addDays(anchorDk, -13), end: anchorDk };
+        if (preset === 'thisMonth') return { start: fmtDate(new Date(d.getFullYear(), d.getMonth(), 1)), end: anchorDk };
+        if (preset === 'lastMonth') return { start: fmtDate(new Date(d.getFullYear(), d.getMonth() - 1, 1)), end: fmtDate(new Date(d.getFullYear(), d.getMonth(), 0)) };
+        if (preset === '90d') return { start: addDays(anchorDk, -89), end: anchorDk };
+        if (preset === 'thisYear') return { start: `${d.getFullYear()}-01-01`, end: anchorDk };
+        return { start: addDays(anchorDk, -6), end: anchorDk };
+      }
+      const initRevPreset = (() => {
+        try {
+          const sv = localStorage.getItem('loody_rev_preset_v1');
+          if (['7d', '14d', 'thisMonth', 'lastMonth', '90d', 'thisYear'].includes(sv)) return sv;
+        } catch (e) {}
+        return '7d';
+      })();
+      const initRevRange = resolveRevPresetRange(initRevPreset, tKey);
+
       const ui = {
         tab: 'today',
         date: tKey,
@@ -8498,33 +8956,13 @@
         aiRawOpen: false,
         npFormOpen: false,
         tagFormOpen: false,
-        revPreset: (() => {
-          try {
-            const sv = localStorage.getItem('loody_rev_preset_v1');
-            if (['7d', '14d', 'thisMonth', 'lastMonth', '90d', 'thisYear'].includes(sv)) return sv;
-          } catch (e) {}
-          return '7d';
-        })(),
-        revStart: (() => {
-          try {
-            const sv = localStorage.getItem('loody_rev_preset_v1');
-            const d = parseDate(tKey);
-            if (sv === '14d') return addDays(tKey, -13);
-            if (sv === 'thisMonth') return fmtDate(new Date(d.getFullYear(), d.getMonth(), 1));
-            if (sv === 'lastMonth') return fmtDate(new Date(d.getFullYear(), d.getMonth() - 1, 1));
-            if (sv === '90d') return addDays(tKey, -89);
-            if (sv === 'thisYear') return `${d.getFullYear()}-01-01`;
-          } catch (e) {}
-          return addDays(tKey, -6);
-        })(),
-        revEnd: (() => {
-          try {
-            const sv = localStorage.getItem('loody_rev_preset_v1');
-            const d = parseDate(tKey);
-            if (sv === 'lastMonth') return fmtDate(new Date(d.getFullYear(), d.getMonth(), 0));
-          } catch (e) {}
-          return tKey;
-        })(),
+        batteryOpen: false,
+        overviewMode: 'timeline',
+        matrixLayer: 'sleep',
+        routineEditOpen: false,
+        revPreset: initRevPreset,
+        revStart: initRevRange.start,
+        revEnd: initRevRange.end,
         attrScope: 'range',
         attrMode: 'habit',
         selectedSymptom: '',
@@ -10540,7 +10978,7 @@
           const lastIt = items.length ? items[items.length - 1] : null;
           const cafLate = rec.drinks.caffeineTime === '18点后';
           const isToday = ui.date === todayKey();
-          const favCup = (state.settings.drinkPresets || [])[0] || { name: '白水', cat: '白水', ml: state.settings.waterMl.bottle || 500, sugar: '', caf: false };
+          const pctMl = ml > 0 ? Math.min(999, Math.round((ml / Math.max(600, tMl)) * 100)) : 0;
           const recentMin = (isToday && lastIt && lastIt.createdAt) ? Math.floor((Date.now() - Number(lastIt.createdAt)) / 60000) : null;
           const recentStr = (recentMin !== null && recentMin >= 0 && recentMin <= 20)
             ? `${recentMin < 1 ? '刚刚' : recentMin + ' 分钟前'}记了 ${lastIt.ml} ml`
@@ -10550,9 +10988,9 @@
             <div class="tile-content">
               <div class="tile-head">
                 <span class="tile-label">饮品</span>
-                ${isToday
-                  ? `<span role="button" tabindex="0" class="tile-quick-btn" data-quick-drink="1" title="一键记 ${escHtml(favCup.name)} ${favCup.ml}ml">+${favCup.ml}</span>`
-                  : `<span class="tile-chip">补记</span>`}
+                ${ml > 0
+                  ? `<span class="tile-chip ${pctMl >= 100 ? 'good' : ''}">${pctMl}%</span>`
+                  : (!isToday ? `<span class="tile-chip">补记</span>` : '')}
               </div>
               <div class="tile-mid">
                 <div class="tile-mid-left">
@@ -10683,7 +11121,7 @@
           const tasteTags = tasteOn ? [...(rec.taste.parts || []), ...(rec.taste.poses || []), ...(rec.taste.senses || []), rec.taste.target || ''].filter(Boolean) : [];
           const flArtKey = flightArtKeyForMode(primary ? primary.mode : 'none');
           const flArtHtml = `<div class="tile-art-stage">${renderHeroObject(flArtKey, 'tile-' + flArtKey)}</div>`;
-          const uniqLabels = [...new Set(entries.map((e) => flightModeInfo(e.mode)?.label).filter(Boolean))];
+          const uniqLabels = [...new Set(entries.flatMap((e) => getEntryModes(e).map((mk) => flightModeInfo(mk)?.label)).filter(Boolean))];
           const titleTxt = active ? (uniqLabels.length > 1 ? uniqLabels.slice(0, 2).join('·') : (mInfo ? mInfo.label : '已记')) : '无';
           const dispFeel = primary ? (primary.feeling || entries.find((x) => x.feeling)?.feeling || '') : '';
           const dispSlot = primary ? (primary.slot || '') : '';
@@ -11043,13 +11481,7 @@
                 ev.stopPropagation();
                 return;
               }
-              if (m.key === 'drinks' && ev.target && ev.target.closest('[data-quick-drink]')) {
-                ev.stopPropagation();
-                if (ui.date !== todayKey()) { openTodayMode('drinks', tile); return; }
-                const fav = (state.settings.drinkPresets || [])[0] || { name: '白水', cat: '白水', ml: state.settings.waterMl.bottle || 500, sugar: '', caf: false };
-                quickLogDrinkItem(fav, ui.date, true);
-                return;
-              }
+              // v1.4.1 已移除饮品磁贴直点 +500 按钮
               if (stealthMode && m.isFlight) {
                 triggerHaptic();
                 toast('今日节律平稳');
@@ -11274,6 +11706,509 @@
         return true;
       }
 
+      // =========================================================================
+      // v1.4.1 视觉洞见核心 1：今日实时机体电量波（纯本地可解释因子，无数据静默）
+      // =========================================================================
+      function parseNapMins(durStr) {
+        const s = String(durStr || '').trim();
+        const m = s.match(/^(\d{1,3})m$/);
+        return m ? Number(m[1]) : 0;
+      }
+
+      function computeBodyBattery(dk, rec) {
+        if (!rec || !rec.sleep) return null;
+        const hrs = rec.sleep.hours !== null && rec.sleep.hours !== undefined ? Number(rec.sleep.hours) : null;
+        const wake = rec.sleep.wake || '';
+        if (hrs === null && !wake) return null;
+
+        const tSleep = getTargetSleep();
+        const factors = [];
+        let base = 70;
+        if (hrs !== null) {
+          const diff = hrs - tSleep;
+          base = Math.round(Math.max(30, Math.min(90, 78 + (diff >= 0 ? diff * 7 : diff * 13))));
+          factors.push({ label: `睡眠 ${hrs.toFixed(1)}h`, delta: base, tone: hrs >= tSleep ? 'pos' : (hrs < tSleep - 1 ? 'neg' : ''), isBase: true });
+        } else {
+          factors.push({ label: '睡眠时长未记(按基准)', delta: 70, tone: '', isBase: true });
+        }
+
+        let adj = 0;
+        if (wake === '精神很好') { adj += 8; factors.push({ label: '醒来精神好', delta: 8, tone: 'pos' }); }
+        else if (wake === '很累/没睡醒') { adj -= 12; factors.push({ label: '醒来很累', delta: -12, tone: 'neg' }); }
+
+        const napMin = parseNapMins(rec.sleep.nap?.dur);
+        const napFeel = rec.sleep.nap?.feel || '';
+        if (napMin > 0) {
+          let nGain = napMin <= 35 ? 6 : (napMin <= 65 ? 4 : 2);
+          if (napFeel === '清醒回血') nGain += 3;
+          else if (napFeel === '略懵') nGain -= 2;
+          else if (napFeel === '越睡越困') nGain -= 5;
+          if (nGain !== 0) {
+            adj += nGain;
+            factors.push({ label: `午睡 ${napMin}m${napFeel ? '·' + napFeel : ''}`, delta: nGain, tone: nGain > 0 ? 'pos' : 'neg' });
+          }
+        }
+
+        const ex = rec.exercise || {};
+        const hasEx = (ex.types || []).some((t) => t !== '没动');
+        if (hasEx) {
+          const effCostMap = { '没啥感觉': -3, '微汗舒服': -6, '练得很爽': -10, '力竭拉满': -15 };
+          let eCost = effCostMap[ex.effort] !== undefined ? effCostMap[ex.effort] : -7;
+          adj += eCost;
+          factors.push({ label: `运动负荷${ex.effort ? '·' + ex.effort : ''}`, delta: eCost, tone: 'neg' });
+        }
+
+        const isToday = dk === todayKey();
+        const nowH = isToday ? (new Date().getHours() + new Date().getMinutes() / 60) : 15;
+        const cafItems = (rec.drinks?.items || []).filter((it) => isCafDrink(it) && !it.timePending && it.timeSlot);
+        const slotHr = { '14点前': 11.5, '14~18点': 16.0, '18点后': 19.5 };
+        let cafBoostNow = 0;
+        let hasLateCaf = false;
+        const cafEvents = [];
+        cafItems.forEach((it) => {
+          const h0 = slotHr[it.timeSlot];
+          if (h0 === undefined) return;
+          if (it.timeSlot === '18点后') hasLateCaf = true;
+          const w = it.cat === '咖啡' ? 1.0 : 0.65;
+          cafEvents.push({ hr: h0, w });
+          if (nowH >= h0) {
+            cafBoostNow += w * 6 * Math.pow(0.5, (nowH - h0) / 5.5);
+          }
+        });
+        const cafDelta = Math.min(8, Math.round(cafBoostNow));
+        if (cafDelta >= 2) {
+          adj += cafDelta;
+          factors.push({ label: '咖啡因余效', delta: cafDelta, tone: 'pos' });
+        }
+
+        if (!stealthMode) {
+          const flItems = getFlightViewItems(dk);
+          if (flItems.length) {
+            const feels = flItems.map((x) => x.entry.feeling).filter(Boolean);
+            let flDelta = 0;
+            if (feels.includes('有点掏空/虚')) flDelta = -10;
+            else if (feels.includes('略累正常')) flDelta = -4;
+            else if (feels.includes('极致解压') || feels.includes('很爽松弛')) flDelta = 3;
+            if (flDelta !== 0) {
+              adj += flDelta;
+              factors.push({ label: flDelta > 0 ? '释放解压' : '释放消耗', delta: flDelta, tone: flDelta > 0 ? 'pos' : 'neg' });
+            }
+          }
+        }
+
+        const anchorBase = Math.max(22, Math.min(96, base + adj - cafDelta));
+        const curve = [];
+        for (let h = 7; h <= 23; h++) {
+          let circ = 0;
+          if (h <= 11) circ = (h - 7) * 1.4;
+          else if (h <= 15) circ = 5.6 - (h - 11) * 3.1;
+          else if (h <= 18) circ = -6.8 + (h - 15) * 2.1;
+          else circ = -0.5 - (h - 18) * 3.4;
+          let cAtH = 0;
+          cafEvents.forEach((ce) => {
+            if (h >= ce.hr) cAtH += ce.w * 6.5 * Math.pow(0.5, (h - ce.hr) / 5.5);
+          });
+          if (napMin > 0 && h >= 14 && h <= 17) circ += 3.5;
+          const val = Math.max(15, Math.min(98, Math.round(anchorBase + circ + Math.min(9, cAtH))));
+          curve.push({ h, val });
+        }
+
+        const curIdx = Math.max(0, Math.min(curve.length - 1, Math.round(nowH) - 7));
+        const score = isToday ? curve[curIdx].val : Math.max(18, Math.min(98, base + adj));
+        const tone = score >= 72 ? 'good' : (score < 50 ? 'bad' : '');
+
+        let forecast = '';
+        if (isToday) {
+          if (hasLateCaf) {
+            forecast = `当前续航约 ${score}% · 今日已有 18:00 后提神饮品，夜间入睡可能推迟，睡前少刷屏。`;
+          } else if (nowH < 14) {
+            forecast = `当前续航约 ${score}% · 预计 14:30~15:30 进入自然午后低谷${napMin > 0 ? '（午睡已补血）' : '，可小憩 15~20m 或轻度走动'}。`;
+          } else if (nowH < 18) {
+            forecast = `当前续航约 ${score}% · ${score >= 65 ? '下午余量尚足，适合推进核心事务或适度运动' : '电量偏低，18:00 后不宜再靠提神饮品硬撑'}。`;
+          } else {
+            forecast = `当前续航约 ${score}% · 已进入晚间回落段，${score < 52 ? '建议今晚早点收尾回血' : '按平时节奏放松准备入睡即可'}。`;
+          }
+        } else {
+          forecast = `当日估算续航峰值约 ${Math.max(...curve.map((p) => p.val))}%，低谷约 ${Math.min(...curve.map((p) => p.val))}%（基于当日睡眠、午睡与负荷推算）。`;
+        }
+
+        return { score, tone, curve, factors, forecast, nowH: isToday ? nowH : null };
+      }
+
+      function renderTodayBattery(rec) {
+        const wrap = document.getElementById('today-battery-wrap');
+        if (!wrap) return;
+        const isTiles = ui.focusMod === 'tiles';
+        const bat = isTiles ? computeBodyBattery(ui.date, rec) : null;
+        if (!bat) {
+          wrap.classList.add('hidden');
+          return;
+        }
+        wrap.classList.remove('hidden');
+
+        const pill = document.getElementById('battery-score-pill');
+        if (pill) {
+          pill.textContent = `续航 ${bat.score}%`;
+          pill.className = 'battery-score-pill' + (bat.tone ? ' ' + bat.tone : '');
+        }
+        const shortTxt = document.getElementById('battery-short-txt');
+        if (shortTxt) {
+          const label = bat.score >= 75 ? '精力充沛' : (bat.score >= 55 ? '节律平稳' : '偏低宜省电');
+          shortTxt.textContent = label;
+        }
+
+        const miniSvg = document.getElementById('battery-mini-wave');
+        if (miniSvg) {
+          const pts = bat.curve.map((p, idx) => {
+            const x = (idx / (bat.curve.length - 1)) * 136 + 2;
+            const y = 21 - ((p.val - 15) / 85) * 18;
+            return `${x.toFixed(1)},${y.toFixed(1)}`;
+          });
+          const curPtIdx = bat.nowH !== null ? Math.max(0, Math.min(bat.curve.length - 1, Math.round(bat.nowH) - 7)) : Math.floor(bat.curve.length / 2);
+          const cx = (curPtIdx / (bat.curve.length - 1)) * 136 + 2;
+          const cy = 21 - ((bat.curve[curPtIdx].val - 15) / 85) * 18;
+          const strokeCol = bat.tone === 'good' ? 'var(--good-ink)' : (bat.tone === 'bad' ? 'var(--bad-ink)' : 'var(--accent-mid)');
+          miniSvg.innerHTML = `
+            <polyline fill="none" stroke="${strokeCol}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.82" points="${pts.join(' ')}" />
+            <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.2" fill="${strokeCol}" stroke="var(--surface)" stroke-width="1.4" />
+          `;
+        }
+
+        const btn = document.getElementById('btn-battery-toggle');
+        const detail = document.getElementById('today-battery-detail');
+        if (btn) {
+          btn.classList.toggle('open', ui.batteryOpen);
+          btn.setAttribute('aria-expanded', ui.batteryOpen ? 'true' : 'false');
+        }
+        if (detail) {
+          detail.classList.toggle('hidden', !ui.batteryOpen);
+          if (ui.batteryOpen) {
+            const metaEl = document.getElementById('battery-detail-meta');
+            if (metaEl) metaEl.textContent = bat.nowH !== null ? `当前约 ${String(Math.floor(bat.nowH)).padStart(2, '0')}:${String(Math.floor((bat.nowH % 1) * 60)).padStart(2, '0')}` : ui.date.slice(5);
+            const fullBox = document.getElementById('battery-full-chart');
+            if (fullBox) {
+              const W = 320, H = 76, pL = 12, pR = 12, pT = 10, pB = 18;
+              const cw = W - pL - pR, ch = H - pT - pB;
+              const coords = bat.curve.map((p, idx) => ({
+                x: pL + (idx / (bat.curve.length - 1)) * cw,
+                y: pT + ch - ((p.val - 15) / 85) * ch,
+                h: p.h,
+                val: p.val
+              }));
+              const linePts = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+              const areaPts = `${coords[0].x.toFixed(1)},${(pT + ch).toFixed(1)} ${linePts} ${coords[coords.length - 1].x.toFixed(1)},${(pT + ch).toFixed(1)}`;
+              const strokeCol = bat.tone === 'good' ? 'var(--good-ink)' : (bat.tone === 'bad' ? 'var(--bad-ink)' : 'var(--accent)');
+              let nowDot = '';
+              if (bat.nowH !== null) {
+                const idx = Math.max(0, Math.min(coords.length - 1, Math.round(bat.nowH) - 7));
+                const c = coords[idx];
+                nowDot = `<line x1="${c.x.toFixed(1)}" y1="${pT}" x2="${c.x.toFixed(1)}" y2="${pT + ch}" stroke="${strokeCol}" stroke-dasharray="2 2" opacity="0.45"/><circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="${strokeCol}" stroke="var(--surface)" stroke-width="1.6"/>`;
+              }
+              const ticks = [7, 11, 15, 19, 23].map((hr) => {
+                const x = pL + ((hr - 7) / 16) * cw;
+                return `<text x="${x.toFixed(1)}" y="${H - 3}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${String(hr).padStart(2, '0')}:00</text>`;
+              }).join('');
+              fullBox.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="76" style="display:block;overflow:visible;" aria-hidden="true">
+                <line x1="${pL}" y1="${(pT + ch * 0.5).toFixed(1)}" x2="${W - pR}" y2="${(pT + ch * 0.5).toFixed(1)}" stroke="var(--border)" stroke-dasharray="3 3"/>
+                <polygon points="${areaPts}" fill="${strokeCol}" fill-opacity="0.11"/>
+                <polyline fill="none" stroke="${strokeCol}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${linePts}"/>
+                ${nowDot}${ticks}
+              </svg>`;
+            }
+            const fcEl = document.getElementById('battery-forecast');
+            if (fcEl) fcEl.textContent = bat.forecast;
+            const facEl = document.getElementById('battery-factors');
+            if (facEl) {
+              facEl.innerHTML = bat.factors.map((f) => {
+                const valTxt = f.isBase ? `${f.delta}` : `${f.delta > 0 ? '+' : ''}${f.delta}`;
+                return `<span class="battery-factor-chip ${f.tone || ''}"><span>${escHtml(f.label)}</span><strong>${valTxt}</strong></span>`;
+              }).join('');
+            }
+          }
+        }
+      }
+
+      // =========================================================================
+      // v1.4.1 视觉洞见核心 2：今日节律时间轴（混合锚点排序，绝不拿补记钟点穿帮）
+      // =========================================================================
+      function formatHmFromTs(ts, targetDk) {
+        if (!ts || !Number.isFinite(Number(ts))) return null;
+        const d = new Date(Number(ts));
+        const dk = fmtDate(d);
+        if (dk !== targetDk) return null;
+        return {
+          hm: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`,
+          mins: d.getHours() * 60 + d.getMinutes()
+        };
+      }
+
+      function buildTodayTimeline(dk, rec) {
+        const nodes = [];
+        const s = rec.sleep || {};
+        const f = rec.food || {};
+        const dItems = rec.drinks?.items || [];
+        const ex = rec.exercise || {};
+        const st = rec.status || {};
+
+        if (s.bedtime) {
+          const exact = /^\d{2}:\d{2}$/.test(s.bedtime);
+          nodes.push({
+            sortMin: -120,
+            badge: exact ? s.bedtime : '昨夜',
+            exact,
+            modKey: 'sleep',
+            title: `上床入睡 · ${s.bedtime}`,
+            sub: s.hours !== null ? `整晚睡眠 ${Number(s.hours).toFixed(1)}h` : '待补录醒来或时长',
+            tone: ''
+          });
+        }
+        if (s.wakeTime || s.hours !== null || s.wake) {
+          const exact = /^\d{2}:\d{2}$/.test(s.wakeTime || '');
+          let wMin = 450;
+          if (exact) {
+            const [hh, mm] = s.wakeTime.split(':').map(Number);
+            wMin = hh * 60 + mm;
+          }
+          const parts = [];
+          if (s.hours !== null) parts.push(`${Number(s.hours).toFixed(1)}h`);
+          if (s.wake) parts.push(s.wake);
+          const tone = s.wake === '精神很好' ? 'is-good' : (s.wake === '很累/没睡醒' ? 'is-bad' : '');
+          nodes.push({
+            sortMin: wMin,
+            badge: exact ? s.wakeTime : '今晨',
+            exact,
+            modKey: 'sleep',
+            title: `醒来${parts.length ? ' · ' + parts.join(' · ') : ''}`,
+            sub: s.hours !== null ? (Number(s.hours) >= getTargetSleep() ? '达到个人睡眠目标' : `低于目标 ${(getTargetSleep() - Number(s.hours)).toFixed(1)}h`) : '点击可补填睡眠时长',
+            tone
+          });
+        }
+
+        if (f.breakfast) {
+          const bfTxt = (f.breakfastItems || []).length ? f.breakfastItems.join(' / ') : '已吃早饭';
+          nodes.push({
+            sortMin: 495,
+            badge: '早间',
+            exact: false,
+            modKey: 'food',
+            title: `早饭 · ${bfTxt}`,
+            sub: '轻食开启一天',
+            tone: ''
+          });
+        }
+
+        if ((f.lunch?.cats || []).length) {
+          const lSub = [f.lunch.fullness, f.lunch.takeout ? '外卖' : ''].filter(Boolean).join(' · ');
+          nodes.push({
+            sortMin: 745,
+            badge: '午间',
+            exact: false,
+            modKey: 'food',
+            title: `午饭 · ${f.lunch.cats.join(' + ')}`,
+            sub: lSub || '点击可补录饭量与细节',
+            tone: f.lunch.fullness === '撑得难受' ? 'is-bad' : ''
+          });
+        }
+
+        if (s.nap?.dur) {
+          nodes.push({
+            sortMin: 825,
+            badge: '午休',
+            exact: false,
+            modKey: 'sleep',
+            title: `午睡小憩 · ${s.nap.dur}`,
+            sub: s.nap.feel ? `醒后体感：${s.nap.feel}` : '午后回血',
+            tone: s.nap.feel === '清醒回血' ? 'is-good' : (s.nap.feel === '越睡越困' ? 'is-bad' : '')
+          });
+        }
+        if (s.unplanned?.slot || s.unplanned?.dur) {
+          const uSlotMin = { '清晨回笼': 540, '白天补觉': 900, '傍晚昏睡': 1080, '通勤打盹': 1110 }[s.unplanned.slot] || 900;
+          nodes.push({
+            sortMin: uSlotMin,
+            badge: s.unplanned.slot ? s.unplanned.slot.slice(0, 2) : '补觉',
+            exact: false,
+            modKey: 'sleep',
+            title: `计划外补觉 · ${[s.unplanned.slot, s.unplanned.dur].filter(Boolean).join(' ')}`,
+            sub: '计划外打盹记录',
+            tone: ''
+          });
+        }
+
+        const slotMidMin = { '14点前': 640, '14~18点': 930, '18点后': 1170 };
+        dItems.forEach((it, idx) => {
+          const tsInfo = formatHmFromTs(it.createdAt, dk);
+          const sortMin = tsInfo ? tsInfo.mins : (slotMidMin[it.timeSlot] || (600 + idx * 95));
+          const badge = tsInfo ? tsInfo.hm : (it.timeSlot || '饮品');
+          const tags = [it.sugar, isCafDrink(it) ? (it.timeSlot === '18点后' ? '晚间提神' : '提神') : ''].filter(Boolean);
+          nodes.push({
+            sortMin,
+            badge,
+            exact: Boolean(tsInfo),
+            modKey: 'drinks',
+            title: `${it.name} · ${it.ml}ml`,
+            sub: tags.length ? tags.join(' · ') : (it.cat || '水分补充'),
+            tone: (isCafDrink(it) && it.timeSlot === '18点后') ? 'is-bad' : ''
+          });
+        });
+
+        if ((ex.types || []).length) {
+          const isRest = ex.types.includes('没动');
+          const exParts = [ex.duration, ex.effort, ...(ex.muscles || [])].filter(Boolean);
+          nodes.push({
+            sortMin: 1065,
+            badge: '运动',
+            exact: false,
+            modKey: 'exercise',
+            title: isRest ? '今日休息没动' : `运动 · ${ex.types.join(' + ')}`,
+            sub: isRest ? '身体恢复日' : (exParts.join(' · ') || '已打卡运动'),
+            tone: !isRest ? 'is-good' : ''
+          });
+        }
+
+        if ((f.dinner?.cats || []).length) {
+          const dSub = [f.dinner.fullness, f.dinner.lateDinner ? '晚食' : '', f.dinner.takeout ? '外卖' : ''].filter(Boolean).join(' · ');
+          nodes.push({
+            sortMin: f.dinner.lateDinner ? 1230 : 1140,
+            badge: f.dinner.lateDinner ? '晚食' : '晚间',
+            exact: false,
+            modKey: 'food',
+            title: `晚饭 · ${f.dinner.cats.join(' + ')}`,
+            sub: dSub || '点击可补录饭量与细节',
+            tone: (f.dinner.fullness === '撑得难受' || f.dinner.lateDinner) ? 'is-bad' : ''
+          });
+        }
+
+        const exList = [...(f.extras || [])];
+        if (f.fruit && !exList.includes('水果')) exList.push('水果');
+        if (f.snacks && !exList.includes('膨化/零食')) exList.push('零食');
+        if (exList.length || f.lateSnack) {
+          nodes.push({
+            sortMin: f.lateSnack ? 1330 : 940,
+            badge: f.lateSnack ? '夜宵' : '加餐',
+            exact: false,
+            modKey: 'food',
+            title: `${f.lateSnack ? '夜宵 / ' : ''}额外吃了 · ${exList.length ? exList.join('、') : '夜宵'}`,
+            sub: [f.veg ? '蔬:' + f.veg : '', f.oil ? '油盐:' + f.oil : ''].filter(Boolean).join(' · ') || '额外摄入记录',
+            tone: f.lateSnack ? 'is-bad' : ''
+          });
+        }
+
+        const tlList = Array.isArray(st.timeline) ? st.timeline : [];
+        if (tlList.length > 0) {
+          tlList.forEach((pt, idx) => {
+            const m = String(pt.time || '').match(/^(\d{2}):(\d{2})$/);
+            const sMin = m ? (Number(m[1]) * 60 + Number(m[2])) : (1200 + idx * 20);
+            const isLast = idx === tlList.length - 1;
+            const tags = isLast ? [...(st.goodTags || []), ...(st.badTags || [])] : [];
+            const subParts = [];
+            if (tags.length) subParts.push(tags.join('、'));
+            if (isLast && st.note) subParts.push(st.note);
+            nodes.push({
+              sortMin: sMin,
+              badge: m ? pt.time : '状态',
+              exact: Boolean(m),
+              modKey: 'status',
+              title: `状态 · ${pt.tier}`,
+              sub: subParts.join(' · ') || '体感节点记录',
+              tone: pt.val >= 4 ? 'is-good' : (pt.val <= 2 ? 'is-bad' : '')
+            });
+          });
+        } else if (st.tier || (st.goodTags || []).length || (st.badTags || []).length || st.note) {
+          const tObj = STATUS_TIERS.find((x) => x.label === st.tier);
+          const tags = [...(st.goodTags || []), ...(st.badTags || [])];
+          nodes.push({
+            sortMin: 1200,
+            badge: '状态',
+            exact: false,
+            modKey: 'status',
+            title: st.tier ? `综合状态 · ${st.tier}` : '体感体征记录',
+            sub: [...tags, st.note].filter(Boolean).join(' · ') || '点击可补充正负体征',
+            tone: tObj ? (tObj.val >= 4 ? 'is-good' : (tObj.val <= 2 ? 'is-bad' : '')) : ''
+          });
+        }
+
+        if (!stealthMode) {
+          const flSlotMin = { '晨起': 510, '白天': 870, '傍晚': 1110, '睡前': 1365 };
+          const modeMap = { solo: '独处释放', mutual: '双人缠绵', dominant: '强势主导', serviced: '被宠享受' };
+          getFlightViewItems(dk).forEach((wrap) => {
+            const e = wrap.entry;
+            const tsInfo = formatHmFromTs(e.createdAt, dk);
+            const sMin = tsInfo ? tsInfo.mins : (flSlotMin[e.slot] || 1365);
+            const sub = [e.slot, ...(e.details || []), e.feeling].filter(Boolean).join(' · ');
+            nodes.push({
+              sortMin: sMin,
+              badge: tsInfo ? tsInfo.hm : (e.slot || '释放'),
+              exact: Boolean(tsInfo),
+              modKey: 'flight',
+              title: getEntryModes(e).map((mk) => modeMap[mk] || '释放').join(' + ') || '释放记录',
+              sub: sub || '私密节律',
+              tone: 'is-flight'
+            });
+          });
+        }
+
+        if (dk === todayKey()) {
+          const tonRec = state.records[addDays(dk, 1)];
+          if (tonRec && !tonRec.deleted && tonRec.sleep && tonRec.sleep.bedtime) {
+            const bt = tonRec.sleep.bedtime;
+            nodes.push({
+              sortMin: 1430,
+              badge: /^\d{2}:\d{2}$/.test(bt) ? bt : '今夜',
+              exact: /^\d{2}:\d{2}$/.test(bt),
+              modKey: 'sleep',
+              title: `今晚入睡 · ${bt}`,
+              sub: '已关联至明早睡眠记录',
+              tone: ''
+            });
+          }
+        }
+
+        nodes.sort((a, b) => a.sortMin - b.sortMin);
+        return nodes;
+      }
+
+      function renderTodayTimeline(rec) {
+        const box = document.getElementById('today-timeline-wrap');
+        const metaEl = document.getElementById('overview-mode-meta');
+        if (!box) return;
+        const nodes = buildTodayTimeline(ui.date, rec);
+        if (metaEl) {
+          metaEl.textContent = `${ui.date.slice(5)} ${wkStr(ui.date)} · ${nodes.length} 条节律节点（点击任一节点直达编辑）`;
+        }
+        box.innerHTML = '';
+        if (!nodes.length) {
+          box.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-ico">${ico('today', 'ico-lg')}</div>
+              <div class="empty-state-title">这一天还没有节律足迹</div>
+              <div class="meta">点右上角「完整表单」或返回 6 格磁贴，随手记一笔睡眠、饮品或吃饭就会串成你的专属飞行日志。</div>
+            </div>
+          `;
+          return;
+        }
+        const list = document.createElement('div');
+        list.className = 'timeline-list';
+        nodes.forEach((n) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tl-item' + (n.tone ? ' ' + n.tone : '');
+          btn.innerHTML = `
+            <span class="tl-time-badge ${n.exact ? 'exact' : ''}">${escHtml(n.badge)}</span>
+            <div class="tl-main">
+              <div class="tl-title">${escHtml(n.title)}</div>
+              <div class="tl-sub">${escHtml(n.sub)}</div>
+            </div>
+            <span style="color:var(--muted);display:inline-flex;flex-shrink:0;">${ico('chevRight', 'ico-sm')}</span>
+          `;
+          btn.addEventListener('click', () => {
+            triggerHaptic();
+            setFocusModule(n.modKey);
+          });
+          list.appendChild(btn);
+        });
+        box.appendChild(list);
+      }
+
       function renderToday(opts = null) {
         if (ui.focusMod !== 'tiles' && ui.focusMod !== 'overview' && state.settings.modules[ui.focusMod] === false) {
           ui.focusMod = 'tiles';
@@ -11308,33 +12243,50 @@
         const isOverview = ui.focusMod === 'overview';
         const isSingle = !isTiles && !isOverview;
 
+        const showTimeline = isOverview && ui.overviewMode === 'timeline';
+        const showCards = !isTiles && !showTimeline;
+
         // 按当前视图按需渲染，跳过全部隐藏卡片的 DOM 重建，彻底杜绝返回卡顿
+        renderTodayBattery(rec);
         if (isTiles) {
           renderBentoTiles(rec);
         } else {
           renderQuickNav();
-          if (isOverview || ui.focusMod === 'sleep') renderSleep(rec);
-          if (isOverview || ui.focusMod === 'food') renderFood(rec);
-          if (isOverview || ui.focusMod === 'drinks') renderDrinks(rec);
-          if (isOverview || ui.focusMod === 'exercise') renderExercise(rec);
-          if (isOverview || ui.focusMod === 'status') renderStatus(rec);
-          if (isOverview || ui.focusMod === 'flight') renderFlight(rec);
+          if (showTimeline) {
+            renderTodayTimeline(rec);
+          } else {
+            if (isOverview || ui.focusMod === 'sleep') renderSleep(rec);
+            if (isOverview || ui.focusMod === 'food') renderFood(rec);
+            if (isOverview || ui.focusMod === 'drinks') renderDrinks(rec);
+            if (isOverview || ui.focusMod === 'exercise') renderExercise(rec);
+            if (isOverview || ui.focusMod === 'status') renderStatus(rec);
+            if (isOverview || ui.focusMod === 'flight') renderFlight(rec);
+          }
         }
         renderPhaseFooter(rec);
 
         const pageToday = document.getElementById('page-today');
         pageToday.classList.toggle('tiles-mode', isTiles);
         pageToday.classList.toggle('cal-open', ui.calOpen);
-        // v1.2.7 移除 body flex 全局重排切换，保证进入与返回磁贴零跳变零卡顿
 
         document.getElementById('bento-tiles').classList.toggle('hidden', !isTiles);
         document.getElementById('expanded-nav-bar').classList.toggle('hidden', isTiles);
 
+        const ovBar = document.getElementById('overview-mode-bar');
+        const tlWrap = document.getElementById('today-timeline-wrap');
+        if (ovBar) {
+          ovBar.classList.toggle('hidden', !isOverview);
+          ovBar.querySelectorAll('#overview-mode-seg button').forEach((b) => {
+            b.classList.toggle('active', b.dataset.ovmode === ui.overviewMode);
+          });
+        }
+        if (tlWrap) tlWrap.classList.toggle('hidden', !showTimeline);
+
         const wrap = document.getElementById('bento-wrap');
-        wrap.classList.toggle('hidden', isTiles);
+        wrap.classList.toggle('hidden', !showCards);
         wrap.classList.toggle('focus-mode', isSingle);
 
-        if (!isTiles) {
+        if (showCards) {
           MODULES.forEach((m) => {
             const card = document.getElementById(`card-${m.key}`);
             const enabled = state.settings.modules[m.key] !== false && !(stealthMode && m.isFlight);
@@ -12690,6 +13642,7 @@
               const curToday = todayKey();
               const tonDk = addDays(curToday, 1);
               const curView = getFlightViewItems(ui.date);
+              // v1.4.2 方案 A：同一笔记录允许直接多选叠加风格卡，再次点击已亮卡片即取消
               if (!curView.length) {
                 const slot = inferFlightSlot(ui.date);
                 const isEveLink = ui.date === curToday && slot === '睡前' && new Date().getHours() >= 18;
@@ -12697,7 +13650,7 @@
                 const newId = `fl_${nowTs}_${Math.random().toString(36).slice(2, 5)}`;
                 const ok = mutateRec(writeDk, (r) => {
                   if (!Array.isArray(r.flight.entries)) r.flight = normalizeFlightObj(r.flight, r.updatedAt || nowTs);
-                  r.flight.entries.push({ id: newId, mode: o.key, slot, feeling: '', details: [], createdAt: nowTs, updatedAt: nowTs });
+                  r.flight.entries.push({ id: newId, mode: o.key, modes: [o.key], slot, feeling: '', details: [], createdAt: nowTs, updatedAt: nowTs });
                 }, 'flight', { allowTonight: isEveLink });
                 if (ok) {
                   ui.activeFlightEntryId = newId;
@@ -12712,13 +13665,23 @@
                   const list = r.flight.entries || [];
                   const idx = list.findIndex((x) => x.id === targetWrap.entry.id);
                   if (idx === -1) return;
-                  if (curView.length === 1 && list[idx].mode === o.key) {
-                    list.splice(idx, 1);
-                    ui.activeFlightEntryId = null;
-                    justSelectedFlightMode = '';
-                  } else if (list[idx].mode !== o.key) {
-                    list[idx].mode = o.key;
-                    list[idx].details = [];
+                  const curModes = getEntryModes(list[idx]);
+                  if (curModes.includes(o.key)) {
+                    const nextModes = curModes.filter((m) => m !== o.key);
+                    if (!nextModes.length) {
+                      list.splice(idx, 1);
+                      ui.activeFlightEntryId = null;
+                      justSelectedFlightMode = '';
+                    } else {
+                      list[idx].modes = nextModes;
+                      list[idx].mode = nextModes[0];
+                      list[idx].updatedAt = nowTs;
+                      justSelectedFlightMode = '';
+                    }
+                  } else {
+                    const nextModes = [...curModes, o.key];
+                    list[idx].modes = nextModes;
+                    list[idx].mode = nextModes[0];
                     list[idx].updatedAt = nowTs;
                     ui.activeFlightEntryId = list[idx].id;
                     justSelectedFlightMode = o.key;
@@ -12731,20 +13694,23 @@
           });
         }
 
-        // 统计各模式次数，支持同日多模式角标清晰展示
+        // 统计各模式次数，并点亮当前笔全部叠加的风格卡（方案 A）
         const modeCounts = {};
-        entries.forEach((e) => { modeCounts[e.mode] = (modeCounts[e.mode] || 0) + 1; });
+        entries.forEach((e) => {
+          getEntryModes(e).forEach((mk) => { modeCounts[mk] = (modeCounts[mk] || 0) + 1; });
+        });
+        const curModes = curEntry ? getEntryModes(curEntry) : [];
         const badgeIcon = ico('check', 'ico-xs');
         Array.from(box.children).forEach((b) => {
           const fk = b.dataset.fkey;
           const cnt = modeCounts[fk] || 0;
-          const isFocused = curEntry && curEntry.mode === fk;
+          const isFocused = curModes.includes(fk);
           b.classList.toggle('active', isFocused);
           b.classList.toggle('just-selected', isFocused && justSelectedFlightMode === fk);
           const badge = b.querySelector('.flight-art-badge');
           if (badge) {
             badge.classList.toggle('hidden', cnt === 0);
-            if (cnt > 0) badge.innerHTML = `${badgeIcon}×${cnt}`;
+            if (cnt > 0) badge.innerHTML = cnt > 1 ? `${badgeIcon}×${cnt}` : badgeIcon;
           }
         });
         justSelectedFlightMode = '';
@@ -12759,12 +13725,11 @@
             if (viewItems.length >= 2) {
               viewItems.forEach((vw, idx) => {
                 const en = vw.entry;
-                const mInf = flightModeInfo(en.mode);
                 const chip = document.createElement('div');
                 chip.className = 'flight-entry-chip' + (en.id === curEntry.id ? ' active' : '');
                 const lbl = document.createElement('span');
                 lbl.style.cursor = 'pointer';
-                lbl.textContent = `${idx + 1}. ${mInf ? mInf.label : '释放'}${vw.isLinkedTonight ? '·明早' : ''}`;
+                lbl.textContent = `${idx + 1}. ${formatEntryModesLabel(en, '·')}${vw.isLinkedTonight ? '·明早' : ''}`;
                 lbl.addEventListener('click', () => {
                   ui.activeFlightEntryId = en.id;
                   refreshAfterCardEdit('flight');
@@ -12854,12 +13819,19 @@
             });
           }
 
-          // 3. 方式细节与事后体感（作用于当前选中笔）
-          document.getElementById('flight-detail-label').textContent = curInfo.detailLabel || '细节';
+          // 3. 方式细节与事后体感（合并当前笔全部已选风格的细节标签）
+          const allDetOpts = [];
+          curModes.forEach((mk) => {
+            const mi = flightModeInfo(mk);
+            if (mi && Array.isArray(mi.details)) {
+              mi.details.forEach((d) => { if (!allDetOpts.includes(d)) allDetOpts.push(d); });
+            }
+          });
+          document.getElementById('flight-detail-label').textContent = curModes.length > 1 ? '细节 / 节奏' : (curInfo.detailLabel || '细节');
           const detArr = Array.isArray(curEntry.details) ? curEntry.details : [];
           const detBox = document.getElementById('flight-details');
           detBox.innerHTML = '';
-          curInfo.details.forEach((lbl) => {
+          allDetOpts.forEach((lbl) => {
             const on = detArr.includes(lbl);
             const pb = document.createElement('button');
             pb.type = 'button';
@@ -12900,7 +13872,7 @@
         }
         const flSince = !active ? fmtSinceLast(daysSinceLast(ui.date, (r) => getFlightEntries(r).length > 0)) : '';
         const headSummary = active
-          ? entries.map((e) => `${e.slot ? e.slot + '·' : ''}${flightModeInfo(e.mode)?.label || '释放'}`).join(' + ')
+          ? entries.map((e) => `${e.slot ? e.slot + '·' : ''}${formatEntryModesLabel(e, '+')}`).join(' / ')
           : (flSince || '未记录');
         document.getElementById('flight-head-meta').textContent = headSummary;
 
@@ -13076,16 +14048,19 @@
           const ens = getFlightEntries(r);
           if (ens.length > 0) flDaysSorted.push(dk);
           ens.forEach((en) => {
-            const mk = en.mode === 'duo' ? 'mutual' : en.mode;
-            if (modeCnt[mk] !== undefined) {
-              modeCnt[mk] += 1;
-              flightTotal += 1;
-              const isPosFeel = en.feeling === '极致解压' || en.feeling === '满足助眠' || en.feeling === '很解压';
-              if (isPosFeel) modeGood[mk] += 1;
-              if (en.slot) {
-                slotFreq[en.slot] = (slotFreq[en.slot] || 0) + 1;
-                if (isPosFeel) slotGood[en.slot] = (slotGood[en.slot] || 0) + 1;
+            const ms = getEntryModes(en);
+            if (!ms.length) return;
+            flightTotal += 1;
+            const isPosFeel = en.feeling === '极致解压' || en.feeling === '满足助眠' || en.feeling === '很解压';
+            ms.forEach((mk) => {
+              if (modeCnt[mk] !== undefined) {
+                modeCnt[mk] += 1;
+                if (isPosFeel) modeGood[mk] += 1;
               }
+            });
+            if (en.slot) {
+              slotFreq[en.slot] = (slotFreq[en.slot] || 0) + 1;
+              if (isPosFeel) slotGood[en.slot] = (slotGood[en.slot] || 0) + 1;
             }
           });
         });
@@ -13325,11 +14300,12 @@
           if (rec.sleep.nap && rec.sleep.nap.dur) napDays++;
           if (rec.sleep.unplanned && (rec.sleep.unplanned.slot || rec.sleep.unplanned.dur)) unpDays++;
           getFlightEntries(rec).forEach((en) => {
-            const fm = en.mode === 'duo' ? 'mutual' : en.mode;
-            if (fm === 'solo') soloN += 1;
-            else if (fm === 'mutual') mutualN += 1;
-            else if (fm === 'dominant') dominantN += 1;
-            else if (fm === 'serviced') servicedN += 1;
+            getEntryModes(en).forEach((fm) => {
+              if (fm === 'solo') soloN += 1;
+              else if (fm === 'mutual') mutualN += 1;
+              else if (fm === 'dominant') dominantN += 1;
+              else if (fm === 'serviced') servicedN += 1;
+            });
           });
         });
 
@@ -13906,8 +14882,7 @@
             const flEntries = getFlightEntries(rec);
             const flTxt = flEntries.length
               ? flEntries.map((en) => {
-                  const inf = flightModeInfo(en.mode);
-                  return `${en.slot ? en.slot + '·' : ''}${inf ? inf.label : '释放'}${en.details?.length ? '[' + en.details.join('·') + ']' : ''}${en.feeling ? '(' + en.feeling + ')' : ''}`;
+                  return `${en.slot ? en.slot + '·' : ''}${formatEntryModesLabel(en, '+')}${en.details?.length ? '[' + en.details.join('·') + ']' : ''}${en.feeling ? '(' + en.feeling + ')' : ''}`;
                 }).join('；')
               : '无';
             rows.push(['释放', flTxt]);
@@ -15033,6 +16008,642 @@
         return attrs;
       }
 
+      // =========================================================================
+      // v1.4.1 视觉洞见核心 3：24 小时作息弧带图（连续跨零点纵轴 18:00 → 次日 16:00）
+      // =========================================================================
+      function timeStrToBandOffset(hhmm, isWake = false) {
+        if (!/^\d{2}:\d{2}$/.test(hhmm || '')) return null;
+        const [hh, mm] = hhmm.split(':').map(Number);
+        let m = hh * 60 + mm;
+        if (!isWake && hh >= 18) return m - 1080;
+        if (!isWake && hh < 16) return (m + 1440) - 1080;
+        if (isWake && hh >= 18) return m - 1080;
+        return (m + 1440) - 1080;
+      }
+
+      function bandOffsetToHHMM(offMin) {
+        const total = ((Math.round(offMin) + 1080) % 1440 + 1440) % 1440;
+        const hh = Math.floor(total / 60);
+        const mm = total % 60;
+        return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+      }
+
+      function resolveSleepBandEntry(dk, rec) {
+        if (!rec || rec.deleted || !rec.sleep) return null;
+        const bedRaw = rec.sleep.bedtime || '';
+        const wakeRaw = rec.sleep.wakeTime || '';
+        const hrs = rec.sleep.hours !== null && rec.sleep.hours !== undefined ? Number(rec.sleep.hours) : null;
+        const bucketMid = {
+          '22点前': '21:30', '22~23点': '22:30', '23~0点': '23:30',
+          '0~1点': '00:30', '1~2点': '01:30', '2~3点': '02:30', '3~4点': '03:30', '4点后': '04:30'
+        };
+        const isExactBed = /^\d{2}:\d{2}$/.test(bedRaw);
+        const isExactWake = /^\d{2}:\d{2}$/.test(wakeRaw);
+
+        let bedOff = isExactBed ? timeStrToBandOffset(bedRaw, false) : (bucketMid[bedRaw] ? timeStrToBandOffset(bucketMid[bedRaw], false) : null);
+        let wakeOff = isExactWake ? timeStrToBandOffset(wakeRaw, true) : null;
+
+        if (bedOff !== null && wakeOff !== null) {
+          if (wakeOff <= bedOff) wakeOff += 1440;
+          const durMin = wakeOff - bedOff;
+          if (durMin < 30 || durMin > 960) return null;
+          return {
+            dk, bedOff, wakeOff,
+            bedLabel: isExactBed ? bedRaw : `${bedRaw}(约${bucketMid[bedRaw]})`,
+            wakeLabel: wakeRaw,
+            hours: hrs !== null ? hrs : Math.round((durMin / 60) * 10) / 10,
+            exact: isExactBed && isExactWake,
+            wakeFeel: rec.sleep.wake || ''
+          };
+        }
+        if (bedOff !== null && hrs !== null) {
+          wakeOff = bedOff + Math.round(hrs * 60);
+          return {
+            dk, bedOff, wakeOff,
+            bedLabel: isExactBed ? bedRaw : `${bedRaw}(约${bucketMid[bedRaw]})`,
+            wakeLabel: `约 ${bandOffsetToHHMM(wakeOff)}`,
+            hours: hrs,
+            exact: false,
+            wakeFeel: rec.sleep.wake || ''
+          };
+        }
+        if (wakeOff !== null && hrs !== null) {
+          bedOff = wakeOff - Math.round(hrs * 60);
+          return {
+            dk, bedOff, wakeOff,
+            bedLabel: `约 ${bandOffsetToHHMM(bedOff)}`,
+            wakeLabel: wakeRaw,
+            hours: hrs,
+            exact: false,
+            wakeFeel: rec.sleep.wake || ''
+          };
+        }
+        return null;
+      }
+
+      function renderSleepBandChart(a) {
+        const card = document.getElementById('sleep-band-card');
+        if (!card) return;
+        const dates = a.all.length > 45 ? a.all.slice(-45) : a.all;
+        const rows = dates.map((dk) => ({ dk, item: resolveSleepBandEntry(dk, state.records[dk]) }));
+        const valid = rows.filter((x) => x.item !== null).map((x) => x.item);
+
+        if (valid.length < 2) {
+          card.classList.add('hidden');
+          return;
+        }
+        card.classList.remove('hidden');
+
+        const avgBed = valid.reduce((s, x) => s + x.bedOff, 0) / valid.length;
+        const avgWake = valid.reduce((s, x) => s + x.wakeOff, 0) / valid.length;
+        const bedVar = valid.reduce((s, x) => s + Math.pow(x.bedOff - avgBed, 2), 0) / valid.length;
+        const bedStdMin = Math.round(Math.sqrt(bedVar));
+        const exactN = valid.filter((x) => x.exact).length;
+
+        const metaEl = document.getElementById('sleep-band-meta');
+        if (metaEl) metaEl.textContent = `${valid.length} 晚有效（精确 ${exactN} 晚）· 点击胶囊看当日`;
+
+        const statsEl = document.getElementById('sleep-band-stats');
+        if (statsEl) {
+          const stdCls = bedStdMin <= 35 ? 'good' : (bedStdMin >= 70 ? 'warn' : '');
+          statsEl.innerHTML = `
+            <span class="sleep-band-stat">均入睡 <strong>${bandOffsetToHHMM(avgBed)}</strong></span>
+            <span class="sleep-band-stat">均醒来 <strong>${bandOffsetToHHMM(avgWake)}</strong></span>
+            <span class="sleep-band-stat ${stdCls}">作息波动 <strong>±${bedStdMin}m</strong></span>
+          `;
+        }
+
+        let minOff = 180; // 21:00
+        let maxOff = 1080; // 12:00
+        valid.forEach((x) => {
+          if (x.bedOff < minOff) minOff = Math.max(0, Math.floor((x.bedOff - 30) / 60) * 60);
+          if (x.wakeOff > maxOff) maxOff = Math.min(1320, Math.ceil((x.wakeOff + 30) / 60) * 60);
+        });
+        if (maxOff - minOff < 480) maxOff = minOff + 480;
+
+        const scroll = document.getElementById('sleep-band-scroll');
+        const shell = document.getElementById('sleep-band-shell');
+        const tip = document.getElementById('sleep-band-tooltip');
+        const n = rows.length;
+        const isNarrow = window.innerWidth < 540;
+        const availW = Math.max(300, (scroll.clientWidth || 620) - 8);
+        const stepX = n <= 14 ? Math.max(isNarrow ? 22 : 34, Math.floor((availW - 58) / Math.max(1, n))) : Math.max(18, Math.floor((availW - 58) / n));
+        const pL = 42, pR = 14, pT = 14, pB = 26;
+        const H = 204;
+        const ch = H - pT - pB;
+        const W = Math.max(availW, pL + pR + n * stepX);
+        const mapY = (off) => pT + ((off - minOff) / (maxOff - minOff)) * ch;
+
+        const idealTop = Math.max(minOff, 330);
+        const idealBot = Math.min(maxOff, 330 + Math.round(getTargetSleep() * 60));
+        let idealBandSvg = '';
+        if (idealBot > idealTop) {
+          const iy1 = mapY(idealTop), iy2 = mapY(idealBot);
+          idealBandSvg = `<rect x="${pL}" y="${iy1.toFixed(1)}" width="${(W - pL - pR).toFixed(1)}" height="${(iy2 - iy1).toFixed(1)}" rx="6" fill="var(--good-ink)" fill-opacity="0.08" stroke="var(--good-border)" stroke-dasharray="3 3" stroke-width="0.9"/>`;
+        }
+
+        let gridSvg = '';
+        for (let off = Math.ceil(minOff / 120) * 120; off <= maxOff; off += 120) {
+          const y = mapY(off);
+          const isMid = off === 360;
+          gridSvg += `<line x1="${pL}" y1="${y.toFixed(1)}" x2="${W - pR}" y2="${y.toFixed(1)}" stroke="${isMid ? 'var(--border-strong)' : 'var(--border)'}" stroke-dasharray="${isMid ? '4 3' : '2 3'}" stroke-width="${isMid ? '1.1' : '0.8'}"/>`;
+          gridSvg += `<text x="${pL - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" font-weight="${isMid ? '700' : '500'}" fill="${isMid ? 'var(--ink)' : 'var(--muted)'}">${bandOffsetToHHMM(off)}</text>`;
+        }
+
+        const capW = Math.min(14, Math.max(7, Math.round(stepX * 0.42)));
+        const tSleep = getTargetSleep();
+        let barsSvg = '';
+        let xLblSvg = '';
+        let hitSvg = '';
+        const lblEvery = n <= 10 ? 1 : (n <= 20 ? 2 : 5);
+
+        rows.forEach((row, idx) => {
+          const cx = pL + idx * stepX + stepX / 2;
+          if (idx % lblEvery === 0 || idx === n - 1) {
+            xLblSvg += `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${row.dk.slice(5)}</text>`;
+          }
+          if (row.item) {
+            const it = row.item;
+            const y1 = Math.max(pT, mapY(it.bedOff));
+            const y2 = Math.min(pT + ch, mapY(it.wakeOff));
+            const bh = Math.max(6, y2 - y1);
+            const meet = it.hours >= tSleep;
+            const fill = it.exact
+              ? (meet ? 'var(--accent)' : 'var(--bad-ink)')
+              : (meet ? 'var(--chart-bar)' : 'var(--bad-border)');
+            const strokeAttr = it.exact ? '' : ` stroke="${meet ? 'var(--accent-mid)' : 'var(--bad-ink)'}" stroke-dasharray="2.5 2" stroke-width="1.1"`;
+            barsSvg += `<rect x="${(cx - capW / 2).toFixed(1)}" y="${y1.toFixed(1)}" width="${capW}" height="${bh.toFixed(1)}" rx="${(capW / 2).toFixed(1)}" fill="${fill}" fill-opacity="${it.exact ? '0.92' : '0.78'}"${strokeAttr}/>`;
+          } else {
+            barsSvg += `<circle cx="${cx.toFixed(1)}" cy="${(pT + ch - 4).toFixed(1)}" r="1.5" fill="var(--border-strong)" opacity="0.5"/>`;
+          }
+          hitSvg += `<rect class="sband-hit" data-idx="${idx}" x="${(pL + idx * stepX).toFixed(1)}" y="${pT}" width="${stepX}" height="${ch + 16}" fill="transparent" style="cursor:pointer;"/>`;
+        });
+
+        scroll.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;">
+          ${idealBandSvg}${gridSvg}${barsSvg}${xLblSvg}${hitSvg}
+        </svg>`;
+        if (W > availW) scroll.scrollLeft = W - availW;
+
+        const showBandTip = (idx, clientX, clientY) => {
+          const row = rows[idx];
+          if (!row || !tip || !shell) return;
+          const it = row.item;
+          if (!it) {
+            tip.innerHTML = `<div style="font-weight:700;">${row.dk} (${wkStr(row.dk)})</div><div class="meta">当日未记录入睡/醒来时间</div>`;
+          } else {
+            tip.innerHTML = `
+              <div style="font-weight:700;margin-bottom:3px;">${row.dk} (${wkStr(row.dk)})</div>
+              <div>时段：<strong>${escHtml(it.bedLabel)} → ${escHtml(it.wakeLabel)}</strong></div>
+              <div>时长：<strong>${Number(it.hours).toFixed(1)}h</strong>${it.wakeFeel ? ' · ' + escHtml(it.wakeFeel) : ''}</div>
+              <div class="meta" style="margin-top:2px;">${it.exact ? '精确双时刻记录' : '按时段/时长推算'} · 点按查看全天</div>
+            `;
+          }
+          tip.classList.remove('hidden');
+          const sr = shell.getBoundingClientRect();
+          const left = Math.max(8, Math.min(sr.width - 230, clientX - sr.left - 90));
+          const top = Math.max(6, Math.min(sr.height - 96, clientY - sr.top - 86));
+          tip.style.left = `${left}px`;
+          tip.style.top = `${top}px`;
+        };
+
+        scroll.querySelectorAll('.sband-hit').forEach((el) => {
+          const idx = Number(el.dataset.idx);
+          el.addEventListener('mouseenter', (ev) => showBandTip(idx, ev.clientX, ev.clientY));
+          el.addEventListener('mousemove', (ev) => showBandTip(idx, ev.clientX, ev.clientY));
+          el.addEventListener('click', () => {
+            if (tip) tip.classList.add('hidden');
+            openDayDetailSheet(rows[idx].dk, false);
+          });
+        });
+        scroll.onmouseleave = () => { if (tip) tip.classList.add('hidden'); };
+      }
+
+      // =========================================================================
+      // v1.4.2 核心 1：一键情境胶囊（零覆盖已手填项 + 整包压入全局撤回栈）
+      // =========================================================================
+      function populateRoutineFormSelects() {
+        const meals = state.settings.tags?.meals || [];
+        const exs = state.settings.tags?.exercise || [];
+        const fillSel = (id, placeholder, arr) => {
+          const sel = document.getElementById(id);
+          if (!sel) return;
+          sel.innerHTML = `<option value="">${placeholder}</option>` + arr.map((x) => `<option value="${escHtml(x)}">${escHtml(x)}</option>`).join('');
+        };
+        fillSel('rt-lunch', '午饭不预设', meals);
+        fillSel('rt-dinner', '晚饭不预设', meals);
+        fillSel('rt-ex', '运动不预设', exs);
+      }
+
+      function applyRoutineToDate(rt) {
+        if (!rt) return;
+        if (isDemoSandbox()) return toast('演示沙盒仅作只读试看');
+        const dk = ui.date;
+        if (dk > todayKey()) return toast('不能对未来日期套用情境');
+        const curRec = getRec(dk);
+        const applied = [];
+        const skipped = [];
+
+        // 预先检查哪些字段可填（绝不覆盖当日已手填项）
+        const willLunch = Boolean(rt.lunchCat && !(curRec.food?.lunch?.cats || []).length);
+        const willDinner = Boolean(rt.dinnerCat && !(curRec.food?.dinner?.cats || []).length);
+        const willProtein = Boolean(rt.protein && !curRec.food?.protein);
+        const willVeg = Boolean(rt.veg && !curRec.food?.veg);
+        const willWater = Boolean(Number(rt.waterMl) >= 50 && !(curRec.drinks?.items || []).length);
+        const willEx = Boolean(rt.exType && !(curRec.exercise?.types || []).length);
+
+        if (rt.lunchCat && !willLunch) skipped.push('午饭');
+        if (rt.dinnerCat && !willDinner) skipped.push('晚饭');
+        if (rt.waterMl >= 50 && !willWater) skipped.push('饮水');
+        if (rt.exType && !willEx) skipped.push('运动');
+
+        if (!willLunch && !willDinner && !willProtein && !willVeg && !willWater && !willEx) {
+          toast('今日对应模块均已填写，未做任何覆盖');
+          return;
+        }
+
+        pushUndoSnapshot(`套用情境：${rt.name}`);
+        const nowTs = Date.now();
+        const r = getRec(dk);
+        if (r.deleted) { delete r.deleted; r.deletedAt = 0; }
+        if (!r.modUpdatedAt) r.modUpdatedAt = emptyModTimestamps();
+
+        if (willLunch || willDinner || willProtein || willVeg) {
+          if (willLunch) { r.food.lunch.cats = [rt.lunchCat]; applied.push(`午饭:${rt.lunchCat}`); }
+          if (willDinner) { r.food.dinner.cats = [rt.dinnerCat]; applied.push(`晚饭:${rt.dinnerCat}`); }
+          if (willProtein) { r.food.protein = rt.protein; }
+          if (willVeg) { r.food.veg = rt.veg; }
+          r.modUpdatedAt.food = nowTs;
+        }
+        if (willWater) {
+          const ml = sanitizeDrinkMl(rt.waterMl, 500);
+          r.drinks.items.push({
+            id: `d_rt_${nowTs}_${Math.random().toString(36).slice(2, 5)}`,
+            name: '白水', cat: '白水', ml, sugar: '', caf: false, timeSlot: '', createdAt: nowTs, updatedAt: nowTs
+          });
+          r.modUpdatedAt.drinks = nowTs;
+          applied.push(`白水 ${ml}ml`);
+        }
+        if (willEx) {
+          r.exercise.types = [rt.exType];
+          if (rt.exType !== '没动') {
+            if (rt.exDur) r.exercise.duration = rt.exDur;
+            if (rt.exEff) r.exercise.effort = rt.exEff;
+          }
+          r.modUpdatedAt.exercise = nowTs;
+          applied.push(`运动:${rt.exType}`);
+        }
+        r.updatedAt = nowTs;
+        state.records[dk] = r;
+        const ok = saveState();
+        updateUndoButtonUI(true);
+        document.getElementById('routine-sheet-mask').classList.add('hidden');
+        syncSheetDepthState();
+        triggerHaptic();
+        renderToday();
+        if (ok) {
+          const skipNote = skipped.length ? `（已保留你手填的${skipped.join('/')}）` : '';
+          toast(`已套用「${rt.name}」：${applied.slice(0, 3).join(' · ')}${skipNote}`, {
+            actionLabel: '撤回',
+            duration: 3600,
+            onAction: () => performUndo()
+          });
+        }
+      }
+
+      function renderRoutineSheet() {
+        const listEl = document.getElementById('routine-list');
+        const formEl = document.getElementById('routine-add-form');
+        const togBtn = document.getElementById('btn-routine-edit-toggle');
+        if (!listEl) return;
+        if (formEl) formEl.classList.toggle('hidden', !ui.routineEditOpen);
+        if (togBtn) togBtn.textContent = ui.routineEditOpen ? '收起表单' : '+ 新增/管理';
+        if (ui.routineEditOpen) populateRoutineFormSelects();
+
+        const list = state.settings.routines || [];
+        listEl.innerHTML = '';
+        if (!list.length) {
+          listEl.innerHTML = '<div class="empty-state" style="padding:18px;"><div class="meta">暂无情境骨架，点右上角「+ 新增/管理」创建你的日常模板。</div></div>';
+          return;
+        }
+        list.forEach((rt) => {
+          const card = document.createElement('div');
+          card.className = 'routine-card';
+          const tags = [];
+          if (rt.lunchCat) tags.push(`午：${rt.lunchCat}`);
+          if (rt.dinnerCat) tags.push(`晚：${rt.dinnerCat}`);
+          if (rt.exType) tags.push(`动：${rt.exType}${rt.exDur ? ' ' + rt.exDur : ''}`);
+          if (Number(rt.waterMl) >= 50) tags.push(`水：${rt.waterMl}ml`);
+          if (rt.protein) tags.push(`蛋白：${rt.protein}`);
+          if (rt.veg) tags.push(`蔬菜：${rt.veg}`);
+
+          card.innerHTML = `
+            <div class="routine-card-head">
+              <strong style="font-size:13.5px;">${escHtml(rt.name)}</strong>
+              <div style="display:flex;align-items:center;gap:6px;">
+                ${ui.routineEditOpen ? `<button type="button" class="btn btn-sm btn-rt-del" style="min-height:26px;padding:2px 8px;font-size:11px;">删除</button>` : ''}
+                <button type="button" class="btn btn-primary btn-sm btn-rt-apply" style="min-height:28px;padding:3px 11px;font-size:12px;">一键套用</button>
+              </div>
+            </div>
+            <div class="routine-tags">${tags.length ? tags.map((t) => `<span class="routine-tag">${escHtml(t)}</span>`).join('') : '<span class="meta">空骨架</span>'}</div>
+          `;
+          card.querySelector('.btn-rt-apply').addEventListener('click', () => applyRoutineToDate(rt));
+          const delBtn = card.querySelector('.btn-rt-del');
+          if (delBtn) {
+            delBtn.addEventListener('click', () => {
+              state.settings.routines = (state.settings.routines || []).filter((x) => x.id !== rt.id);
+              touchSettings();
+              renderRoutineSheet();
+              toast(`已删除情境「${rt.name}」`);
+            });
+          }
+          listEl.appendChild(card);
+        });
+      }
+
+      // =========================================================================
+      // v1.4.2 核心 2：满血黄金样本库（Golden Days Vault + DNA 提炼 + 对照今天）
+      // =========================================================================
+      function openGoldenCompareSheet(goldenDk) {
+        const gRec = state.records[goldenDk];
+        const tDk = todayKey();
+        const tRec = getRec(tDk);
+        if (!gRec) return;
+
+        document.getElementById('btn-detail-back').classList.add('hidden');
+        const editBtn = document.getElementById('btn-detail-edit-day');
+        editBtn.classList.remove('hidden');
+        editBtn.dataset.dk = goldenDk;
+
+        document.getElementById('detail-sheet-title').textContent = `满血对照：${goldenDk.slice(5)} vs 今天`;
+        document.getElementById('detail-sheet-sub').textContent = `把你的「5/5 满血巅峰」标本与今天逐项比对，一眼找出差异`;
+
+        const summarizeRecCol = (rec, dk, isGolden) => {
+          const s = rec?.sleep || {};
+          const f = rec?.food || {};
+          const dItems = rec?.drinks?.items || [];
+          const ex = rec?.exercise || {};
+          const st = rec?.status || {};
+          const prevRec = state.records[addDays(dk, -1)];
+          const prevEx = prevRec && !prevRec.deleted && (prevRec.exercise?.types || []).some((x) => x !== '没动');
+          const lateCaf = hasConfirmedLateCaf(rec);
+          const ml = totalMl(dItems);
+          return `
+            <div class="compare-day-col ${isGolden ? 'is-exp' : ''}">
+              <div style="font-weight:800;font-size:12.5px;color:${isGolden ? 'var(--good-ink)' : 'var(--ink)'};">${isGolden ? '满血标本 ' : '今天 '}${dk.slice(5)}</div>
+              <div><span class="meta">睡眠：</span><strong>${s.hours !== null && s.hours !== undefined ? Number(s.hours).toFixed(1) + 'h' : '未记'}</strong>${s.bedtime ? ' · ' + escHtml(s.bedtime) : ''}</div>
+              <div><span class="meta">醒来：</span>${escHtml(s.wake || '未记')}</div>
+              <div><span class="meta">饮液：</span>${ml > 0 ? ml + 'ml' : '未记'}${lateCaf ? ' · <span style="color:var(--bad-ink);font-weight:700;">18点后提神</span>' : (dItems.length ? ' · 无晚间提神' : '')}</div>
+              <div><span class="meta">运动：</span>${(ex.types || []).length ? escHtml(ex.types.join('+')) : '未记'}${prevEx ? ' (前日动过)' : ''}</div>
+              <div><span class="meta">晚饭：</span>${(f.dinner?.cats || []).length ? escHtml(f.dinner.cats.join('+')) + (f.dinner.lateDinner ? ' [晚食]' : '') : '未记'}</div>
+              <div><span class="meta">状态：</span><strong>${escHtml(st.tier || '未记')}</strong>${(st.goodTags || []).length ? ' · ' + escHtml(st.goodTags.slice(0, 2).join('、')) : ''}</div>
+            </div>
+          `;
+        };
+
+        // 提炼关键差异提示
+        const diffs = [];
+        const gH = gRec.sleep?.hours !== null ? Number(gRec.sleep.hours) : null;
+        const tH = tRec.sleep?.hours !== null ? Number(tRec.sleep.hours) : null;
+        if (gH !== null && tH !== null && Math.abs(gH - tH) >= 0.5) {
+          diffs.push(`睡眠时长差 ${(tH - gH >= 0 ? '+' : '')}${(tH - gH).toFixed(1)}h（标本 ${gH.toFixed(1)}h vs 今天 ${tH.toFixed(1)}h）`);
+        }
+        if (!hasConfirmedLateCaf(gRec) && hasConfirmedLateCaf(tRec)) {
+          diffs.push('满血那天 18:00 后无提神饮品，今天已有晚间提神');
+        }
+        const gHasEx = (gRec.exercise?.types || []).some((x) => x !== '没动');
+        const tHasEx = (tRec.exercise?.types || []).some((x) => x !== '没动');
+        if (gHasEx && !tHasEx) diffs.push(`满血那天有运动（${gRec.exercise.types.join('+')}），今天尚未运动`);
+        if (!gRec.food?.dinner?.lateDinner && tRec.food?.dinner?.lateDinner) diffs.push('今天晚饭偏晚，满血那天没有晚食');
+
+        const body = document.getElementById('detail-sheet-body');
+        body.innerHTML = `
+          <div class="compare-2day-grid">
+            ${summarizeRecCol(gRec, goldenDk, true)}
+            ${summarizeRecCol(tRec, tDk, false)}
+          </div>
+          <div class="sub-box" style="margin-top:0;font-size:12px;line-height:1.55;">
+            <strong style="display:block;margin-bottom:4px;">关键差异速览</strong>
+            ${diffs.length ? diffs.map((d) => `<div>• ${escHtml(d)}</div>`).join('') : '<div class="meta">今天整体节律和你的满血样本非常接近，保持当下节奏即可。</div>'}
+          </div>
+        `;
+        openOverlaySheet('detail-sheet-mask', 'sheet-golden-cmp');
+      }
+
+      function renderGoldenDaysVault() {
+        const metaEl = document.getElementById('golden-days-meta');
+        const dnaWrap = document.getElementById('golden-dna-wrap');
+        const stripEl = document.getElementById('golden-days-strip');
+        if (!metaEl || !dnaWrap || !stripEl) return;
+
+        const curToday = todayKey();
+        const goldens = Object.keys(state.records || {})
+          .filter((dk) => dk <= curToday && !state.records[dk]?.deleted && state.records[dk]?.status?.tier === '满血巅峰')
+          .sort((a, b) => b.localeCompare(a))
+          .map((dk) => ({ dk, rec: state.records[dk] }));
+
+        metaEl.textContent = goldens.length ? `累计 ${goldens.length} 次满血 · 点击标本对照今天` : '等待首次 5/5 满血记录';
+        dnaWrap.innerHTML = '';
+        stripEl.innerHTML = '';
+
+        if (!goldens.length) {
+          dnaWrap.innerHTML = '<div class="empty-state" style="padding:18px;"><div class="meta">当你某天记下「5/5 满血巅峰」时，系统会自动把那一天收入黄金标本夹，攒满 3 天即可提炼你的专属满血 DNA。</div></div>';
+          return;
+        }
+
+        if (goldens.length < 3) {
+          dnaWrap.innerHTML = `<div class="sub-box" style="margin-top:0;margin-bottom:9px;font-size:12px;color:var(--muted);">已收集 <strong style="color:var(--good-ink);">${goldens.length}/3</strong> 次满血样本 · 攒满 3 次自动提炼你的专属满血 DNA（下方标本已可点选对照今天）</div>`;
+        } else {
+          const tSleep = getTargetSleep();
+          let sSum = 0, sN = 0, sHit = 0, earlyBed = 0, bedN = 0, exHit = 0, noLateCaf = 0, drN = 0;
+          goldens.forEach(({ dk, rec }) => {
+            if (rec.sleep?.hours !== null && rec.sleep?.hours !== undefined) {
+              const h = Number(rec.sleep.hours);
+              sSum += h; sN++;
+              if (h >= tSleep) sHit++;
+            }
+            const bt = rec.sleep?.bedtime || '';
+            if (bt) {
+              bedN++;
+              const off = /^\d{2}:\d{2}$/.test(bt) ? timeStrToBandOffset(bt, false) : ({ '22点前': 210, '22~23点': 270, '23~0点': 330 }[bt] ?? 420);
+              if (off !== null && off <= 360) earlyBed++; // <= 00:00
+            }
+            const prev = state.records[addDays(dk, -1)];
+            const actToday = (rec.exercise?.types || []).some((x) => x !== '没动');
+            const actPrev = prev && !prev.deleted && (prev.exercise?.types || []).some((x) => x !== '没动');
+            if (actToday || actPrev) exHit++;
+            if ((rec.drinks?.items || []).length > 0) {
+              drN++;
+              if (!hasConfirmedLateCaf(rec)) noLateCaf++;
+            }
+          });
+          const dnaPills = [];
+          if (sN) dnaPills.push(`均睡 ${(sSum / sN).toFixed(1)}h · 达标 ${Math.round((sHit / sN) * 100)}%`);
+          if (bedN) dnaPills.push(`${Math.round((earlyBed / bedN) * 100)}% 零点前入睡`);
+          dnaPills.push(`${Math.round((exHit / goldens.length) * 100)}% 当日或前日有运动`);
+          if (drN) dnaPills.push(`${Math.round((noLateCaf / drN) * 100)}% 18点后无提神`);
+
+          dnaWrap.innerHTML = `
+            <div class="golden-dna-box">
+              <div style="font-size:12px;font-weight:800;color:var(--good-ink);">你的专属满血 DNA（基于 ${goldens.length} 个 5/5 巅峰样本提炼）</div>
+              <div class="golden-dna-pills">${dnaPills.map((p) => `<span class="golden-dna-pill">${escHtml(p)}</span>`).join('')}</div>
+            </div>
+          `;
+        }
+
+        goldens.slice(0, 12).forEach(({ dk, rec }) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'golden-card';
+          const slStr = rec.sleep?.hours !== null ? `${Number(rec.sleep.hours).toFixed(1)}h${rec.sleep.bedtime ? ' · ' + rec.sleep.bedtime : ''}` : (rec.sleep?.bedtime || '睡眠未记');
+          const exAct = (rec.exercise?.types || []).filter((x) => x !== '没动');
+          const exStr = exAct.length ? `运动 ${exAct.join('+')}` : '轻休整';
+          const tags = (rec.status?.goodTags || []).slice(0, 2).join(' · ') || '状态拉满';
+          card.innerHTML = `
+            <div>
+              <div class="golden-card-date"><span>${dk.slice(5)} ${wkStr(dk)}</span><span>5/5</span></div>
+              <div class="golden-card-line" style="margin-top:4px;">睡 ${escHtml(slStr)}</div>
+              <div class="golden-card-line">${escHtml(exStr)}</div>
+              <div class="golden-card-line meta">${escHtml(tags)}</div>
+            </div>
+            <div class="golden-card-cta">对照今天哪里不一样 →</div>
+          `;
+          card.addEventListener('click', () => {
+            triggerHaptic();
+            openGoldenCompareSheet(dk);
+          });
+          stripEl.appendChild(card);
+        });
+      }
+
+      // =========================================================================
+      // v1.4.2 核心 3：全年身体年轮热力墙（365 天 4 图层矩阵 · 纯 SVG 零重排）
+      // =========================================================================
+      function renderAnnualMatrix() {
+        const scrollEl = document.getElementById('annual-matrix-scroll');
+        const footEl = document.getElementById('annual-matrix-foot');
+        if (!scrollEl || !footEl) return;
+
+        if (stealthMode && ui.matrixLayer === 'flight') ui.matrixLayer = 'status';
+        const layer = ui.matrixLayer || 'sleep';
+        document.querySelectorAll('#matrix-layer-seg button').forEach((b) => {
+          b.classList.toggle('active', b.dataset.mlayer === layer);
+        });
+        const matFlBtn = document.getElementById('btn-matrix-flight');
+        if (matFlBtn) matFlBtn.classList.toggle('hidden', stealthMode);
+
+        const endDk = todayKey();
+        const endDate = parseDate(endDk);
+        const startRaw = addDays(endDk, -364);
+        // 对齐到起始周的周一，使每列整齐为 周一(0) ~ 周日(6)
+        const sObj = parseDate(startRaw);
+        const sDow = (sObj.getDay() + 6) % 7;
+        const gridStart = addDays(startRaw, -sDow);
+
+        const tSleep = getTargetSleep();
+        const cell = 10, gap = 3, step = cell + gap;
+        const pL = 22, pT = 16, pR = 8, pB = 6;
+
+        const cells = [];
+        const monthMarks = [];
+        let curDk = gridStart;
+        let col = 0;
+        let lastMonth = -1;
+        let activeCount = 0;
+
+        while (curDk <= endDk) {
+          const dObj = parseDate(curDk);
+          const row = (dObj.getDay() + 6) % 7;
+          if (row === 0 && dObj.getMonth() !== lastMonth && curDk >= startRaw) {
+            lastMonth = dObj.getMonth();
+            monthMarks.push({ col, label: `${lastMonth + 1}月` });
+          }
+
+          let level = 0;
+          let tipText = `${curDk}`;
+          const rec = state.records[curDk];
+          if (rec && !rec.deleted && curDk >= startRaw) {
+            if (layer === 'sleep') {
+              if (rec.sleep?.hours !== null && rec.sleep?.hours !== undefined) {
+                const h = Number(rec.sleep.hours);
+                activeCount++;
+                level = h >= tSleep + 0.5 ? 4 : (h >= tSleep ? 3 : (h >= tSleep - 1 ? 2 : 1));
+                tipText = `${curDk} · 睡眠 ${h.toFixed(1)}h`;
+              }
+            } else if (layer === 'exercise') {
+              const hasAct = (rec.exercise?.types || []).some((t) => t !== '没动');
+              if (hasAct) {
+                activeCount++;
+                const effV = valOf(EX_EFFORTS, rec.exercise.effort) || 2;
+                level = Math.max(1, Math.min(4, effV));
+                tipText = `${curDk} · ${rec.exercise.types.join('+')}`;
+              } else if ((rec.exercise?.types || []).includes('没动')) {
+                level = 0;
+              }
+            } else if (layer === 'status') {
+              const sv = valOf(STATUS_TIERS, rec.status?.tier);
+              if (sv !== null) {
+                activeCount++;
+                level = sv >= 5 ? 4 : (sv === 4 ? 3 : (sv === 3 ? 2 : 1));
+                tipText = `${curDk} · ${sv}/5 ${rec.status.tier}`;
+              }
+            } else if (layer === 'flight' && !stealthMode) {
+              const cnt = getFlightEntries(rec).length;
+              if (cnt > 0) {
+                activeCount++;
+                level = cnt >= 2 ? 4 : 2;
+                tipText = `${curDk} · 释放 ${cnt} 笔`;
+              }
+            }
+          }
+          cells.push({ dk: curDk, col, row, level, inRange: curDk >= startRaw, tipText });
+          curDk = addDays(curDk, 1);
+          if (row === 6) col++;
+        }
+
+        const totalCols = col + 1;
+        const W = pL + totalCols * step + pR;
+        const H = pT + 7 * step + pB;
+
+        const pal = layer === 'flight'
+          ? ['var(--tile-track)', 'color-mix(in srgb, var(--flight-border) 55%, var(--bg))', 'var(--flight-border)', 'var(--flight-line-b)', 'var(--flight-active-bg)']
+          : (layer === 'status'
+            ? ['var(--tile-track)', 'var(--bad-border)', 'var(--accent-soft-border)', 'var(--good-border)', 'var(--good-ink)']
+            : ['var(--tile-track)', 'color-mix(in srgb, var(--accent-mid) 26%, var(--bg))', 'color-mix(in srgb, var(--accent-mid) 52%, var(--bg))', 'var(--accent-mid)', 'var(--accent)']);
+
+        const wkLbls = [
+          { r: 0, t: '一' }, { r: 2, t: '三' }, { r: 4, t: '五' }, { r: 6, t: '日' }
+        ].map((w) => `<text x="${pL - 6}" y="${(pT + w.r * step + 8.5).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--muted)">${w.t}</text>`).join('');
+
+        const mLbls = monthMarks.map((m) => `<text x="${(pL + m.col * step).toFixed(1)}" y="11" font-size="9.5" fill="var(--muted)">${m.label}</text>`).join('');
+
+        const rectsSvg = cells.map((c) => {
+          if (!c.inRange) return '';
+          const x = pL + c.col * step;
+          const y = pT + c.row * step;
+          return `<rect class="mat-cell" data-dk="${c.dk}" x="${x}" y="${y}" width="${cell}" height="${cell}" rx="2.6" fill="${pal[c.level]}" style="cursor:pointer;"><title>${escHtml(c.tipText)}</title></rect>`;
+        }).join('');
+
+        scrollEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;">${wkLbls}${mLbls}${rectsSvg}</svg>`;
+        scrollEl.scrollLeft = Math.max(0, W - (scrollEl.clientWidth || 320));
+
+        scrollEl.querySelectorAll('.mat-cell').forEach((el) => {
+          el.addEventListener('click', () => {
+            const dk = el.dataset.dk;
+            if (dk) openDayDetailSheet(dk, false);
+          });
+        });
+
+        const layerTitle = { sleep: '睡眠已记', exercise: '运动打卡', status: '状态已记', flight: '释放记录' }[layer] || '记录';
+        footEl.innerHTML = `
+          <span>近 365 天${layerTitle} <strong>${activeCount}</strong> 天 · 点任意圆点看当日</span>
+          <span class="matrix-scale">
+            <span>少</span>
+            ${pal.map((c) => `<span class="matrix-sw" style="background:${c};"></span>`).join('')}
+            <span>多</span>
+          </span>
+        `;
+      }
+
       function renderReview() {
         document.querySelectorAll('#rev-presets button').forEach((b) => b.classList.toggle('active', b.dataset.preset === ui.revPreset));
         document.getElementById('rev-start').value = ui.revStart;
@@ -15121,11 +16732,18 @@
         // 2. 双轴复合趋势图
         renderDualChart(a);
 
+        // 2.2 24 小时作息弧带图
+        renderSleepBandChart(a);
+
         // 2.5 阶段对比镜（有特殊阶段时自动展示）
         renderPhaseMirror(a.all);
 
         // 3. 习惯对照 / 症状反查（支持局部刷新问号，绝不重画 KPI 与图表）
         const attrs = renderAttrSection(a) || [];
+
+        // 4.2 满血黄金样本库 & 4.5 全年身体年轮热力墙
+        renderGoldenDaysVault();
+        renderAnnualMatrix();
 
         // 4. 分段热力图（点击就地弹出单日快照抽屉，不打断浏览）
         document.getElementById('rev-dist-meta').textContent = a.span <= 14 ? `逐日卡片（${a.span} 天 · 点击看详情）` : `按月分组（${a.span} 天 · 点击看详情）`;
@@ -15831,7 +17449,7 @@
         // 底部角标
         ctx.fillStyle = C.muted;
         ctx.font = `600 14px ${fontBase}`;
-        const footTxt = `Generated locally by Loody v1.4.0 · ${todayKey()}`;
+        const footTxt = `Generated locally by Loody v1.4.2 · ${todayKey()}`;
         ctx.fillText(footTxt, (W - ctx.measureText(footTxt).width) / 2, totalH - 28);
 
         const fname = `loody-brief-${a.start.replace(/-/g, '')}-${a.end.replace(/-/g, '')}.png`;
@@ -16201,7 +17819,7 @@
         const fw = ws.length >= 2 ? ws[0] : null;
         const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
         const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasEffectiveLog(state.records[k])).length;
-        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.4.0';
+        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.4.2';
         document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
         document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
         const hubBkSub = document.getElementById('hub-backup-sub');
@@ -16673,7 +18291,7 @@
       function exportJsonBackup() {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.4.0-${todayKey().replace(/-/g, '')}.json`;
+        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.4.2-${todayKey().replace(/-/g, '')}.json`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         toast('已导出 JSON 备份');
       }
@@ -16794,6 +18412,12 @@
         document.getElementById('dock-ico-profile').innerHTML = ico('profile');
         mountCardHeroIcons();
         document.getElementById('ico-rev-chart').innerHTML = ico('review');
+        document.getElementById('ico-rev-sband').innerHTML = ico('sleep');
+        document.getElementById('ico-rev-golden').innerHTML = ico('sparkles');
+        document.getElementById('ico-rev-matrix').innerHTML = ico('all');
+        document.getElementById('ico-routine-btn').innerHTML = ico('sparkles', 'ico-xs');
+        document.getElementById('ico-sheet-routine').innerHTML = ico('sparkles');
+        document.getElementById('chev-battery').innerHTML = ico('chevDown', 'ico-sm');
         document.getElementById('ico-rev-attr').innerHTML = ico('sparkles');
         document.getElementById('ico-rev-phase').innerHTML = ico('flag');
         document.getElementById('btn-open-manual').innerHTML = `${ico('book', 'ico-xs')}<span>机体说明书</span>`;
@@ -17054,6 +18678,7 @@
           panel.addEventListener('touchcancel', () => endDrag(true), { passive: true });
         }
 
+        attachSheetDragDismiss('routine-sheet-mask', '.sheet-box', () => document.getElementById('routine-sheet-mask').classList.add('hidden'));
         attachSheetDragDismiss('phase-sheet-mask', '.sheet-box', () => { ui.phasePickerOpen = false; renderToday(); });
         attachSheetDragDismiss('quick-sync-mask', '.sheet-box', () => document.getElementById('quick-sync-mask').classList.add('hidden'));
         attachSheetDragDismiss('theme-sheet-mask', '.sheet-box', () => document.getElementById('theme-sheet-mask').classList.add('hidden'));
@@ -17435,7 +19060,7 @@
           tileGridEl.addEventListener('touchstart', (e) => {
             clearLpTimer(); lpActive = false; lpHoveredIdx = -1; lpTile = null; lpMod = '';
             if (!e.touches || e.touches.length !== 1 || ui.focusMod !== 'tiles') return;
-            if (e.target && e.target.closest('[data-quick-drink]')) return;
+            // v1.4.1 磁贴纯净无内嵌直点按钮
             const tile = e.target && e.target.closest('.bento-tile');
             if (!tile) return;
             const mk = tile.dataset.mod || '';
@@ -17700,6 +19325,84 @@
           bentoWrapEl.addEventListener('touchend', () => finishCardGesture(false), { passive: true });
           bentoWrapEl.addEventListener('touchcancel', () => finishCardGesture(true), { passive: true });
         }
+
+        const batToggleBtn = document.getElementById('btn-battery-toggle');
+        if (batToggleBtn) {
+          batToggleBtn.addEventListener('click', () => {
+            ui.batteryOpen = !ui.batteryOpen;
+            triggerDragHaptic();
+            renderTodayBattery(getRec(ui.date));
+          });
+        }
+        document.querySelectorAll('#overview-mode-seg button').forEach((b) => {
+          b.addEventListener('click', () => {
+            const nextM = b.dataset.ovmode;
+            if (!nextM || ui.overviewMode === nextM) return;
+            ui.overviewMode = nextM;
+            triggerDragHaptic();
+            renderToday({ skipDateBar: true });
+          });
+        });
+        // v1.4.2 一键情境胶囊事件绑定
+        const openRoutineBtn = document.getElementById('btn-routine-open');
+        if (openRoutineBtn) {
+          openRoutineBtn.addEventListener('click', () => {
+            ui.routineEditOpen = false;
+            renderRoutineSheet();
+            openOverlaySheet('routine-sheet-mask', 'sheet-routine');
+          });
+        }
+        document.getElementById('btn-routine-close').addEventListener('click', () => {
+          document.getElementById('routine-sheet-mask').classList.add('hidden');
+        });
+        document.getElementById('routine-sheet-mask').addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
+        });
+        document.getElementById('btn-routine-edit-toggle').addEventListener('click', () => {
+          ui.routineEditOpen = !ui.routineEditOpen;
+          renderRoutineSheet();
+        });
+        document.getElementById('btn-routine-reset-def').addEventListener('click', () => {
+          state.settings.routines = defaultSettings().routines.map((x) => Object.assign({}, x));
+          touchSettings();
+          ui.routineEditOpen = false;
+          renderRoutineSheet();
+          toast('已恢复默认 3 套情境骨架');
+        });
+        document.getElementById('btn-routine-save-new').addEventListener('click', () => {
+          const name = (document.getElementById('rt-name').value || '').trim();
+          if (!name) return toast('请填写情境名称');
+          const waterRaw = parseInt(document.getElementById('rt-water').value, 10);
+          const waterMl = Number.isFinite(waterRaw) && waterRaw >= 50 ? Math.min(2000, waterRaw) : 0;
+          const lunchCat = document.getElementById('rt-lunch').value || '';
+          const dinnerCat = document.getElementById('rt-dinner').value || '';
+          const exType = document.getElementById('rt-ex').value || '';
+          const protein = document.getElementById('rt-protein').value || '';
+          if (!lunchCat && !dinnerCat && !exType && !waterMl && !protein) return toast('请至少预设 1 项内容');
+          if (!Array.isArray(state.settings.routines)) state.settings.routines = [];
+          if (state.settings.routines.length >= 6) return toast('最多保存 6 套情境骨架');
+          state.settings.routines.push({
+            id: 'rt_' + Date.now().toString(36),
+            name, lunchCat, dinnerCat, exType, waterMl, protein, veg: ''
+          });
+          touchSettings();
+          document.getElementById('rt-name').value = '';
+          document.getElementById('rt-water').value = '';
+          ui.routineEditOpen = false;
+          renderRoutineSheet();
+          toast(`已新增情境「${name}」`);
+        });
+
+        // v1.4.2 全年年轮热力墙图层切换
+        document.querySelectorAll('#matrix-layer-seg button').forEach((b) => {
+          b.addEventListener('click', () => {
+            const nextL = b.dataset.mlayer;
+            if (!nextL || (stealthMode && nextL === 'flight')) return;
+            ui.matrixLayer = nextL;
+            triggerDragHaptic();
+            renderAnnualMatrix();
+          });
+        });
 
         document.getElementById('btn-focus-exit').addEventListener('click', () => setFocusModule('tiles'));
         document.getElementById('btn-card-prev').addEventListener('click', (e) => {
@@ -18049,7 +19752,7 @@
           const newId = `fl_${nowTs}_${Math.random().toString(36).slice(2, 5)}`;
           const ok = mutateRec(writeDk, (r) => {
             if (!Array.isArray(r.flight.entries)) r.flight = normalizeFlightObj(r.flight, r.updatedAt || nowTs);
-            r.flight.entries.push({ id: newId, mode: lastMode, slot, feeling: '', details: [], createdAt: nowTs, updatedAt: nowTs });
+            r.flight.entries.push({ id: newId, mode: lastMode, modes: [lastMode], slot, feeling: '', details: [], createdAt: nowTs, updatedAt: nowTs });
           }, 'flight', { allowTonight: isEveLink });
           if (ok) {
             ui.activeFlightEntryId = newId;
@@ -18175,14 +19878,10 @@
         // 复盘页（记住上次所选预设，默认近 7 天）
         document.querySelectorAll('#rev-presets button').forEach((b) => {
           b.addEventListener('click', () => {
-            const cur = todayKey(); const d = parseDate(cur); ui.revPreset = b.dataset.preset;
+            const cur = todayKey(); ui.revPreset = b.dataset.preset;
             try { localStorage.setItem('loody_rev_preset_v1', ui.revPreset); } catch (e) {}
-            if (ui.revPreset === '7d') { ui.revStart = addDays(cur, -6); ui.revEnd = cur; }
-            else if (ui.revPreset === '14d') { ui.revStart = addDays(cur, -13); ui.revEnd = cur; }
-            else if (ui.revPreset === 'thisMonth') { ui.revStart = fmtDate(new Date(d.getFullYear(), d.getMonth(), 1)); ui.revEnd = cur; }
-            else if (ui.revPreset === 'lastMonth') { ui.revStart = fmtDate(new Date(d.getFullYear(), d.getMonth() - 1, 1)); ui.revEnd = fmtDate(new Date(d.getFullYear(), d.getMonth(), 0)); }
-            else if (ui.revPreset === '90d') { ui.revStart = addDays(cur, -89); ui.revEnd = cur; }
-            else if (ui.revPreset === 'thisYear') { ui.revStart = `${d.getFullYear()}-01-01`; ui.revEnd = cur; }
+            const rr = resolveRevPresetRange(ui.revPreset, cur);
+            ui.revStart = rr.start; ui.revEnd = rr.end;
             renderReview();
           });
         });
@@ -18980,11 +20679,10 @@
               ui.sleepTonightMode = false;
             }
             if (ui.weightDate === oldToday) ui.weightDate = nowToday;
-            if (ui.revPreset === '7d') { ui.revStart = addDays(nowToday, -6); ui.revEnd = nowToday; }
-            else if (ui.revPreset === '14d') { ui.revStart = addDays(nowToday, -13); ui.revEnd = nowToday; }
-            else if (ui.revPreset === 'thisMonth') { ui.revStart = fmtDate(new Date(d.getFullYear(), d.getMonth(), 1)); ui.revEnd = nowToday; }
-            else if (ui.revPreset === '90d') { ui.revStart = addDays(nowToday, -89); ui.revEnd = nowToday; }
-            else if (ui.revPreset === 'thisYear') { ui.revStart = `${d.getFullYear()}-01-01`; ui.revEnd = nowToday; }
+            if (['7d', '14d', 'thisMonth', '90d', 'thisYear'].includes(ui.revPreset)) {
+              const rr = resolveRevPresetRange(ui.revPreset, nowToday);
+              ui.revStart = rr.start; ui.revEnd = rr.end;
+            }
             if (ui.tab === 'today') renderToday();
             else if (ui.tab === 'review') renderReview();
             else if (ui.tab === 'profile' && ui.profSub === 'body') renderSubBody();
@@ -19015,7 +20713,7 @@
         const assetKeys = Object.keys(customAssets || {});
         const assetBytes = assetKeys.reduce((s, k) => s + String(customAssets[k] || '').length, 0);
         const report = {
-          version: 'v1.4.0',
+          version: 'v1.4.2',
           schemaVersion: state.schemaVersion,
           theme: state.settings.theme,
           dark: localDark,
@@ -19031,7 +20729,7 @@
           themeTokenAudit: themeReport
         };
         if (console && console.groupCollapsed) {
-          console.groupCollapsed('Loody Doctor v1.4.0');
+          console.groupCollapsed('Loody Doctor v1.4.2');
           console.table(themeReport);
           console.log(report);
           console.groupEnd();
