@@ -43,7 +43,7 @@
   </script>
   <style>
     /* ==========================================================================
-       Loody v1.3.9-fix Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
+       Loody v1.3.9-fix3 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
        ========================================================================== */
     :root {
       color-scheme: light;
@@ -346,7 +346,30 @@
       border: 1px solid var(--accent-soft-border);
     }
 
-    .top-right { display: flex; align-items: center; gap: 8px; }
+    .top-right { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .top-undo-btn {
+      position: relative;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-soft-border);
+      background: var(--accent-soft);
+      color: var(--accent-soft-ink);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .top-undo-btn::before { content: ''; position: absolute; inset: -5px; }
+    @media (hover: hover) and (pointer: fine) { .top-undo-btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); } }
+    .top-undo-btn:active { transform: scale(0.93); }
+    @media (max-width: 440px) {
+      .top-right.has-undo #top-status { display: none; }
+    }
 
     .top-mode-btn {
       position: relative;
@@ -768,7 +791,9 @@
       margin-top: 8px;
     }
 
-    .form-2col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .form-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .form-2col > *, .sync-diff-grid > *, .compare-2day-grid > *, .brief-kpis > * { min-width: 0; }
+    input[type="date"], input[type="time"] { max-width: 100%; min-width: 0; }
 
     /* 整行可点开关控件 */
     .switch-row {
@@ -944,11 +969,11 @@
     /* Bento 定制 3D 微仪表盘磁贴 */
     .bento-tiles {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
     @media (min-width: 768px) {
-      .bento-tiles { grid-template-columns: repeat(3, 1fr); gap: 13px; }
+      .bento-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
     }
     @keyframes tilesEnter {
       from { opacity: 0.35; transform: scale(0.985); }
@@ -1152,7 +1177,7 @@
       padding: 1.5px 6px;
       border-radius: 999px;
       white-space: nowrap;
-      max-width: 82px;
+      max-width: 98px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -1482,7 +1507,7 @@
     .fold-toggle.open .fold-chev, .cmd-pill.open .fold-chev { transform: rotate(180deg); }
 
     /* 饮品 1-Tap 速拍与流水 */
-    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
     .preset-btn {
       border: 1px solid var(--accent-soft-border);
       background: var(--accent-soft);
@@ -1499,7 +1524,7 @@
     }
     @media (hover: hover) and (pointer: fine) { .preset-btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); } }
     .preset-btn:active { transform: scale(0.97); }
-    .water-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .water-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
     .water-btn {
       border: 1px solid var(--border);
       background: var(--bg);
@@ -1641,7 +1666,7 @@
     /* 云同步小弹窗 3 枚大触控快捷动作卡 */
     .qsync-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
     }
     .qsync-act {
@@ -1701,7 +1726,7 @@
 
     .qtheme-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
     .qtheme-card {
@@ -1863,7 +1888,7 @@
     /* ==========================================================================
        PAGE 2: 复盘升级（环比 KPI · 双轴复合趋势图 · 交叉归因 · AI 存档）
        ========================================================================== */
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (min-width: 820px) { .kpi-grid { grid-template-columns: repeat(5, 1fr); } }
 
     .kpi-card {
@@ -1946,7 +1971,7 @@
     .empty-state-title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
 
     .attr-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
-    @media (min-width: 768px) { .attr-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 768px) { .attr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
     .attr-card {
       background: var(--bg);
@@ -2086,7 +2111,7 @@
     }
 
     .theme-grid { display: grid; grid-template-columns: repeat(1, 1fr); gap: 10px; }
-    @media (min-width: 640px) { .theme-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 640px) { .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
     .theme-card {
       border: 1.5px solid var(--border);
@@ -2102,8 +2127,8 @@
     .theme-preview { width: 52px; height: 52px; border-radius: 13px; overflow: hidden; flex-shrink: 0; box-shadow: 0 3px 10px rgba(0,0,0,0.14); }
     .theme-preview svg { width: 100%; height: 100%; display: block; }
 
-    .asset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
-    @media (min-width: 640px) { .asset-grid { grid-template-columns: repeat(3, 1fr); } }
+    .asset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    @media (min-width: 640px) { .asset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     .asset-slot {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -2168,7 +2193,7 @@
     }
     .sync-diff-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 9px;
     }
     .sync-diff-box {
@@ -2409,7 +2434,7 @@
 
     /* v1.2.5 阶段对比镜 */
     .phase-mirror-grid { display: grid; grid-template-columns: 1fr; gap: 9px; }
-    @media (min-width: 768px) { .phase-mirror-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 768px) { .phase-mirror-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .phase-mirror-item {
       border: 1px solid var(--ep-border);
       background: color-mix(in srgb, var(--ep-bg) 42%, var(--bg));
@@ -2424,7 +2449,7 @@
     }
     @media (hover: hover) and (pointer: fine) { .phase-mirror-item:hover { border-color: var(--ep-ink); transform: translateY(-1px); } }
     .phase-mirror-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .phase-mirror-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .phase-mirror-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .pm-cell {
       background: color-mix(in srgb, var(--surface) 84%, transparent);
       border: 1px solid var(--border);
@@ -2502,7 +2527,7 @@
       gap: 8px;
     }
     .brief-card-title { font-size: 13px; font-weight: 800; letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 6px; }
-    .brief-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .brief-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
     .brief-kpi {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -2649,7 +2674,7 @@
        ========================================================================== */
     .flight-art-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
     @media (min-width: 768px) {
@@ -2952,16 +2977,21 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      flex-shrink: 0;
+      max-width: 100%;
     }
     .sleep-inline-time {
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--ink);
-      border-radius: 8px;
-      padding: 2px 7px;
-      font-size: 11.5px;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 12px;
       font-weight: 600;
-      height: 26px;
+      height: 28px;
+      width: auto;
+      max-width: 114px;
+      min-width: 76px;
       outline: none;
       color-scheme: inherit;
       transition: border-color 0.15s ease, background 0.15s ease;
@@ -2970,6 +3000,19 @@
       border-color: var(--accent);
       background: var(--accent-soft);
       color: var(--accent-soft-ink);
+    }
+    .sleep-exact-clear {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      flex-shrink: 0;
     }
     .sleep-custom-row {
       display: flex;
@@ -2995,7 +3038,7 @@
     @media (max-width: 767px) {
       .sleep-custom-num { width: 104px; height: 36px; min-height: 36px !important; font-size: 16px !important; }
       .sleep-custom-btn { height: 36px; min-height: 36px !important; }
-      .sleep-inline-time { height: 34px; font-size: 16px; padding: 2px 8px; }
+      .sleep-inline-time { height: 32px; font-size: 14px; padding: 2px 9px; max-width: 108px; }
     }
 
         /* v1.2 释放主卡底行：「今日口味」半掩之门入口条 */
@@ -3189,7 +3232,7 @@
 
     .taste-gallery {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 9px;
     }
     .taste-card {
@@ -3645,45 +3688,7 @@
     .sleep-compare-strip .cmp-sep { opacity: 0.45; }
     .sleep-compare-strip .cmp-good { color: var(--good-ink); font-weight: 700; }
     .sleep-compare-strip .cmp-bad { color: var(--bad-ink); font-weight: 700; }
-    .sleep-dual-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 9px;
-    }
-    .sleep-time-box {
-      padding: 8px 9px;
-      border-radius: 11px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .sleep-time-box.has-val {
-      border-color: var(--accent-soft-border);
-      background: color-mix(in srgb, var(--accent-soft) 52%, var(--bg));
-    }
-    .sleep-time-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      font-size: 11.5px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .sleep-now-btn {
-      border: 1px solid var(--accent-soft-border);
-      background: var(--surface);
-      color: var(--accent-soft-ink);
-      border-radius: 999px;
-      padding: 1.5px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .sleep-now-btn:active { transform: scale(0.95); }
+    /* v1.3.9-fix2 已移除旧双时刻大方框，恢复轻量精确入睡胶囊 */
     .sleep-tonight-banner {
       display: flex;
       align-items: center;
@@ -3934,7 +3939,7 @@
     }
     .compare-2day-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
     .compare-day-col {
@@ -4033,8 +4038,9 @@
         <span class="brand-name">Loody</span>
         <span id="stealth-dot" class="stealth-dot hidden" aria-hidden="true"></span>
       </div>
-      <div class="top-right">
+      <div id="top-right-wrap" class="top-right">
         <span id="top-status" class="meta" style="font-size:11.5px;"></span>
+        <button id="btn-top-undo" type="button" class="top-undo-btn hidden" title="撤回上一步记录操作 (Ctrl+Z)" aria-label="撤回上一步"><span id="ico-top-undo"></span><span>撤回</span></button>
         <button id="btn-top-cloud" type="button" class="top-cloud-btn unconfigured" title="GitHub 秘密链接备份" aria-label="GitHub 秘密链接备份">
           <span id="ico-top-cloud"></span>
           <span id="top-cloud-dot" class="cloud-badge-dot hidden"></span>
@@ -4130,61 +4136,34 @@
       <!-- 3. 6 张记录卡片（克制减负 · 按需展开） -->
       <div id="bento-wrap" class="bento-wrap">
         <div class="bento-col">
-          <!-- 卡片 1: 睡眠 -->
+          <!-- 卡片 1: 睡眠（v1.3.9-fix3 入睡/醒来双轻量精确胶囊 · 零误触 · 显式清除与全局撤回） -->
           <article id="card-sleep" class="card">
-            <div class="card-head">
+            <div class="card-head" style="flex-wrap:wrap;row-gap:8px;">
               <div class="card-title-wrap"><span id="ico-sleep" class="card-hero-mini"></span><h2 class="card-title">睡眠</h2></div>
-              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
                 <div id="sleep-scope-seg" class="seg-caps hidden" role="tablist" aria-label="睡眠归属">
                   <button type="button" class="seg-cap active" data-sscope="morning">昨晚醒来</button>
                   <button type="button" class="seg-cap" data-sscope="tonight">今晚准备睡</button>
                 </div>
                 <span id="sleep-mood-badge" class="sleep-mood-badge hidden"></span>
-                <button id="sleep-hours-val" type="button" class="sleep-val" style="border:none;background:transparent;padding:0;" title="点按展开清除或调整">未记录</button>
+                <span id="sleep-hours-val" class="sleep-val">未记录</span>
+                <button id="btn-sleep-clear" type="button" class="btn btn-sm hidden" style="min-height:26px;padding:2px 9px;font-size:11.5px;">清除</button>
               </div>
             </div>
 
-            <!-- 局部今夜提示条（页面日期不动，仅睡眠入睡落入明早） -->
+            <!-- 局部今夜提示条（页面日期不动，仅今晚入睡落入明早） -->
             <div id="sleep-tonight-banner" class="sleep-tonight-banner hidden"></div>
 
             <!-- 单行合并比较区：目标 / 周均 / 近7晚睡眠债 -->
             <div id="sleep-compare-strip" class="sleep-compare-strip hidden"></div>
-
-            <!-- 时长清除/微调编辑条（点击主数值后按需露出，不挤占顶栏） -->
-            <div id="sleep-val-actions" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding:6px 9px;border-radius:9px;background:var(--bg);border:1px solid var(--border);">
-              <span id="sleep-val-detail" class="meta" style="font-size:11.5px;"></span>
-              <button id="btn-sleep-clear" type="button" class="btn btn-sm hidden" style="min-height:24px;padding:1px 9px;font-size:11.5px;">清除时长</button>
-            </div>
 
             <button id="sleep-t1-echo" type="button" class="t1-echo-btn hidden" title="点击跳转查看昨日记录">
               <span id="sleep-t1-echo-text" class="t1-echo-text"></span>
               <span id="ico-t1-echo-chev" style="display:inline-flex;flex-shrink:0;"></span>
             </button>
 
-            <!-- v1.3.7 入睡 + 醒来双时刻自动算时长（零心算，支持单点此刻） -->
-            <div id="sleep-dual-box" class="sleep-dual-grid">
-              <div id="sleep-bed-box" class="sleep-time-box">
-                <div class="sleep-time-top">
-                  <span id="sleep-bed-lbl">昨夜入睡</span>
-                  <button id="btn-sleep-now-bed" type="button" class="sleep-now-btn">此刻入睡</button>
-                </div>
-                <input id="sleep-bedtime-exact" type="time" class="sleep-inline-time" style="width:100%;" aria-label="精确入睡时间" />
-              </div>
-              <div id="sleep-wake-box" class="sleep-time-box">
-                <div class="sleep-time-top">
-                  <span>今晨醒来</span>
-                  <button id="btn-sleep-now-wake" type="button" class="sleep-now-btn">此刻醒来</button>
-                </div>
-                <input id="sleep-waketime-exact" type="time" class="sleep-inline-time" style="width:100%;" aria-label="精确醒来时间" />
-              </div>
-            </div>
-
             <div id="sleep-morning-only">
               <div class="block">
-                <div class="label-row" style="margin-bottom:3px;">
-                  <span>睡眠时长</span>
-                  <span id="sleep-slider-hint" class="meta" style="font-size:11px;"></span>
-                </div>
                 <div class="sleep-control-row">
                   <button id="btn-sleep-dec" type="button" class="sleep-step-btn" aria-label="减少0.5小时">-0.5</button>
                   <input id="sleep-slider" type="range" min="3" max="12" step="0.1" value="7.5" class="sleep-range" />
@@ -4192,18 +4171,31 @@
                 </div>
                 <div id="sleep-ticks" class="tick-ruler"></div>
               </div>
-              <div class="block">
-                <div class="label-row"><span>醒来感受 <span class="meta" style="font-size:11px;font-weight:400;">· 可单独记录不填时长</span></span></div>
-                <div id="sleep-wake" class="pill-row"></div>
-              </div>
             </div>
 
             <div class="block">
               <div class="label-row">
-                <span id="sleep-bed-pills-lbl">入睡时段快捷 <span class="meta" style="font-size:11px;font-weight:400;">· 熬夜全时段</span></span>
+                <span id="sleep-bed-pills-lbl">昨夜入睡 <span class="meta" style="font-size:11px;font-weight:400;">· 熬夜全时段</span></span>
+                <div class="sleep-inline-input-wrap" title="点按选择精确入睡时间，选好点确认才保存">
+                  <span class="meta" style="font-size:11px;">入睡</span>
+                  <input id="sleep-bedtime-exact" type="time" class="sleep-inline-time" aria-label="精确入睡时间" />
+                  <button id="btn-sleep-exact-clear" type="button" class="sleep-exact-clear hidden" title="清除精确入睡时间" aria-label="清除精确入睡时间"></button>
+                </div>
               </div>
               <div id="sleep-bedtime" class="pill-row"></div>
               <div id="sleep-smart-hint" class="sleep-smart-hint hidden"></div>
+            </div>
+
+            <div id="sleep-wake-block" class="block">
+              <div class="label-row">
+                <span>今晨醒来 <span class="meta" style="font-size:11px;font-weight:400;">· 感受</span></span>
+                <div class="sleep-inline-input-wrap" title="点按选择精确醒来时间，选好点确认才保存并自动算时长">
+                  <span class="meta" style="font-size:11px;">醒来</span>
+                  <input id="sleep-waketime-exact" type="time" class="sleep-inline-time" aria-label="精确醒来时间" />
+                  <button id="btn-sleep-wake-clear" type="button" class="sleep-exact-clear hidden" title="清除精确醒来时间" aria-label="清除精确醒来时间"></button>
+                </div>
+              </div>
+              <div id="sleep-wake" class="pill-row"></div>
             </div>
 
             <div id="sleep-extra-blocks">
@@ -6092,6 +6084,7 @@
         upload: '<path d="M12 16V5"/><path d="M7.5 9.5L12 5l4.5 4.5"/><path d="M5 19h14"/>',
         download: '<path d="M12 5v11"/><path d="M7.5 11.5L12 16l4.5-4.5"/><path d="M5 19h14"/>',
         refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/>',
+        undo: '<path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>',
         search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/>',
         book: '<path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v18H7.5A2.5 2.5 0 0 0 5 22V4.5z"/><path d="M5 18.5A2.5 2.5 0 0 1 7.5 16H19"/>',
         image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 15.5l-4.5-4.5-6.5 6.5"/>',
@@ -8205,7 +8198,6 @@
         const d = parseDate(dk);
         ui.date = dk;
         ui.sleepTonightMode = false;
-        ui.sleepValActionsOpen = false;
         ui.drinksYestPickerOpen = false;
         ui.editingDrinkSlotId = null;
         ui.calY = d.getFullYear();
@@ -8382,7 +8374,6 @@
         openAttrQKey: null,
         openAttrCopyKey: null,
         sleepTonightMode: false,
-        sleepValActionsOpen: false,
         drinksYestPickerOpen: false,
         editingDrinkSlotId: null,
         cafRadarOpen: false,
@@ -8435,6 +8426,53 @@
       let corruptRawSave = null;
       let demoSandboxBackup = null;
       let unsavedMemoryDirty = false;
+      const undoStack = [];
+      const MAX_UNDO_STEPS = 25;
+
+      function updateUndoButtonUI() {
+        const btn = document.getElementById('btn-top-undo');
+        const wrap = document.getElementById('top-right-wrap');
+        const hasUndo = undoStack.length > 0 && !isDemoSandbox();
+        if (btn) {
+          btn.classList.toggle('hidden', !hasUndo);
+          if (hasUndo) {
+            const top = undoStack[undoStack.length - 1];
+            btn.title = `撤回：${top.label || '上一步'}（剩余 ${undoStack.length} 步 · Ctrl+Z）`;
+          }
+        }
+        if (wrap) wrap.classList.toggle('has-undo', hasUndo);
+      }
+
+      function pushUndoSnapshot(label = '上一步修改') {
+        if (isDemoSandbox() || corruptRawSave) return;
+        try {
+          const snap = JSON.stringify(state);
+          if (undoStack.length && undoStack[undoStack.length - 1].snap === snap) return;
+          undoStack.push({ snap, label, ts: Date.now() });
+          if (undoStack.length > MAX_UNDO_STEPS) undoStack.shift();
+          updateUndoButtonUI();
+        } catch (e) { /* ignore */ }
+      }
+
+      function performUndo() {
+        if (isDemoSandbox()) return toast('演示沙盒仅作只读试看');
+        if (!undoStack.length) return toast('没有可撤回的操作');
+        const item = undoStack.pop();
+        try {
+          state = normalizeData(JSON.parse(item.snap));
+          saveState(state, true);
+          applyTheme();
+          if (ui.tab === 'today') renderToday();
+          else if (ui.tab === 'review') renderReview();
+          else if (ui.tab === 'profile') renderProfile();
+          updateUndoButtonUI();
+          triggerHaptic();
+          toast(`已撤回：${item.label}`);
+        } catch (e) {
+          updateUndoButtonUI();
+          toast('撤回失败');
+        }
+      }
       let lastLocalSavedAt = 0;
       let lastSaveStatus = 'noop'; // 'noop' | 'saved' | 'memory'
       let lastLogoPulseAt = 0;
@@ -8515,6 +8553,7 @@
       function updateDemoSandboxBanner() {
         const el = document.getElementById('demo-sandbox-banner');
         if (el) el.classList.toggle('hidden', !isDemoSandbox());
+        updateUndoButtonUI();
       }
 
       function enterDemoSandbox() {
@@ -9942,6 +9981,7 @@
           return false;
         }
         const now = Date.now();
+        const preStateJson = !(opts && opts.skipUndo) ? JSON.stringify(state) : null;
         const cur = state.records[dk];
         const rec = (cur && !cur.deleted) ? JSON.parse(JSON.stringify(cur)) : emptyRecord(dk);
         if (cur && cur.modUpdatedAt) {
@@ -10008,6 +10048,15 @@
           return false;
         }
 
+        if (preStateJson) {
+          const modLabels = { sleep: '睡眠记录', food: '吃饭记录', drinks: '饮品记录', exercise: '运动记录', status: '状态记录', flight: '释放记录', taste: '口味记录', phase: '特殊状态' };
+          const uLabel = (opts && opts.undoLabel) || modLabels[modHint] || '记录修改';
+          if (!undoStack.length || undoStack[undoStack.length - 1].snap !== preStateJson) {
+            undoStack.push({ snap: preStateJson, label: uLabel, ts: now });
+            if (undoStack.length > MAX_UNDO_STEPS) undoStack.shift();
+          }
+        }
+
         if (dayHasData(rec)) {
           delete rec.deleted;
           rec.updatedAt = now;
@@ -10025,7 +10074,9 @@
         }
         if (modHint) lastEditedMod = modHint;
         else if (ui.focusMod && ui.focusMod !== 'tiles' && ui.focusMod !== 'overview') lastEditedMod = ui.focusMod;
-        return saveState();
+        const savedOk = saveState();
+        updateUndoButtonUI();
+        return savedOk;
       }
 
       let phaseCacheSig = '';
@@ -10178,7 +10229,7 @@
             <div class="tile-content">
               <div class="tile-head">
                 <span class="tile-label">睡眠</span>
-                ${rec.sleep.bedtime ? `<span class="tile-chip">${escHtml(rec.sleep.bedtime)}</span>` : ''}
+                ${(rec.sleep.bedtime || rec.sleep.wakeTime) ? `<span class="tile-chip">${escHtml(rec.sleep.bedtime && rec.sleep.wakeTime ? `${rec.sleep.bedtime}~${rec.sleep.wakeTime}` : (rec.sleep.bedtime || `醒 ${rec.sleep.wakeTime}`))}</span>` : ''}
               </div>
               <div class="tile-mid">
                 <div class="tile-mid-left">
@@ -10549,7 +10600,6 @@
           ui.otherDrinksOpen = false;
           ui.openDrink = null;
           ui.sleepTonightMode = false;
-          ui.sleepValActionsOpen = false;
           ui.drinksYestPickerOpen = false;
           ui.editingDrinkSlotId = null;
         }
@@ -11109,48 +11159,38 @@
         }
 
         const morningOnly = document.getElementById('sleep-morning-only');
+        const wakeBlock = document.getElementById('sleep-wake-block');
         const extraBlocks = document.getElementById('sleep-extra-blocks');
-        const wakeBox = document.getElementById('sleep-wake-box');
-        const dualBox = document.getElementById('sleep-dual-box');
         if (morningOnly) morningOnly.classList.toggle('hidden', inTonight);
+        if (wakeBlock) wakeBlock.classList.toggle('hidden', inTonight);
         if (extraBlocks) extraBlocks.classList.toggle('hidden', inTonight);
-        if (wakeBox) wakeBox.classList.toggle('hidden', inTonight);
-        if (dualBox) dualBox.style.gridTemplateColumns = inTonight ? '1fr' : 'repeat(2, 1fr)';
 
-        const bedLbl = document.getElementById('sleep-bed-lbl');
-        if (bedLbl) bedLbl.textContent = inTonight ? `今晚入睡 (${tonDk.slice(5)})` : '昨夜入睡';
         const pillsLbl = document.getElementById('sleep-bed-pills-lbl');
-        if (pillsLbl) pillsLbl.innerHTML = `${inTonight ? '今晚入睡时段' : '入睡时段快捷'} <span class="meta" style="font-size:11px;font-weight:400;">· 熬夜全时段</span>`;
+        if (pillsLbl) pillsLbl.innerHTML = `${inTonight ? `今晚入睡 (${tonDk.slice(5)})` : '昨夜入睡'} <span class="meta" style="font-size:11px;font-weight:400;">· 熬夜全时段</span>`;
 
-        const calcInfo = (!inTonight) ? calcSleepDuration(targetRec.sleep.bedtime, targetRec.sleep.wakeTime) : null;
-        const valBtn = document.getElementById('sleep-hours-val');
+        const valEl = document.getElementById('sleep-hours-val');
+        const clearBtn = document.getElementById('btn-sleep-clear');
         if (inTonight) {
-          valBtn.textContent = targetRec.sleep.bedtime ? `入睡 ${targetRec.sleep.bedtime}` : '记今晚入睡';
+          valEl.textContent = targetRec.sleep.bedtime ? `入睡 ${targetRec.sleep.bedtime}` : '未记录';
+          if (clearBtn) clearBtn.classList.toggle('hidden', !targetRec.sleep.bedtime);
         } else {
-          valBtn.textContent = hrs !== null ? `${Number(hrs).toFixed(1)} h` : '未记录';
+          valEl.textContent = hrs !== null ? `${Number(hrs).toFixed(1)} h` : '未记录';
+          const canClear = hrs !== null || Boolean(targetRec.sleep.wakeTime);
+          if (clearBtn) clearBtn.classList.toggle('hidden', !canClear);
         }
         updateSleepMoodBadge(inTonight ? null : hrs);
 
-        const valActs = document.getElementById('sleep-val-actions');
-        const clearBtn = document.getElementById('btn-sleep-clear');
-        const valDetail = document.getElementById('sleep-val-detail');
-        if (valActs && clearBtn) {
-          const showActs = !inTonight && hrs !== null && ui.sleepValActionsOpen;
-          valActs.classList.toggle('hidden', !showActs);
-          clearBtn.classList.toggle('hidden', hrs === null);
-          if (valDetail) {
-            valDetail.textContent = calcInfo
-              ? `由 ${targetRec.sleep.bedtime} → ${targetRec.sleep.wakeTime} 推算（${calcInfo.label}），拖动滑块可随时手动修正`
-              : `当前已记 ${hrs !== null ? Number(hrs).toFixed(1) + 'h' : '-'}，可拖动滑块微调或清除`;
-          }
-        }
-
+        const calcInfo = (!inTonight) ? calcSleepDuration(targetRec.sleep.bedtime, targetRec.sleep.wakeTime) : null;
         const cmpEl = document.getElementById('sleep-compare-strip');
         if (cmpEl) {
           if (inTonight) {
             cmpEl.classList.add('hidden');
           } else {
-            const parts = [`<span>目标 <strong>${tSleep.toFixed(1)}h</strong></span>`];
+            const parts = [];
+            if (calcInfo) {
+              parts.push(`<span><strong>${escHtml(targetRec.sleep.bedtime)}→${escHtml(targetRec.sleep.wakeTime)}</strong> (${calcInfo.label})</span>`);
+            }
+            parts.push(`<span>目标 <strong>${tSleep.toFixed(1)}h</strong></span>`);
             const base = getRecentSleepBaseline(ui.date);
             if (base) {
               const diffStr = hrs !== null ? ` (${Number(hrs) - base.avg >= 0 ? '+' : ''}${(Number(hrs) - base.avg).toFixed(1)}h)` : '';
@@ -11176,12 +11216,6 @@
 
         const sliderEl = document.getElementById('sleep-slider');
         sliderEl.value = hrs !== null ? hrs : tSleep;
-        const sliderHint = document.getElementById('sleep-slider-hint');
-        if (sliderHint) {
-          if (hrs === null) sliderHint.textContent = `未记 · 点 ±0.5 从目标 ${tSleep.toFixed(1)}h 起调`;
-          else if (calcInfo) sliderHint.textContent = `双时刻算得 ${calcInfo.label} · 可手动微调`;
-          else sliderHint.textContent = '点上方数值可清除';
-        }
 
         const ticks = document.getElementById('sleep-ticks');
         ticks.innerHTML = '';
@@ -11197,7 +11231,7 @@
           b.innerHTML = `<span class="tick-line"></span><span class="tick-lbl">${isMajor ? v : ''}</span>`;
           b.addEventListener('click', () => {
             triggerHaptic();
-            mutateRec(ui.date, (r) => { r.sleep.hours = v; }, 'sleep');
+            mutateRec(ui.date, (r) => { r.sleep.hours = v; }, 'sleep', { undoLabel: `睡眠设为 ${v.toFixed(1)}h` });
             refreshAfterCardEdit('sleep');
           });
           ticks.appendChild(b);
@@ -11209,34 +11243,71 @@
         const isExactWake = /^\d{2}:\d{2}$/.test(wakeVal);
         const bedOptsShow = (bedVal && !isExactBed && !BEDTIME_OPTS.includes(bedVal)) ? [...BEDTIME_OPTS, bedVal] : BEDTIME_OPTS;
         renderSinglePills('sleep-bedtime', bedOptsShow, bedVal, (val) => {
-          const ok = mutateRec(targetDk, (r) => { r.sleep.bedtime = r.sleep.bedtime === val ? '' : val; }, 'sleep', { allowTonight: inTonight });
+          const ok = mutateRec(targetDk, (r) => { r.sleep.bedtime = r.sleep.bedtime === val ? '' : val; }, 'sleep', { allowTonight: inTonight, undoLabel: '入睡时段' });
           refreshAfterCardEdit('sleep');
           if (ok && inTonight && val) toast(`已记今晚入睡 ${val}（连到明早）`);
         }, 'pill-sm', 'bedtime');
 
         const exactBedIn = document.getElementById('sleep-bedtime-exact');
+        const exactClearBtn = document.getElementById('btn-sleep-exact-clear');
         if (exactBedIn) {
           if (document.activeElement !== exactBedIn) exactBedIn.value = isExactBed ? bedVal : '';
           exactBedIn.classList.toggle('has-val', isExactBed);
         }
-        const bedBox = document.getElementById('sleep-bed-box');
-        if (bedBox) bedBox.classList.toggle('has-val', isExactBed);
+        if (exactClearBtn) exactClearBtn.classList.toggle('hidden', !isExactBed);
 
         const exactWakeIn = document.getElementById('sleep-waketime-exact');
+        const wakeClearBtn = document.getElementById('btn-sleep-wake-clear');
         if (exactWakeIn) {
           if (document.activeElement !== exactWakeIn) exactWakeIn.value = isExactWake ? wakeVal : '';
           exactWakeIn.classList.toggle('has-val', isExactWake);
         }
-        if (wakeBox) wakeBox.classList.toggle('has-val', isExactWake);
+        if (wakeClearBtn) wakeClearBtn.classList.toggle('hidden', !isExactWake);
 
         const smartBox = document.getElementById('sleep-smart-hint');
         if (smartBox) {
-          smartBox.classList.add('hidden');
-          smartBox.innerHTML = '';
+          let sugHours = null;
+          if (!inTonight && hrs === null && !isExactWake && bedVal && isToday) {
+            let bedMin = null;
+            if (isExactBed) {
+              const [bh, bm] = bedVal.split(':').map(Number);
+              bedMin = bh * 60 + bm;
+            } else {
+              const midMap = {
+                '22点前': 21 * 60 + 30, '22~23点': 22 * 60 + 30, '23~0点': 23 * 60 + 30,
+                '0~1点': 30, '1~2点': 90, '2~3点': 150, '3~4点': 210, '4点后': 270
+              };
+              if (midMap[bedVal] !== undefined) bedMin = midMap[bedVal];
+            }
+            if (bedMin !== null) {
+              const nowD = new Date();
+              const nowMin = nowD.getHours() * 60 + nowD.getMinutes();
+              let diffMin = nowMin - bedMin;
+              if (diffMin < 0) diffMin += 1440;
+              const roundedH = Math.round((diffMin / 60) * 2) / 2;
+              if (roundedH >= 3 && roundedH <= 12) sugHours = roundedH;
+            }
+          }
+          if (sugHours !== null) {
+            smartBox.classList.remove('hidden');
+            smartBox.innerHTML = `<button type="button" class="sleep-smart-btn" id="btn-sleep-adopt-sug">${ico('sparkles', 'ico-xs')}<span>此刻醒来约 ${sugHours.toFixed(1)}h · 采用</span></button>`;
+            const adoptBtn = document.getElementById('btn-sleep-adopt-sug');
+            if (adoptBtn) {
+              adoptBtn.addEventListener('click', () => {
+                triggerHaptic();
+                mutateRec(ui.date, (r) => { r.sleep.hours = sugHours; }, 'sleep', { undoLabel: `采用睡眠 ${sugHours.toFixed(1)}h` });
+                refreshAfterCardEdit('sleep');
+                toast(`已采用推算时长 ${sugHours.toFixed(1)}h`);
+              });
+            }
+          } else {
+            smartBox.classList.add('hidden');
+            smartBox.innerHTML = '';
+          }
         }
 
         renderSinglePills('sleep-wake', WAKE_OPTS.map((x) => x.label), rec.sleep.wake, (val) => {
-          mutateRec(ui.date, (r) => { r.sleep.wake = r.sleep.wake === val ? '' : val; }, 'sleep');
+          mutateRec(ui.date, (r) => { r.sleep.wake = r.sleep.wake === val ? '' : val; }, 'sleep', { undoLabel: '醒来感受' });
           refreshAfterCardEdit('sleep');
         }, '', 'wake');
 
@@ -15348,7 +15419,7 @@
         // 底部角标
         ctx.fillStyle = C.muted;
         ctx.font = `600 14px ${fontBase}`;
-        const footTxt = `Generated locally by Loody v1.3.9-fix · ${todayKey()}`;
+        const footTxt = `Generated locally by Loody v1.3.9-fix3 · ${todayKey()}`;
         ctx.fillText(footTxt, (W - ctx.measureText(footTxt).width) / 2, totalH - 28);
 
         const fname = `loody-brief-${a.start.replace(/-/g, '')}-${a.end.replace(/-/g, '')}.png`;
@@ -15718,7 +15789,7 @@
         const fw = ws.length >= 2 ? ws[0] : null;
         const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
         const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasEffectiveLog(state.records[k])).length;
-        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.3.9-fix';
+        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.3.9-fix3';
         document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
         document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
         const hubBkSub = document.getElementById('hub-backup-sub');
@@ -16188,7 +16259,7 @@
       function exportJsonBackup() {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.3.9-fix-${todayKey().replace(/-/g, '')}.json`;
+        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.3.9-fix3-${todayKey().replace(/-/g, '')}.json`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         toast('已导出 JSON 备份');
       }
@@ -16339,6 +16410,9 @@
         document.getElementById('ico-sheet-phase').innerHTML = ico('flag');
         document.getElementById('ico-sync-modal').innerHTML = ico('cloud');
         document.getElementById('btn-gh-eye').innerHTML = ico('eye', 'ico-sm');
+        document.getElementById('ico-top-undo').innerHTML = ico('undo', 'ico-xs');
+        document.getElementById('btn-sleep-exact-clear').innerHTML = ico('x', 'ico-xs');
+        document.getElementById('btn-sleep-wake-clear').innerHTML = ico('x', 'ico-xs');
         document.getElementById('ico-top-cloud').innerHTML = ico('cloud', 'ico-sm');
         document.getElementById('btn-top-theme').innerHTML = ico('palette', 'ico-sm');
         document.getElementById('ico-qsync').innerHTML = ico('cloud');
@@ -16572,6 +16646,7 @@
           renderQuickSyncModal();
           openOverlaySheet('quick-sync-mask', 'sheet-qsync');
         };
+        document.getElementById('btn-top-undo').addEventListener('click', performUndo);
         document.getElementById('btn-top-cloud').addEventListener('click', openQuickSyncSheet);
         document.getElementById('btn-qsync-close').addEventListener('click', () => document.getElementById('quick-sync-mask').classList.add('hidden'));
         document.getElementById('quick-sync-mask').addEventListener('click', (e) => { if (e.target.id === 'quick-sync-mask') e.currentTarget.classList.add('hidden'); });
@@ -16795,7 +16870,13 @@
             return;
           }
           const tag = (e.target.tagName || '').toLowerCase();
-          if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable || e.metaKey || e.ctrlKey || e.altKey) return;
+          const inTextField = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable;
+          if (!inTextField && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && kLow === 'z' && !isAnyOverlayOpen()) {
+            e.preventDefault();
+            performUndo();
+            return;
+          }
+          if (inTextField || e.metaKey || e.ctrlKey || e.altKey) return;
           // 3) Windows 最顺手的单键 `/` 全局检索（任意页面、无弹层时即按即搜，绝不被浏览器地址栏抢键）
           if (e.key === '/' && !isAnyOverlayOpen()) {
             e.preventDefault();
@@ -17128,27 +17209,30 @@
         document.getElementById('btn-sleep-dec').addEventListener('click', () => stepSleep(-0.5));
         document.getElementById('btn-sleep-inc').addEventListener('click', () => stepSleep(0.5));
 
-        document.getElementById('sleep-hours-val').addEventListener('click', () => {
-          if (ui.sleepTonightMode) return;
-          if (getRec(ui.date).sleep.hours === null) return;
-          ui.sleepValActionsOpen = !ui.sleepValActionsOpen;
-          renderSleep(getRec(ui.date));
-        });
         document.getElementById('btn-sleep-clear').addEventListener('click', () => {
-          ui.sleepValActionsOpen = false;
-          mutateRec(ui.date, (r) => { r.sleep.hours = null; }, 'sleep');
+          const inTonight = ui.date === todayKey() && ui.sleepTonightMode;
+          const targetDk = inTonight ? addDays(todayKey(), 1) : ui.date;
+          triggerHaptic();
+          mutateRec(targetDk, (r) => {
+            if (inTonight) {
+              r.sleep.bedtime = '';
+            } else {
+              r.sleep.hours = null;
+              r.sleep.wakeTime = '';
+            }
+          }, 'sleep', { allowTonight: inTonight, undoLabel: inTonight ? '清除今晚入睡' : '清除睡眠时长' });
           refreshAfterCardEdit('sleep');
+          toast(inTonight ? '已清除今晚入睡时间（右上角可撤回）' : '已清除睡眠时长（右上角可撤回）');
         });
         document.querySelectorAll('#sleep-scope-seg button').forEach((b) => {
           b.addEventListener('click', () => {
             ui.sleepTonightMode = b.dataset.sscope === 'tonight';
-            ui.sleepValActionsOpen = false;
             renderSleep(getRec(ui.date));
           });
         });
         document.getElementById('btn-nap-clear').addEventListener('click', () => {
           ui.napCustomOpen = false;
-          mutateRec(ui.date, (r) => { r.sleep.nap = { dur: '', feel: '' }; }, 'sleep');
+          mutateRec(ui.date, (r) => { r.sleep.nap = { dur: '', feel: '' }; }, 'sleep', { undoLabel: '清除午睡' });
           refreshAfterCardEdit('sleep');
         });
         document.getElementById('btn-toggle-unplanned-sleep').addEventListener('click', () => {
@@ -17156,16 +17240,18 @@
           refreshAfterCardEdit('sleep');
         });
         document.getElementById('btn-unplanned-clear').addEventListener('click', () => {
-          mutateRec(ui.date, (r) => { r.sleep.unplanned = { slot: '', dur: '' }; }, 'sleep');
+          mutateRec(ui.date, (r) => { r.sleep.unplanned = { slot: '', dur: '' }; }, 'sleep', { undoLabel: '清除计划外睡眠' });
           refreshAfterCardEdit('sleep');
         });
+        // 双轻量精确胶囊：仅当用户在系统时间滚轮选好并点确认触发 change 时才落盘，成对时自动算时长（支持右上角一键撤回）
         const applyExactSleepTime = (field, hhmm) => {
           const inTonight = ui.date === todayKey() && ui.sleepTonightMode;
-          const targetDk = inTonight ? addDays(todayKey(), 1) : ui.date;
+          const targetDk = (field === 'bedtime' && inTonight) ? addDays(todayKey(), 1) : ui.date;
+          const fieldLbl = field === 'bedtime' ? '入睡' : '醒来';
           let autoCalc = null;
           const ok = mutateRec(targetDk, (r) => {
             r.sleep[field] = hhmm;
-            if (!inTonight) {
+            if (!(field === 'bedtime' && inTonight)) {
               const calc = calcSleepDuration(r.sleep.bedtime, r.sleep.wakeTime);
               if (calc) {
                 r.sleep.hours = calc.hours;
@@ -17180,15 +17266,15 @@
                 if (est) { r.sleep.hours = est.hours; autoCalc = est; }
               }
             }
-          }, 'sleep', { allowTonight: inTonight });
+          }, 'sleep', { allowTonight: field === 'bedtime' && inTonight, undoLabel: hhmm ? `${fieldLbl} ${hhmm}` : `清除${fieldLbl}时间` });
           refreshAfterCardEdit('sleep');
           if (!ok) return;
-          if (inTonight) {
+          if (field === 'bedtime' && inTonight) {
             toast(hhmm ? `今晚入睡 ${hhmm} 已连到明早` : '已清除今晚入睡时间');
           } else if (autoCalc) {
             toast(`已自动算得睡眠 ${autoCalc.hours.toFixed(1)}h（${autoCalc.label}）`);
           } else if (hhmm) {
-            toast(`${field === 'bedtime' ? '入睡' : '醒来'}时间已设为 ${hhmm}`);
+            toast(`${fieldLbl}时间已设为 ${hhmm}`);
           }
         };
         document.getElementById('sleep-bedtime-exact').addEventListener('change', (e) => {
@@ -17197,17 +17283,17 @@
         document.getElementById('sleep-waketime-exact').addEventListener('change', (e) => {
           applyExactSleepTime('wakeTime', (e.target.value || '').trim());
         });
-        document.getElementById('btn-sleep-now-bed').addEventListener('click', () => {
+        document.getElementById('btn-sleep-exact-clear').addEventListener('click', () => {
+          const inTonight = ui.date === todayKey() && ui.sleepTonightMode;
+          const targetDk = inTonight ? addDays(todayKey(), 1) : ui.date;
           triggerHaptic();
-          const hm = nowHHMM();
-          if (ui.date === todayKey() && !ui.sleepTonightMode && new Date().getHours() >= 20) {
-            ui.sleepTonightMode = true;
-          }
-          applyExactSleepTime('bedtime', hm);
+          mutateRec(targetDk, (r) => { r.sleep.bedtime = ''; }, 'sleep', { allowTonight: inTonight, undoLabel: '清除精确入睡' });
+          refreshAfterCardEdit('sleep');
         });
-        document.getElementById('btn-sleep-now-wake').addEventListener('click', () => {
+        document.getElementById('btn-sleep-wake-clear').addEventListener('click', () => {
           triggerHaptic();
-          applyExactSleepTime('wakeTime', nowHHMM());
+          mutateRec(ui.date, (r) => { r.sleep.wakeTime = ''; }, 'sleep', { undoLabel: '清除精确醒来' });
+          refreshAfterCardEdit('sleep');
         });
         const applyCustomNap = () => {
           const inp = document.getElementById('nap-custom-min');
@@ -17794,6 +17880,7 @@
             renderSubBody();
             return;
           }
+          pushUndoSnapshot(`体重 ${v}kg`);
           state.profile.weights.push({ id: 'w_' + Date.now(), date: d, value: v, createdAt: Date.now() });
           document.getElementById('w-val').value = '';
           const ok = saveState();
@@ -18247,7 +18334,7 @@
         const assetKeys = Object.keys(customAssets || {});
         const assetBytes = assetKeys.reduce((s, k) => s + String(customAssets[k] || '').length, 0);
         const report = {
-          version: 'v1.3.9-fix',
+          version: 'v1.3.9-fix3',
           schemaVersion: state.schemaVersion,
           theme: state.settings.theme,
           dark: localDark,
@@ -18263,7 +18350,7 @@
           themeTokenAudit: themeReport
         };
         if (console && console.groupCollapsed) {
-          console.groupCollapsed('Loody Doctor v1.3.9-fix');
+          console.groupCollapsed('Loody Doctor v1.3.9-fix3');
           console.table(themeReport);
           console.log(report);
           console.groupEnd();
