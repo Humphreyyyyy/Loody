@@ -47,7 +47,7 @@
   </script>
   <style>
     /* ==========================================================================
-       Loody v1.4.7 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
+       Loody v1.4.8 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
        ========================================================================== */
     :root {
       color-scheme: light;
@@ -481,7 +481,7 @@
       max-width: 1120px;
       width: 100%;
       margin: 0 auto;
-      padding: 6px 14px max(88px, calc(74px + env(safe-area-inset-bottom)));
+      padding: 6px 14px max(106px, calc(86px + env(safe-area-inset-bottom)));
       transition: transform 255ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease, border-radius 255ms ease;
     }
     @media (max-width: 767px) {
@@ -519,6 +519,11 @@
         flex-direction: column;
         justify-content: space-between;
       }
+      #page-today.tiles-mode { gap: 8px; }
+      #page-today.tiles-mode .date-card { padding: 8px 11px; }
+      #page-today.tiles-mode .day-cell { padding: 5px 2px 6px; }
+      #page-today.tiles-mode .bento-tiles { gap: 9px; }
+      #page-today.tiles-mode .bento-tile { min-height: 100px; padding: 11px 12px; }
       #page-today.tiles-mode:not(.cal-open) .bento-tiles {
         flex: 1;
         align-content: stretch;
@@ -863,17 +868,18 @@
     .pill.flight-pill { border-color: var(--flight-border); background: var(--surface); color: var(--flight-ink); }
     .pill.flight-pill.active { background: var(--flight-active-bg); border-color: var(--flight-active-bg); color: var(--flight-active-ink); }
 
-    /* 移动端专属触控放大：保证指腹一按一个准，不影响桌面紧凑度 */
+    /* 移动端触控尺寸规范（v1.4.8 严格分层：表单主选项舒适好点，工具条与次级控件绝不虚胖） */
     @media (max-width: 767px) {
-      .pill { min-height: 38px; padding: 8px 14px; font-size: 13px; }
-      .pill-sm { min-height: 36px; padding: 7px 12px; font-size: 12.5px; }
-      .pill-row { gap: 8px; }
-      .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 12.5px; }
-      .input, .select, textarea { min-height: 40px; font-size: 16px; }
+      .pill { min-height: 34px; padding: 6px 12px; font-size: 12.5px; }
+      .pill-sm { min-height: 30px; padding: 5px 10px; font-size: 12px; }
+      .pill-row { gap: 7px; }
+      .btn-sm { min-height: 32px; padding: 5px 11px; font-size: 12px; }
+      .input, .select, textarea { min-height: 38px; font-size: 16px; }
+      input[type="date"].input { min-height: 34px; font-size: 13px; }
       .hex-in { width: 110px; font-size: 16px !important; }
-      .ledger-chip { min-height: 34px; padding: 6px 11px; }
-      .water-btn { min-height: 52px; }
-      .preset-btn { min-height: 44px; padding: 9px 12px; }
+      .ledger-chip { min-height: 32px; padding: 5px 10px; }
+      .water-btn { min-height: 50px; }
+      .preset-btn { min-height: 42px; padding: 8px 11px; }
     }
 
     .sub-box {
@@ -960,6 +966,35 @@
       margin-bottom: 8px;
       flex-wrap: wrap;
     }
+    /* v1.4.8 日期卡顶栏严格单行锁：永不折行胀大、左右胶囊等高对齐 */
+    .date-head-today {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 7px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+    .date-head-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+    .date-head-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      flex-wrap: nowrap;
+    }
+    @media (max-width: 480px) {
+      .date-head-today.has-go-today .m-yr { display: none; }
+    }
 
     .date-card {
       padding: 10px 12px;
@@ -972,14 +1007,17 @@
       border: 1px solid transparent;
       background: var(--surface-soft);
       color: var(--ink);
-      padding: 5px 11px;
-      min-height: 32px;
+      padding: 0 10px;
+      height: 28px;
+      min-height: 28px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     @media (hover: hover) and (pointer: fine) { .month-btn:hover { border-color: var(--border-strong); } }
 
@@ -2157,32 +2195,163 @@
     /* ==========================================================================
        PAGE 2: 复盘升级（环比 KPI · 双轴复合趋势图 · 交叉归因 · AI 存档）
        ========================================================================== */
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    @media (min-width: 820px) { .kpi-grid { grid-template-columns: repeat(5, 1fr); } }
+    /* v1.4.8 复盘顶卡 4 层严密排版体系（零杂乱折行 · 控件尺寸 100% 统一） */
+    .rev-ctrl-card {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 12px 13px !important;
+    }
+    .rev-presets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    @media (min-width: 640px) {
+      .rev-presets-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+    .rev-presets-grid .pill {
+      width: 100%;
+      height: 31px;
+      min-height: 31px !important;
+      padding: 0 6px !important;
+      border-radius: 10px;
+      font-size: 12px !important;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .rev-mid-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+    @media (min-width: 768px) {
+      .rev-mid-row { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+    }
+    .rev-range-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 4px;
+      padding: 3px 6px;
+      border-radius: 11px;
+      background: var(--recess-bg);
+      border: 1px solid color-mix(in srgb, var(--border) 84%, transparent);
+      box-shadow: var(--recess-shadow);
+    }
+    .rev-date-in {
+      width: 100% !important;
+      height: 29px !important;
+      min-height: 29px !important;
+      padding: 2px 5px !important;
+      border: none !important;
+      background: transparent !important;
+      font-size: 12.5px !important;
+      font-weight: 600;
+      text-align: center;
+      color: var(--ink);
+    }
+    .rev-date-in:focus { background: var(--surface) !important; border-radius: 8px; }
+    .rev-tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .rev-tool-btn {
+      width: 100%;
+      height: 34px;
+      min-height: 34px !important;
+      padding: 0 10px !important;
+      border-radius: 11px;
+      font-size: 12px !important;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .rev-tool-btn.is-soft-accent {
+      background: linear-gradient(175deg, color-mix(in srgb, var(--surface) 44%, var(--accent-soft)) 0%, var(--accent-soft) 100%);
+      border-color: var(--accent-soft-border);
+      color: var(--accent-soft-ink);
+    }
+    .rev-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      margin-top: 0 !important;
+      padding-top: 8px !important;
+      border-top: 1px solid var(--hairline);
+    }
+    .rev-filter-bar::-webkit-scrollbar { display: none; }
+    .rev-filter-bar > * { flex-shrink: 0; }
+    .rev-filter-bar .pill-sm {
+      height: 27px;
+      min-height: 27px !important;
+      padding: 0 9px !important;
+      font-size: 11.5px !important;
+      white-space: nowrap;
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    @media (min-width: 820px) { .kpi-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; } }
 
     .kpi-card {
       background: linear-gradient(168deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 88%, var(--surface-soft)) 100%);
       border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
       border-radius: var(--radius);
-      padding: 13px 14px;
+      padding: 12px 13px;
       box-shadow: var(--shadow-card), inset 0 1px 0 var(--tile-bevel-top), inset 0 -1px 0 var(--tile-bevel-btm);
       display: flex;
       flex-direction: column;
       gap: 4px;
+      min-width: 0;
     }
-    .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .kpi-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; letter-spacing: 0.005em; }
-    .kpi-val { font-size: 21px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.18; font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 11px; color: var(--muted); }
+    /* v1.4.8 移动端 5 卡零孤岛法则：第 5 张卡自动通栏横排，消灭右侧大块空白与断字 */
+    @media (max-width: 819px) {
+      #rev-kpis .kpi-card.is-wide-m {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 11px 14px;
+      }
+      #rev-kpis .kpi-card.is-wide-m .kpi-wide-left {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      #rev-kpis .kpi-card.is-wide-m .kpi-wide-right {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+        text-align: right;
+        min-width: 0;
+      }
+    }
+    @media (min-width: 820px) {
+      #rev-kpis .kpi-card.is-wide-m .kpi-wide-left,
+      #rev-kpis .kpi-card.is-wide-m .kpi-wide-right { display: contents; }
+    }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; min-width: 0; }
+    .kpi-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; letter-spacing: 0.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-val { font-size: 20px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.18; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .kpi-sub { font-size: 11px; color: var(--muted); line-height: 1.38; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .delta-pill {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       padding: 1.5px 6px;
       border-radius: var(--radius-pill);
       background: var(--surface-soft);
       color: var(--muted);
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .delta-pill.up { background: var(--good-bg); color: var(--good-ink); }
     .delta-pill.down { background: var(--bad-bg); color: var(--bad-ink); }
@@ -2758,6 +2927,60 @@
 
     /* v1.2.5 症状反查 / 异常溯源 */
     .attr-ctrl-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    @media (max-width: 639px) {
+      .attr-ctrl-group, .chart-ctrl-row { width: 100%; justify-content: space-between; }
+    }
+    #btn-chart-ma7 {
+      height: 27px;
+      min-height: 27px !important;
+      padding: 0 10px !important;
+      font-size: 11.5px !important;
+      font-weight: 700;
+    }
+    .sheet-box > .card-head { flex-wrap: nowrap; }
+    .sheet-box > .card-head .card-title-wrap { flex: 1; min-width: 0; }
+    .sheet-box > .card-head .card-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .weight-input-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr) auto;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .weight-input-grid .input {
+      height: 36px;
+      min-height: 36px !important;
+      padding: 4px 8px;
+      font-size: 13px !important;
+    }
+    .weight-input-grid .btn {
+      height: 36px;
+      min-height: 36px !important;
+      padding: 0 13px;
+      white-space: nowrap;
+    }
+    .mod-toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    @media (min-width: 640px) {
+      .mod-toggle-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+    .mod-toggle-grid .pill { width: 100%; padding: 6px 4px; font-size: 12.5px; }
+    @media (max-width: 520px) {
+      .switch-row.is-seg-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 9px;
+      }
+      .switch-row.is-seg-row .seg-caps {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+      }
+      .switch-row.is-seg-row .seg-cap { text-align: center; padding: 5px 8px; }
+    }
     .seg-caps {
       display: inline-flex;
       align-items: center;
@@ -2877,12 +3100,16 @@
       background: transparent;
       color: var(--muted);
       font-size: 12px;
-      padding: 3px 8px;
-      margin: -3px -4px;
+      padding: 2px 5px;
+      margin: 0;
       border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: left;
       transition: background-color 0.16s ease, color 0.16s ease;
     }
     .date-sub-btn.rhythm-on {
@@ -4363,21 +4590,22 @@
       width: 100%;
       border: 1px solid var(--border);
       background: linear-gradient(170deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 86%, var(--surface-soft)) 100%);
-      border-radius: 15px;
-      padding: 8px 12px;
+      border-radius: 13px;
+      padding: 6px 11px;
+      min-height: 31px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 9px;
       text-align: left;
       box-shadow: var(--shadow-card), inset 0 1px 0 var(--lg-reflect), inset 1px 0 0 var(--lg-edge);
       transition: border-color 0.16s ease, transform 0.14s ease;
     }
     @media (hover: hover) and (pointer: fine) { .battery-strip:hover { border-color: var(--accent); } }
     .battery-strip:active { transform: scale(0.99); }
-    .battery-strip-left { display: flex; align-items: baseline; gap: 6px; min-width: 0; flex-shrink: 0; }
+    .battery-strip-left { display: flex; align-items: baseline; gap: 5px; min-width: 0; flex-shrink: 0; }
     .battery-score-num {
-      font-size: 16px;
+      font-size: 14.5px;
       font-weight: 800;
       letter-spacing: -0.03em;
       line-height: 1;
@@ -4387,7 +4615,7 @@
     .battery-score-num.good { color: var(--good-ink); }
     .battery-score-num.bad { color: var(--bad-ink); }
     .battery-short-lbl {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--muted);
       white-space: nowrap;
@@ -4396,7 +4624,7 @@
       position: relative;
       flex: 1;
       min-width: 72px;
-      height: 11px;
+      height: 9px;
       border-radius: 999px;
       background: color-mix(in srgb, var(--tile-track) 88%, var(--bg));
       border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
@@ -4611,20 +4839,30 @@
       background: color-mix(in srgb, var(--mod-sleep) 12%, var(--surface));
       color: var(--mod-sleep);
     }
+    .weather-trigger-btn.go-today-pill {
+      color: var(--accent-soft-ink);
+      border-color: var(--accent-soft-border);
+      background: var(--accent-soft);
+      padding: 0 9px;
+      height: 28px;
+      min-height: 28px !important;
+    }
+    .weather-trigger-btn {
+      height: 28px;
+      min-height: 28px !important;
+      padding: 0 9.5px;
+    }
     .weather-grid {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 7px;
-    }
-    @media (max-width: 420px) {
-      .weather-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      gap: 6px;
     }
     .weather-card {
       border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
       background: linear-gradient(175deg, var(--surface) 0%, var(--bg) 100%);
       color: var(--ink);
-      border-radius: 13px;
-      padding: 10px 6px;
+      border-radius: 12px;
+      padding: 9px 3px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -4643,7 +4881,8 @@
       box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 26%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
     .weather-card-title { font-size: 12px; font-weight: 700; line-height: 1.2; }
-    .weather-card-sub { font-size: 10px; opacity: 0.72; line-height: 1.15; }
+    .weather-card-sub { font-size: 9.5px; opacity: 0.72; line-height: 1.15; white-space: nowrap; }
+    @media (max-width: 400px) { .weather-card-sub { display: none; } }
     .weather-auto-bar {
       display: flex;
       align-items: center;
@@ -4860,16 +5099,18 @@
     <section id="page-today" class="stack">
       <!-- 1. 可展开日期条（微实验瘦身为日期旁一行短句，不顶歪首屏 6 格） -->
       <div class="card date-card">
-        <div class="date-head">
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;flex:1;">
+        <div id="today-date-head" class="date-head-today">
+          <div class="date-head-left">
             <button id="btn-cal-toggle" type="button" class="month-btn"></button>
             <button id="date-sub-text" type="button" class="date-sub-btn" title="轻点切换连续记录与本周睡眠达标"></button>
-            <button id="btn-exp-mini" type="button" class="exp-mini-chip hidden" title="展开本周微实验"><span id="ico-exp-banner"></span><span id="today-exp-mini-text"></span></button>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <div class="date-head-right">
             <button id="btn-weather-open" type="button" class="weather-trigger-btn" title="记录当日天气与光照因素（1 秒手点或自动获取）"><span id="ico-weather-btn"></span><span id="weather-btn-text">天候</span></button>
-            <button id="btn-go-today" type="button" class="btn btn-sm hidden">回今天</button>
+            <button id="btn-go-today" type="button" class="weather-trigger-btn go-today-pill hidden">回今天</button>
           </div>
+        </div>
+        <div id="exp-mini-row" class="hidden" style="margin-bottom:6px;display:flex;align-items:center;">
+          <button id="btn-exp-mini" type="button" class="exp-mini-chip" style="max-width:100%;" title="展开本周微实验"><span id="ico-exp-banner"></span><span id="today-exp-mini-text"></span></button>
         </div>
 
         <div id="today-exp-banner" class="exp-banner hidden" style="margin-bottom:8px;">
@@ -5337,23 +5578,25 @@
 
     <!-- ==================== PAGE 2: 复盘 ==================== -->
     <section id="page-review" class="stack hidden">
-      <!-- 自由日期区间控制 -->
-      <div class="card">
-        <div class="date-head" style="margin-bottom:0;">
-          <div id="rev-presets" class="pill-row">
-            <button type="button" class="pill" data-preset="7d">近 7 天</button>
-            <button type="button" class="pill" data-preset="14d">近 14 天</button>
-            <button type="button" class="pill" data-preset="thisMonth">本月</button>
-            <button type="button" class="pill" data-preset="lastMonth">上月</button>
-            <button type="button" class="pill" data-preset="90d">近 90 天</button>
-            <button type="button" class="pill" data-preset="thisYear">本年度</button>
+      <!-- 自由日期区间控制（v1.4.8 四层严密排版：3×2 预设 · 内凹日期槽 · 50/50 工具条 · 横滑过滤条） -->
+      <div class="card rev-ctrl-card">
+        <div id="rev-presets" class="rev-presets-grid">
+          <button type="button" class="pill" data-preset="7d">近 7 天</button>
+          <button type="button" class="pill" data-preset="14d">近 14 天</button>
+          <button type="button" class="pill" data-preset="thisMonth">本月</button>
+          <button type="button" class="pill" data-preset="lastMonth">上月</button>
+          <button type="button" class="pill" data-preset="90d">近 90 天</button>
+          <button type="button" class="pill" data-preset="thisYear">本年度</button>
+        </div>
+        <div class="rev-mid-row">
+          <div class="rev-range-bar">
+            <input id="rev-start" type="date" class="input rev-date-in" aria-label="开始日期" />
+            <span class="meta" style="font-size:11px;padding:0 2px;">至</span>
+            <input id="rev-end" type="date" class="input rev-date-in" aria-label="结束日期" />
           </div>
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <input id="rev-start" type="date" class="input" style="width:auto;padding:5px 8px;" />
-            <span class="meta">至</span>
-            <input id="rev-end" type="date" class="input" style="width:auto;padding:5px 8px;" />
-            <button id="btn-open-manual" type="button" class="btn btn-sm"></button>
-            <button id="btn-open-brief" type="button" class="btn btn-primary btn-sm"></button>
+          <div class="rev-tools-grid">
+            <button id="btn-open-manual" type="button" class="btn btn-sm rev-tool-btn"></button>
+            <button id="btn-open-brief" type="button" class="btn btn-sm rev-tool-btn is-soft-accent"></button>
           </div>
         </div>
         <div id="rev-phase-filter-bar" class="rev-filter-bar hidden"></div>
@@ -5371,9 +5614,9 @@
               <button type="button" class="seg-cap active" data-amode="habit">按习惯影响</button>
               <button type="button" class="seg-cap" data-amode="symptom">按异常反查</button>
             </div>
-            <div id="attr-scope-row" class="pill-row">
-              <button type="button" class="pill pill-sm active" data-scope="range">当前区间</button>
-              <button type="button" class="pill pill-sm" data-scope="all">全部历史</button>
+            <div id="attr-scope-row" class="seg-caps" role="tablist" aria-label="样本范围">
+              <button type="button" class="seg-cap active" data-scope="range">当前区间</button>
+              <button type="button" class="seg-cap" data-scope="all">全部历史</button>
             </div>
           </div>
         </div>
@@ -5643,9 +5886,9 @@
         </div>
         <div class="card">
           <div class="card-head"><h3 class="card-title">体重趋势与流水</h3><span id="w-latest-meta" class="meta"></span></div>
-          <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
-            <input id="w-date" type="date" class="input" style="flex:1;min-width:130px;" />
-            <input id="w-val" type="number" step="0.1" class="input" style="width:110px;" placeholder="体重 kg" />
+          <div class="weight-input-grid">
+            <input id="w-date" type="date" class="input" aria-label="体重日期" />
+            <input id="w-val" type="number" step="0.1" class="input" placeholder="体重 kg" />
             <button id="btn-w-add" type="button" class="btn btn-primary">记录</button>
           </div>
           <div id="w-dup-bar" class="weight-dup-bar hidden"></div>
@@ -5663,7 +5906,7 @@
         </div>
         <div class="card">
           <div class="card-head"><h3 class="card-title">模块显示开关</h3><span class="meta">点按启用或隐藏</span></div>
-          <div id="cfg-mod-toggles" class="pill-row"></div>
+          <div id="cfg-mod-toggles" class="mod-toggle-grid"></div>
           <label class="switch-row" for="chk-card-pager" style="margin-top:10px;padding:8px 11px;min-height:40px;">
             <div>
               <div style="font-size:12.5px;font-weight:600;">单卡底部显示「上一项 / 下一项」翻页栏</div>
@@ -5740,22 +5983,22 @@
           <div><div style="font-weight:700;">深色模式（仅当前设备生效）</div><div class="meta">不随云端同步，手机与电脑可分别保持习惯</div></div>
           <span class="switch"><input id="chk-dark" type="checkbox" /><span class="switch-track"></span></span>
         </label>
-        <div class="card switch-row" style="cursor:default;">
-          <div>
+        <div class="card switch-row is-seg-row" style="cursor:default;">
+          <div style="min-width:0;">
             <div style="font-weight:700;">首页卡片质感</div>
-            <div class="meta">青白柔雾（默认极简） · 分色柔雾（实验轻染模块色）</div>
+            <div class="meta">青白柔雾（极简默认） · 分色柔雾（轻染模块色）</div>
           </div>
           <div id="sub-glass-seg" class="seg-caps" role="tablist" aria-label="首页卡片质感">
             <button type="button" class="seg-cap active" data-glass="mist">青白柔雾</button>
             <button type="button" class="seg-cap" data-glass="tint">分色柔雾</button>
           </div>
         </div>
-        <div class="card switch-row" style="cursor:default;">
+        <div class="card switch-row is-seg-row" style="cursor:default;">
           <div style="display:flex;align-items:center;gap:10px;min-width:0;">
             <span id="sub-icon-preview" class="icon-style-preview" aria-hidden="true"></span>
             <div style="min-width:0;">
               <div style="font-weight:700;">桌面图标风格</div>
-              <div class="meta">琉璃玻璃（立体光感） · 纯净扁平（重新添加到主屏幕生效）</div>
+              <div class="meta">重新「添加到主屏幕」后生效</div>
             </div>
           </div>
           <div id="sub-icon-seg" class="seg-caps" role="tablist" aria-label="桌面图标风格">
@@ -12955,17 +13198,17 @@
           ui.focusMod = 'tiles';
         }
         const expBanner = document.getElementById('today-exp-banner');
-        const expMini = document.getElementById('btn-exp-mini');
+        const expMiniRow = document.getElementById('exp-mini-row');
         if (state.experiment && state.experiment.status === 'active' && state.experiment.title) {
           const expLabel = stealthMode ? '观察进行中' : state.experiment.title;
-          if (expMini) {
-            expMini.classList.remove('hidden');
+          if (expMiniRow) {
+            expMiniRow.classList.toggle('hidden', ui.expBannerExpanded);
             document.getElementById('today-exp-mini-text').textContent = expLabel;
           }
           expBanner.classList.toggle('hidden', !ui.expBannerExpanded);
           document.getElementById('today-exp-text').textContent = stealthMode ? '本周观察进行中' : `本周微实验：${state.experiment.title}`;
         } else {
-          if (expMini) expMini.classList.add('hidden');
+          if (expMiniRow) expMiniRow.classList.add('hidden');
           expBanner.classList.add('hidden');
           ui.expBannerExpanded = false;
         }
@@ -13105,7 +13348,10 @@
       function renderDateBar() {
         const cur = todayKey();
         const dObj = parseDate(ui.date);
-        document.getElementById('btn-cal-toggle').innerHTML = `<span>${dObj.getFullYear()}年${dObj.getMonth() + 1}月</span>${ico('chevDown', 'ico-sm')}`;
+        const isTodayDate = ui.date === cur;
+        document.getElementById('btn-cal-toggle').innerHTML = `<span><span class="m-yr">${dObj.getFullYear()}年</span>${dObj.getMonth() + 1}月</span>${ico('chevDown', 'ico-sm')}`;
+        const dateHeadEl = document.getElementById('today-date-head');
+        if (dateHeadEl) dateHeadEl.classList.toggle('has-go-today', !isTodayDate);
         const subEl = document.getElementById('date-sub-text');
         if (subEl) {
           if (dateBadgeMode) {
@@ -13120,22 +13366,22 @@
               const r7 = state.records[addDays(cur, -k)];
               if (r7 && !r7.deleted && r7.sleep && r7.sleep.hours !== null && Number(r7.sleep.hours) >= getTargetSleep()) sleepOk++;
             }
-            subEl.textContent = `连续记录 ${streak} 天 · 近7日达标 ${sleepOk}/7`;
+            subEl.textContent = `连记${streak}天 · 睡达标${sleepOk}/7`;
             subEl.classList.add('rhythm-on');
           } else {
-            const suffix = ui.date === cur ? ' · 今天' : '';
+            const suffix = isTodayDate ? ' · 今天' : '';
             const phList = getPhasesForDate(ui.date);
             let phTag = '';
             if (phList.length) {
               const ph = phList[0];
               const dayNo = Math.max(1, Math.round((parseDate(ui.date) - parseDate(ph.start)) / 86400000) + 1);
-              phTag = ` · ${ph.name}第${dayNo}天`;
+              phTag = ` · ${ph.name}D${dayNo}`;
             }
-            subEl.textContent = `${Number(ui.date.slice(5, 7))}月${Number(ui.date.slice(8))}日 ${wkStr(ui.date)}${suffix}${phTag}`;
+            subEl.textContent = `${Number(ui.date.slice(8))}日 ${wkStr(ui.date)}${suffix}${phTag}`;
             subEl.classList.remove('rhythm-on');
           }
         }
-        document.getElementById('btn-go-today').classList.toggle('hidden', ui.date === cur);
+        document.getElementById('btn-go-today').classList.toggle('hidden', isTodayDate);
         renderWeatherTrigger(getRec(ui.date));
         updateNightGlow();
 
@@ -17559,7 +17805,7 @@
               const b = document.createElement('button');
               b.type = 'button';
               b.className = 'pill pill-sm ep-pill' + (isExcl ? ' active' : '');
-              b.textContent = isExcl ? `已拿掉「${pn}」· 恢复` : `暂时拿掉这趟「${pn}」`;
+              b.textContent = isExcl ? `已剔除「${pn}」· 恢复` : `剔除「${pn}」`;
               b.addEventListener('click', () => {
                 ui.excludedPhases[pn] = !ui.excludedPhases[pn];
                 renderReview();
@@ -17570,7 +17816,7 @@
               const rb = document.createElement('button');
               rb.type = 'button';
               rb.className = 'pill pill-sm' + (ui.excludeRainy ? ' active' : '');
-              rb.innerHTML = `${glyphSvg('wxRain', 'g-ico-sm')}<span>${ui.excludeRainy ? `已拿掉阴雨天 (${rainyInWin}天) · 恢复` : `暂时拿掉阴雨天 (${rainyInWin}天)`}</span>`;
+              rb.innerHTML = `${glyphSvg('wxRain', 'g-ico-sm')}<span>${ui.excludeRainy ? `已剔除阴雨(${rainyInWin}天) · 恢复` : `剔除阴雨 (${rainyInWin}天)`}</span>`;
               rb.addEventListener('click', () => {
                 ui.excludeRainy = !ui.excludeRainy;
                 renderReview();
@@ -17585,19 +17831,19 @@
           const diff = Math.round(a.completeness - prevA.completeness);
           if (diff === 0) return '<span class="delta-pill">持平</span>';
           const cls = diff > 0 ? 'up' : 'down';
-          return `<span class="delta-pill ${cls}" data-tip="上期覆盖率 ${prevA.completeness}%">${diff > 0 ? `多 ${diff} 个百分点` : `少 ${Math.abs(diff)} 个百分点`}</span>`;
+          return `<span class="delta-pill ${cls}" data-tip="上期覆盖率 ${prevA.completeness}%">${diff > 0 ? `+${diff}%` : `${diff}%`}</span>`;
         })();
         const sleepSubTxt = a.sN === 0
-          ? `这 ${a.span} 天没有睡眠记录`
-          : `已记 ${a.sN}/${a.span} 天${a.wakeAvg !== null ? ` · 恢复 ${a.wakeAvg.toFixed(1)}/3` : ''}`;
+          ? `本期无睡眠记录`
+          : `已记 ${a.sN}/${a.span}天${a.wakeAvg !== null ? ` · 恢复 ${a.wakeAvg.toFixed(1)}/3` : ''}`;
         const exHasAny = a.exDays > 0 || a.exRestDays > 0;
         const exValTxt = !exHasAny ? '未记' : `${a.exDays} 天`;
         const exSubTxt = a.exDays
-          ? `${a.exHas90Plus ? '至少 ' : '累计约 '}${a.exMins} 分钟${a.exHas90Plus ? '（含90m+）' : ''}${a.exMissingDurN ? ` · ${a.exMissingDurN}天未填时长` : ''}`
+          ? `${a.exHas90Plus ? '至少' : '约'} ${a.exMins} 分钟${a.exMissingDurN ? ` · ${a.exMissingDurN}天未填` : ''}`
           : (a.exRestDays > 0 ? `确认休整 ${a.exRestDays} 天` : '本期未记运动');
         document.getElementById('rev-kpis').innerHTML = `
           <div class="kpi-card">
-            <div class="kpi-top"><span class="kpi-lbl">有效打卡天数</span>${covDeltaPill}</div>
+            <div class="kpi-top"><span class="kpi-lbl">打卡天数</span>${covDeltaPill}</div>
             <div class="kpi-val">${a.recs.length}/${a.span} 天</div>
             <div class="kpi-sub">覆盖率 ${a.completeness}%</div>
           </div>
@@ -17607,19 +17853,24 @@
             <div class="kpi-sub">${sleepSubTxt}</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-top"><span class="kpi-lbl">综合状态均分</span>${renderDeltaPill(a.scoreAvg, prevA.scoreAvg, '', true)}</div>
+            <div class="kpi-top"><span class="kpi-lbl">综合状态</span>${renderDeltaPill(a.scoreAvg, prevA.scoreAvg, '', true)}</div>
             <div class="kpi-val">${a.scoreAvg !== null ? a.scoreAvg.toFixed(1) + ' /5' : '-'}</div>
-            <div class="kpi-sub">已记 ${a.scN}/${a.span} 天 · 蔬菜达标 ${a.vegPassRate ?? '-'}%</div>
+            <div class="kpi-sub">${a.scN}/${a.span}天 · 蔬菜达标 ${a.vegPassRate ?? '-'}%</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-top"><span class="kpi-lbl">运动频次</span>${exHasAny ? renderDeltaPill(a.exDays, prevA.exDays, '天', true) : '<span class="delta-pill">未记</span>'}</div>
             <div class="kpi-val">${exValTxt}</div>
             <div class="kpi-sub">${exSubTxt}</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-top"><span class="kpi-lbl">${stealthMode ? '日均饮液' : '日均饮液 / 释放'}</span></div>
-            <div class="kpi-val">${a.mlAvg !== null ? (a.mlAvg / 1000).toFixed(2) + ' L' : '-'}</div>
-            <div class="kpi-sub">${stealthMode ? `饮品已记 ${a.drN}/${a.span} 天` : `饮品${a.drN}天 · 释放 独${a.soloN}/绵${a.mutualN}/导${a.dominantN}/享${a.servicedN}`}</div>
+          <div class="kpi-card is-wide-m">
+            <div class="kpi-wide-left">
+              <div class="kpi-top"><span class="kpi-lbl">${stealthMode ? '日均饮液' : '饮液与释放'}</span></div>
+              <div class="kpi-val">${a.mlAvg !== null ? (a.mlAvg / 1000).toFixed(2) + ' L' : '-'}</div>
+            </div>
+            <div class="kpi-wide-right">
+              <div class="kpi-sub">饮品已记 ${a.drN}/${a.span} 天</div>
+              ${stealthMode ? '' : `<div class="kpi-sub">释放 独${a.soloN} · 绵${a.mutualN} · 导${a.dominantN} · 享${a.servicedN}</div>`}
+            </div>
           </div>
         `;
 
@@ -18349,7 +18600,7 @@
         // 底部角标
         ctx.fillStyle = C.muted;
         ctx.font = `600 14px ${fontBase}`;
-        const footTxt = `Generated locally by Loody v1.4.7 · ${todayKey()}`;
+        const footTxt = `Generated locally by Loody v1.4.8 · ${todayKey()}`;
         ctx.fillText(footTxt, (W - ctx.measureText(footTxt).width) / 2, totalH - 28);
 
         const fname = `loody-brief-${a.start.replace(/-/g, '')}-${a.end.replace(/-/g, '')}.png`;
@@ -18724,7 +18975,7 @@
         const fw = ws.length >= 2 ? ws[0] : null;
         const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
         const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasEffectiveLog(state.records[k])).length;
-        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.4.7';
+        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.4.8';
         document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
         document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
         const hubBkSub = document.getElementById('hub-backup-sub');
@@ -19218,7 +19469,7 @@
       function exportJsonBackup() {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.4.7-${todayKey().replace(/-/g, '')}.json`;
+        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.4.8-${todayKey().replace(/-/g, '')}.json`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         toast('已导出 JSON 备份');
       }
@@ -21646,7 +21897,7 @@
         const assetKeys = Object.keys(customAssets || {});
         const assetBytes = assetKeys.reduce((s, k) => s + String(customAssets[k] || '').length, 0);
         const report = {
-          version: 'v1.4.7',
+          version: 'v1.4.8',
           schemaVersion: state.schemaVersion,
           theme: state.settings.theme,
           glassStyle: getGlassStyle(),
@@ -21667,7 +21918,7 @@
           themeTokenAudit: themeReport
         };
         if (console && console.groupCollapsed) {
-          console.groupCollapsed('Loody Doctor v1.4.7');
+          console.groupCollapsed('Loody Doctor v1.4.8');
           console.table(themeReport);
           console.log(report);
           console.groupEnd();
