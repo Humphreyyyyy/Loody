@@ -30,8 +30,12 @@
           '13-mint': ['#EFF7F3', '#091512']
         };
         var bg = (bgs[th] || (th === 'custom' ? ['#F4F6F6', '#0D1315'] : bgs['12-deepsea']))[isDark ? 1 : 0];
+        var gs = localStorage.getItem('loody_local_glass_style');
+        if (gs !== 'mist' && gs !== 'tint') gs = (parsed && parsed.settings && parsed.settings.glassStyle === 'tint') ? 'tint' : 'mist';
         var r = document.documentElement;
         r.dataset.themeMode = isDark ? 'dark' : 'light';
+        r.dataset.themeId = th;
+        r.dataset.loodyGlass = gs;
         r.style.colorScheme = isDark ? 'dark' : 'light';
         r.style.backgroundColor = bg;
         var tc = document.getElementById('dynamic-theme-color');
@@ -43,7 +47,7 @@
   </script>
   <style>
     /* ==========================================================================
-       Loody v1.4.3 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
+       Loody v1.4.6 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
        ========================================================================== */
     :root {
       color-scheme: light;
@@ -79,16 +83,52 @@
       --flight-art-title: #5D1F2C;
       --flight-art-sub: rgba(116, 52, 64, 0.76);
 
-      /* 调和语义信号色 */
+      /* 调和语义信号色（新增独立克制预警琥珀色） */
       --good-bg: #E3F4F0;
       --good-border: #A8DBD0;
       --good-ink: #16685B;
+      --warn-bg: #FBF3E4;
+      --warn-border: #E8CA94;
+      --warn-ink: #915100;
       --bad-bg: #F9ECEC;
       --bad-border: #E5BCBA;
       --bad-ink: #9A3B36;
       --ep-bg: #ECEBF8;
       --ep-border: #C7C3E8;
       --ep-ink: #4B4684;
+
+      /* v1.4.4 全局模块语义色（常规 4 行为色跨主题稳定 · 状态随主题主色 · 释放继承各主题专属绯色） */
+      --mod-sleep: #385BA2;
+      --mod-food: #945015;
+      --mod-drinks: #006C88;
+      --mod-exercise: #127052;
+      --mod-status: var(--accent);
+      --mod-flight: var(--flight-ink);
+      --gold-bg: #FBF4E2;
+      --gold-border: #E4C580;
+      --gold-ink: #8C620C;
+      --lg-sub: color-mix(in srgb, var(--ink) 56%, var(--muted));
+      --lg-reflect: rgba(255, 255, 255, 0.88);
+      --lg-edge: rgba(255, 255, 255, 0.66);
+      --lg-tint-idle: 3%;
+      --lg-tint-rec: 5%;
+
+      /* v1.4.5 3D 主物件统一磨砂琉璃模具变量（浅色清透瓷白 · 深色自动降白为烟熏雾玻璃，彻底告别白贴纸） */
+      --obj-glass-hi: #FFFFFF;
+      --obj-glass-mid: #EBF3F7;
+      --obj-glass-lo: #C6D9E4;
+      --obj-ceramic-hi: #FFFFFF;
+      --obj-ceramic-mid: #EEF3F5;
+      --obj-ceramic-lo: #CAD8DF;
+      --obj-ceramic-in: #DCE7EC;
+      --obj-rim: rgba(255, 255, 255, 0.92);
+      --obj-shadow: rgba(12, 34, 46, 0.14);
+      --obj-metal-hi: #F4F8FA;
+      --obj-metal-mid: #BACCD4;
+      --obj-metal-lo: #7D97A3;
+      --obj-mirror-hi: #E9FCF8;
+      --obj-mirror-mid: #A8E5DC;
+      --obj-mirror-lo: #56ACA5;
 
       /* 环境微光与图表联动色 */
       --glow-sleep-ok: rgba(242, 206, 124, 0.34);
@@ -100,9 +140,18 @@
       --chart-line: #08253A;
       --chart-ref: #2FB7D6;
 
+      /* v1.4.6 微立体小方块、内凹柔槽与发丝分割线变量 */
+      --tile-bevel-top: rgba(255, 255, 255, 0.90);
+      --tile-bevel-btm: rgba(8, 37, 58, 0.06);
+      --tile-lift: 0 1px 2px rgba(8, 37, 58, 0.05), 0 3px 8px rgba(8, 37, 58, 0.03);
+      --tile-press: inset 0 1px 2px rgba(8, 37, 58, 0.09);
+      --recess-bg: color-mix(in srgb, var(--bg) 76%, var(--surface-soft));
+      --recess-shadow: inset 0 1px 2.5px rgba(8, 37, 58, 0.045);
+      --hairline: color-mix(in srgb, var(--border) 68%, transparent);
+
       /* 阴影、圆角与琉璃 Dock 材质变量 */
-      --radius: 16px;
-      --radius-sm: 10px;
+      --radius: 17px;
+      --radius-sm: 11px;
       --radius-pill: 999px;
       --shadow-card: 0 1px 3px rgba(8, 37, 58, 0.045), 0 5px 16px rgba(8, 37, 58, 0.03);
       --shadow-dock: 0 10px 34px rgba(8, 30, 48, 0.14), 0 2px 8px rgba(8, 30, 48, 0.06);
@@ -319,9 +368,9 @@
       gap: 12px;
     }
 
-    .brand { display: flex; align-items: center; gap: 9px; cursor: pointer; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; padding: 2px 4px; margin: -2px -4px; border-radius: 10px; }
-    .brand-logo { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; }
-    .brand-name { font-size: 16.5px; font-weight: 800; letter-spacing: -0.025em; }
+    .brand { display: flex; align-items: center; gap: 8px; cursor: pointer; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; padding: 2px 4px; margin: -2px -4px; border-radius: 10px; }
+    .brand-logo { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; }
+    .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -0.028em; }
     .stealth-dot {
       width: 6px;
       height: 6px;
@@ -677,11 +726,14 @@
 
     .card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid color-mix(in srgb, var(--border) 90%, transparent);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 15px 16px;
       box-shadow: var(--shadow-card), inset 0 1px 0 var(--card-specular);
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    @media (max-width: 767px) {
+      .card { padding: 14px 14px; }
     }
 
     .card-flight {
@@ -694,13 +746,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 13px;
     }
 
     .card-title-wrap { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
-    .card-title { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.015em; }
-    .meta { font-size: 12px; color: var(--muted); }
-    .block { margin-bottom: 12px; }
+    .card-title { margin: 0; font-size: 15px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.25; }
+    .meta { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .block { margin-bottom: 13px; }
     .block:last-child { margin-bottom: 0; }
 
     .label-row {
@@ -709,14 +761,15 @@
       justify-content: space-between;
       gap: 8px;
       font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 500;
+      color: color-mix(in srgb, var(--ink) 58%, var(--muted));
+      margin-bottom: 7px;
+      font-weight: 600;
+      letter-spacing: -0.005em;
     }
 
     .btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
+      border: 1px solid color-mix(in srgb, var(--border) 92%, transparent);
+      background: linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 86%, var(--surface-soft)) 100%);
       color: var(--ink);
       padding: 7px 13px;
       border-radius: var(--radius-sm);
@@ -726,10 +779,11 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top), 0 1px 2px rgba(8, 37, 58, 0.04);
       transition: all 0.14s ease;
     }
     @media (hover: hover) and (pointer: fine) { .btn:hover { border-color: var(--border-strong); background: var(--surface-soft); } }
-    .btn:active { transform: scale(0.96); }
+    .btn:active { transform: scale(0.965); box-shadow: var(--tile-press); }
     .btn-sm { padding: 5px 11px; font-size: 12px; min-height: 30px; }
 
     .btn-primary {
@@ -765,8 +819,8 @@
     .pill-row { display: flex; flex-wrap: wrap; gap: 7px; }
 
     .pill {
-      border: 1px solid var(--border);
-      background: var(--bg);
+      border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 76%, var(--bg)) 0%, var(--bg) 100%);
       color: var(--ink);
       padding: 6px 12px;
       border-radius: var(--radius-pill);
@@ -776,13 +830,20 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top), 0 1px 1.5px rgba(8, 37, 58, 0.03);
       transition: all 0.14s ease;
     }
-    @media (hover: hover) and (pointer: fine) { .pill:hover { border-color: var(--border-strong); } }
-    .pill:active { transform: scale(0.96); }
+    @media (hover: hover) and (pointer: fine) { .pill:hover { border-color: var(--border-strong); background: var(--surface); } }
+    .pill:active { transform: scale(0.96); box-shadow: var(--tile-press); }
     .pill-sm { padding: 5px 10.5px; font-size: 12px; }
 
-    .pill.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 24%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
     .pill.good.active { background: var(--good-bg); border-color: var(--good-border); color: var(--good-ink); font-weight: 600; }
     .pill.bad.active { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-ink); font-weight: 600; }
     .pill.ep-pill.active { background: var(--ep-bg); border-color: var(--ep-border); color: var(--ep-ink); font-weight: 700; }
@@ -803,11 +864,12 @@
     }
 
     .sub-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 11px;
+      background: var(--recess-bg);
+      border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
+      border-radius: 12px;
+      padding: 11px 12px;
       margin-top: 8px;
+      box-shadow: var(--recess-shadow);
     }
 
     .form-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -889,9 +951,10 @@
     .date-card {
       padding: 10px 12px;
       border-radius: 18px;
-      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      background: linear-gradient(168deg, color-mix(in srgb, var(--surface) 94%, transparent) 0%, color-mix(in srgb, var(--surface) 84%, var(--surface-soft)) 100%);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-card), inset 0 1px 0 var(--lg-reflect), inset 1px 0 0 var(--lg-edge);
     }
 
     .month-btn {
@@ -964,9 +1027,9 @@
     .cal-wk-head, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
     .cal-wk-head span { text-align: center; font-size: 11px; color: var(--muted); padding: 2px 0; }
     .cal-cell {
-      border: 1px solid var(--border);
-      background: var(--bg);
-      border-radius: 9px;
+      border: 1px solid color-mix(in srgb, var(--border) 84%, transparent);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 76%, var(--bg)) 0%, var(--bg) 100%);
+      border-radius: 10px;
       padding: 7px 2px 9px;
       min-height: 40px;
       display: flex;
@@ -977,12 +1040,21 @@
       font-size: 12.5px;
       font-weight: 600;
       position: relative;
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top), inset 0 -1px 0 var(--tile-bevel-btm), var(--tile-lift);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
+    @media (hover: hover) and (pointer: fine) { .cal-cell:hover { border-color: var(--border-strong); transform: translateY(-1px); } }
+    .cal-cell:active { transform: scale(0.95); box-shadow: var(--tile-press); }
     .cal-cell.recorded .day-dot { background: var(--accent-mid); }
-    .cal-cell.today { border-color: var(--accent); }
+    .cal-cell.today { border-color: var(--accent); background: var(--surface); }
     .cal-cell.in-ep { background: color-mix(in srgb, var(--ep-bg) 55%, var(--bg)); }
-    .cal-cell.is-future { opacity: 0.34; pointer-events: none; cursor: default; }
-    .cal-cell.selected { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .cal-cell.is-future { opacity: 0.32; box-shadow: none; pointer-events: none; cursor: default; }
+    .cal-cell.selected {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 30%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
     .cal-cell.recorded.selected .day-dot { background: var(--accent-ink); }
 
     /* Bento 定制 3D 微仪表盘磁贴 */
@@ -999,7 +1071,57 @@
       to { opacity: 1; transform: scale(1); }
     }
 
+    /* v1.4.4 柔雾玻璃首页（A 青白柔雾默认 / B 分色柔雾可选 · 零实时 backdrop-filter 死守 120Hz） */
+    .bento-tile[data-mod="sleep"] { --tile-mod: var(--mod-sleep); }
+    .bento-tile[data-mod="food"] { --tile-mod: var(--mod-food); }
+    .bento-tile[data-mod="drinks"] { --tile-mod: var(--mod-drinks); }
+    .bento-tile[data-mod="exercise"] { --tile-mod: var(--mod-exercise); }
+    .bento-tile[data-mod="status"] { --tile-mod: var(--mod-status); }
+    .bento-tile[data-mod="flight"] { --tile-mod: var(--flight-ink); }
+
+    html[data-loody-glass="tint"] { --lg-tint-idle: 11%; --lg-tint-rec: 16%; }
+    html[data-theme-mode="dark"] {
+      --lg-reflect: rgba(255, 255, 255, 0.16);
+      --lg-edge: rgba(255, 255, 255, 0.09);
+      --lg-tint-idle: 4%;
+      --lg-tint-rec: 6%;
+      --obj-glass-hi: #425B6E;
+      --obj-glass-mid: #273D4E;
+      --obj-glass-lo: #172734;
+      --obj-ceramic-hi: #3F525C;
+      --obj-ceramic-mid: #293A44;
+      --obj-ceramic-lo: #1B2830;
+      --obj-ceramic-in: #1E2E38;
+      --obj-rim: rgba(235, 248, 255, 0.46);
+      --obj-shadow: rgba(0, 6, 12, 0.42);
+      --obj-metal-hi: #7F9AA6;
+      --obj-metal-mid: #536B77;
+      --obj-metal-lo: #2F434E;
+      --obj-mirror-hi: #64AEA8;
+      --obj-mirror-mid: #337472;
+      --obj-mirror-lo: #1B4649;
+      --tile-bevel-top: rgba(255, 255, 255, 0.10);
+      --tile-bevel-btm: rgba(0, 0, 0, 0.32);
+      --tile-lift: 0 1.5px 3px rgba(0, 0, 0, 0.30), 0 4px 10px rgba(0, 0, 0, 0.18);
+      --tile-press: inset 0 1.5px 3px rgba(0, 0, 0, 0.38);
+      --recess-bg: color-mix(in srgb, var(--bg) 82%, #000000);
+      --recess-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.32);
+      --hairline: color-mix(in srgb, var(--border) 78%, transparent);
+    }
+    html[data-theme-mode="dark"][data-loody-glass="tint"] { --lg-tint-idle: 11%; --lg-tint-rec: 15%; }
+
+    /* 6 套官方主题专项柔雾校准（保留各主题灵魂与专属释放绯色） */
+    html[data-theme-id="12-deepsea"][data-theme-mode="dark"] { --lg-tint-idle: 3%; --lg-tint-rec: 5%; }
+    html[data-theme-id="12-deepsea"][data-theme-mode="dark"][data-loody-glass="tint"] { --lg-tint-idle: 9%; --lg-tint-rec: 13%; }
+    html[data-theme-id="07-aqua"] { --lg-tint-idle: 2%; --lg-tint-rec: 4%; }
+    html[data-theme-id="07-aqua"][data-loody-glass="tint"] { --lg-tint-idle: 8%; --lg-tint-rec: 12%; }
+    html[data-theme-id="09-glacier"]:not([data-theme-mode="dark"]) { --lg-reflect: rgba(255, 255, 255, 0.96); --lg-edge: rgba(255, 255, 255, 0.80); }
+    html[data-theme-id="10-lime"] { --lg-tint-idle: 1%; --lg-tint-rec: 3%; }
+    html[data-theme-id="10-lime"][data-loody-glass="tint"] { --lg-tint-idle: 7%; --lg-tint-rec: 10%; }
+    html[data-theme-id="13-mint"]:not([data-theme-mode="dark"]) .bento-tile { border-color: color-mix(in srgb, var(--border-strong) 76%, var(--border)); }
+
     .bento-tile {
+      --tile-mod: var(--accent);
       position: relative;
       overflow: hidden;
       isolation: isolate;
@@ -1012,32 +1134,62 @@
       justify-content: space-between;
       gap: 6px;
       color: var(--ink);
-      background: var(--surface);
-      border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
-      box-shadow: var(--shadow-card), inset 0 1px 0 var(--card-specular);
-      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+      background:
+        radial-gradient(115% 88% at 0% 0%, color-mix(in srgb, var(--lg-reflect) 42%, transparent) 0%, transparent 62%),
+        radial-gradient(96% 84% at 100% 100%, color-mix(in srgb, var(--tile-mod) var(--lg-tint-idle), transparent) 0%, transparent 72%),
+        linear-gradient(156deg, color-mix(in srgb, var(--surface) 96%, var(--tile-mod)) 0%, color-mix(in srgb, var(--surface) 90%, var(--surface-soft)) 100%);
+      border: 1px solid color-mix(in srgb, var(--border) 82%, color-mix(in srgb, var(--tile-mod) 18%, var(--border)));
+      box-shadow:
+        var(--shadow-card),
+        inset 0 1px 0 var(--lg-reflect),
+        inset 1px 0 0 var(--lg-edge),
+        inset 0 -1px 0 color-mix(in srgb, var(--tile-mod) 10%, transparent);
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.18s ease, box-shadow 0.16s ease;
     }
     @media (min-width: 768px) {
       .bento-tile { min-height: 134px; padding: 15px 16px; }
     }
-    @media (hover: hover) and (pointer: fine) { .bento-tile:hover { border-color: var(--border-strong); transform: translateY(-2px); } }
+    @media (hover: hover) and (pointer: fine) { .bento-tile:hover { border-color: color-mix(in srgb, var(--tile-mod) 38%, var(--border-strong)); transform: translateY(-2px); } }
     .bento-tile:active { transform: scale(0.975); }
     .bento-tile.recorded {
-      background: linear-gradient(155deg, color-mix(in srgb, var(--surface) 72%, var(--accent-soft)) 0%, var(--accent-soft) 100%);
-      border-color: color-mix(in srgb, var(--accent-soft-border) 85%, transparent);
+      background:
+        radial-gradient(118% 88% at 0% 0%, color-mix(in srgb, var(--lg-reflect) 50%, transparent) 0%, transparent 60%),
+        radial-gradient(108% 92% at 100% 100%, color-mix(in srgb, var(--tile-mod) var(--lg-tint-rec), transparent) 0%, transparent 76%),
+        linear-gradient(155deg, color-mix(in srgb, var(--surface) 84%, var(--accent-soft)) 0%, color-mix(in srgb, var(--accent-soft) 72%, var(--surface)) 100%);
+      border-color: color-mix(in srgb, var(--tile-mod) 26%, var(--accent-soft-border));
+      box-shadow:
+        var(--shadow-card),
+        inset 0 1px 0 var(--lg-reflect),
+        inset 1px 0 0 var(--lg-edge),
+        inset 0 -1px 0 color-mix(in srgb, var(--tile-mod) 16%, transparent);
+    }
+    html[data-loody-glass="tint"] .bento-tile.recorded {
+      background:
+        radial-gradient(118% 88% at 0% 0%, color-mix(in srgb, var(--lg-reflect) 48%, transparent) 0%, transparent 58%),
+        radial-gradient(112% 96% at 100% 100%, color-mix(in srgb, var(--tile-mod) var(--lg-tint-rec), transparent) 0%, transparent 78%),
+        linear-gradient(155deg, color-mix(in srgb, var(--surface) 88%, var(--tile-mod)) 0%, color-mix(in srgb, var(--surface) 82%, var(--tile-mod)) 100%);
     }
     .bento-tile.is-flight {
-      border-color: color-mix(in srgb, var(--flight-border) 65%, var(--border));
-      background: linear-gradient(155deg, var(--surface) 0%, color-mix(in srgb, var(--flight-bg) 42%, var(--surface)) 100%);
+      border-color: color-mix(in srgb, var(--flight-border) 68%, var(--border));
+      background:
+        radial-gradient(115% 88% at 0% 0%, color-mix(in srgb, var(--lg-reflect) 42%, transparent) 0%, transparent 62%),
+        radial-gradient(100% 88% at 100% 100%, color-mix(in srgb, var(--flight-ink) 8%, transparent) 0%, transparent 74%),
+        linear-gradient(155deg, var(--surface) 0%, color-mix(in srgb, var(--flight-bg) 44%, var(--surface)) 100%);
       color: var(--flight-ink);
     }
     .bento-tile.is-flight.recorded {
       border-color: var(--flight-border);
-      background: linear-gradient(155deg, color-mix(in srgb, var(--surface) 52%, var(--flight-bg)) 0%, var(--flight-bg) 100%);
+      background:
+        radial-gradient(118% 88% at 0% 0%, color-mix(in srgb, var(--lg-reflect) 46%, transparent) 0%, transparent 60%),
+        radial-gradient(108% 92% at 100% 100%, color-mix(in srgb, var(--flight-ink) 14%, transparent) 0%, transparent 76%),
+        linear-gradient(155deg, color-mix(in srgb, var(--surface) 58%, var(--flight-bg)) 0%, var(--flight-bg) 100%);
     }
     .bento-tile.is-flight.has-taste:not(.recorded) {
       border-color: color-mix(in srgb, var(--flight-border) 86%, var(--border));
-      background: linear-gradient(155deg, color-mix(in srgb, var(--surface) 76%, var(--flight-bg)) 0%, color-mix(in srgb, var(--flight-bg) 68%, var(--surface)) 100%);
+      background:
+        radial-gradient(115% 88% at 0% 0%, color-mix(in srgb, var(--lg-reflect) 44%, transparent) 0%, transparent 60%),
+        radial-gradient(106% 90% at 100% 100%, color-mix(in srgb, var(--flight-ink) 12%, transparent) 0%, transparent 76%),
+        linear-gradient(155deg, color-mix(in srgb, var(--surface) 74%, var(--flight-bg)) 0%, color-mix(in srgb, var(--flight-bg) 68%, var(--surface)) 100%);
     }
     .bento-tile.tile-lifting {
       transform: scale(1.03);
@@ -1092,13 +1244,17 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      opacity: 0.50;
-      filter: saturate(0.42) drop-shadow(0 4px 8px rgba(10, 28, 36, 0.09));
+      opacity: 0.74;
+      filter: saturate(0.76) drop-shadow(0 4px 8px rgba(10, 28, 36, 0.10));
       transform: translateY(2px) scale(0.92);
       transition: transform 0.30s cubic-bezier(0.22, 1.32, 0.36, 1), opacity 0.24s ease, filter 0.26s ease;
     }
     @media (min-width: 768px) {
       .tile-art-stage { width: 72px; height: 72px; margin-right: -2px; }
+    }
+    .bento-tile.is-flight:not(.recorded) .tile-art-stage {
+      opacity: 0.70;
+      filter: saturate(0.92) drop-shadow(0 4px 8px rgba(10, 28, 36, 0.08));
     }
     .bento-tile.recorded .tile-art-stage {
       opacity: 1;
@@ -1154,7 +1310,7 @@
       z-index: 0;
       pointer-events: none;
       transform-origin: bottom center;
-      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, transparent) 0%, color-mix(in srgb, var(--accent) 21%, transparent) 100%);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--mod-drinks) 12%, transparent) 0%, color-mix(in srgb, var(--mod-drinks) 22%, transparent) 100%);
       transition: transform 0.45s cubic-bezier(0.22, 1.1, 0.36, 1);
     }
     .tile-liquid-wave {
@@ -1165,7 +1321,7 @@
       width: 136%;
       height: 7px;
       display: block;
-      fill: color-mix(in srgb, var(--accent) 12%, transparent);
+      fill: color-mix(in srgb, var(--mod-drinks) 12%, transparent);
     }
     @keyframes liquidWaveSlosh {
       0% { transform: translate3d(0, 0, 0); }
@@ -1230,6 +1386,7 @@
     }
     .bento-tile.recorded .tile-chip { background: color-mix(in srgb, var(--surface) 74%, transparent); color: var(--accent-soft-ink); }
     .tile-chip.good { background: var(--good-bg); color: var(--good-ink); }
+    .tile-chip.warn { background: var(--warn-bg); color: var(--warn-ink); }
     .tile-chip.bad { background: var(--bad-bg); color: var(--bad-ink); }
     .tile-chip.flight { background: color-mix(in srgb, var(--surface) 68%, transparent); color: var(--flight-ink); }
 
@@ -1253,7 +1410,7 @@
     .tile-headline.flight { color: var(--flight-ink); }
 
     .tile-foot { display: flex; flex-direction: column; gap: 4px; width: 100%; }
-    .tile-foot-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--muted); min-height: 15px; }
+    .tile-foot-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--lg-sub); min-height: 15px; }
     .tile-foot-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     /* 全宽精密进度轨 + 达标基准刻线 */
@@ -1275,6 +1432,9 @@
       border-radius: 999px;
       background: linear-gradient(90deg, var(--accent-mid), var(--accent));
       transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bento-tile[data-mod="sleep"] .micro-bar-fill {
+      background: linear-gradient(90deg, color-mix(in srgb, var(--mod-sleep) 62%, var(--accent-mid)), var(--mod-sleep));
     }
     .micro-bar-tick {
       position: absolute;
@@ -1302,20 +1462,20 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .meal-slot-row.filled .meal-tag { background: var(--accent); color: var(--accent-ink); }
+    .meal-slot-row.filled .meal-tag { background: color-mix(in srgb, var(--mod-food) 18%, var(--surface-soft)); color: var(--mod-food); }
     .meal-slot-val { font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .meal-slot-val.empty { color: var(--muted); font-weight: 400; opacity: 0.58; }
 
     .macro-dots { display: inline-flex; align-items: center; gap: 3px; }
     .m-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--tile-track); }
-    .m-dot.on { background: var(--accent); }
+    .m-dot.on { background: var(--mod-food); }
     .m-dot.good { background: var(--good-ink); }
     .m-dot.bad { background: var(--bad-ink); }
 
     .effort-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 13px; }
     .effort-seg { width: 4px; border-radius: 2px; background: var(--tile-track); }
-    .effort-seg.on { background: var(--accent); }
-    .effort-seg.on.high { background: var(--bad-ink); }
+    .effort-seg.on { background: var(--mod-exercise); }
+    .effort-seg.on.high { background: var(--warn-ink); }
 
     .pulse-gauge { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; width: 100%; }
     .pulse-seg { height: 4.5px; border-radius: 999px; background: var(--tile-track); }
@@ -1393,9 +1553,9 @@
     @media (hover: hover) and (pointer: fine) { .q-pill:hover { border-color: var(--border-strong); color: var(--ink); } }
     .q-pill.recorded { background: var(--accent-soft); border-color: var(--accent-soft-border); color: var(--accent-soft-ink); }
     .q-pill.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-    .q-pill.is-flight { border-style: dashed; border-color: var(--flight-dashed); color: var(--flight-ink); }
-    .q-pill.is-flight.recorded { border-style: solid; background: var(--flight-bg); border-color: var(--flight-border); color: var(--flight-ink); }
-    .q-pill.is-flight.active { border-style: solid; background: var(--flight-active-bg); border-color: var(--flight-active-bg); color: var(--flight-active-ink); }
+    .q-pill.is-flight { border-color: color-mix(in srgb, var(--flight-border) 72%, var(--border)); background: color-mix(in srgb, var(--flight-bg) 38%, var(--surface)); color: var(--flight-ink); }
+    .q-pill.is-flight.recorded { background: var(--flight-bg); border-color: var(--flight-border); color: var(--flight-ink); }
+    .q-pill.is-flight.active { background: var(--flight-active-bg); border-color: var(--flight-active-bg); color: var(--flight-active-ink); }
 
     /* 桌面端双列总览 / 单卡聚焦 */
     .bento-wrap { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
@@ -1491,9 +1651,9 @@
     .sleep-step-btn {
       width: 38px;
       height: 36px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
+      border-radius: 11px;
+      border: 1px solid color-mix(in srgb, var(--border) 90%, transparent);
+      background: linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--bg) 78%, var(--surface-soft)) 100%);
       color: var(--ink);
       font-size: 12.5px;
       font-weight: 700;
@@ -1501,10 +1661,11 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top), inset 0 -1px 0 var(--tile-bevel-btm), var(--tile-lift);
       transition: all 0.14s ease;
     }
-    @media (hover: hover) and (pointer: fine) { .sleep-step-btn:hover { border-color: var(--accent); background: var(--surface-soft); } }
-    .sleep-step-btn:active { transform: scale(0.93); }
+    @media (hover: hover) and (pointer: fine) { .sleep-step-btn:hover { border-color: var(--accent); background: var(--surface); transform: translateY(-1px); } }
+    .sleep-step-btn:active { transform: scale(0.94); box-shadow: var(--tile-press); }
 
     .sleep-range {
       -webkit-appearance: none;
@@ -1562,14 +1723,14 @@
       .tick-btn.odd-major:not(.active) .tick-lbl { opacity: 0; }
     }
 
-    /* 轻折叠条 */
+    /* 轻折叠条（v1.4.6 砍虚线框：升级为柔雾微立体实底胶囊条） */
     .fold-toggle {
       width: 100%;
       min-height: 38px;
-      border: 1px dashed var(--border-strong);
-      background: var(--bg);
-      color: var(--muted);
-      border-radius: var(--radius-sm);
+      border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 62%, var(--surface-soft)) 0%, color-mix(in srgb, var(--bg) 68%, var(--surface-soft)) 100%);
+      color: color-mix(in srgb, var(--ink) 66%, var(--muted));
+      border-radius: 12px;
       padding: 8px 12px;
       font-size: 12.5px;
       font-weight: 600;
@@ -1578,13 +1739,13 @@
       justify-content: space-between;
       gap: 8px;
       text-align: left;
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top), 0 1px 2px rgba(8, 37, 58, 0.03);
       transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
     }
-    @media (hover: hover) and (pointer: fine) { .fold-toggle:hover { border-color: var(--accent); color: var(--ink); } }
+    @media (hover: hover) and (pointer: fine) { .fold-toggle:hover { border-color: var(--border-strong); background: var(--surface); color: var(--ink); } }
     .fold-toggle.has-val {
-      border-style: solid;
       border-color: var(--accent-soft-border);
-      background: var(--accent-soft);
+      background: linear-gradient(175deg, color-mix(in srgb, var(--surface) 40%, var(--accent-soft)) 0%, var(--accent-soft) 100%);
       color: var(--accent-soft-ink);
     }
     .fold-toggle .fold-summary {
@@ -1602,28 +1763,29 @@
     /* 饮品 1-Tap 速拍与流水 */
     .preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
     .preset-btn {
-      border: 1px solid var(--accent-soft-border);
-      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent-soft-border) 86%, transparent);
+      background: linear-gradient(168deg, color-mix(in srgb, var(--surface) 44%, var(--accent-soft)) 0%, var(--accent-soft) 100%);
       color: var(--accent-soft-ink);
-      border-radius: var(--radius-sm);
-      padding: 8.5px 11px;
+      border-radius: 12px;
+      padding: 9px 11px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
       font-size: 12.5px;
       font-weight: 600;
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top), inset 0 -1px 0 var(--tile-bevel-btm), var(--tile-lift);
       transition: all 0.14s ease;
     }
-    @media (hover: hover) and (pointer: fine) { .preset-btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); } }
-    .preset-btn:active { transform: scale(0.97); }
-    .water-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    @media (hover: hover) and (pointer: fine) { .preset-btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); transform: translateY(-1px); } }
+    .preset-btn:active { transform: scale(0.965); box-shadow: var(--tile-press); }
+    .water-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .water-btn {
-      border: 1px solid var(--border);
-      background: var(--bg);
+      border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
+      background: linear-gradient(175deg, var(--surface) 0%, color-mix(in srgb, var(--bg) 76%, var(--surface-soft)) 100%);
       color: var(--ink);
-      border-radius: var(--radius-sm);
-      padding: 8px 6px;
+      border-radius: 12px;
+      padding: 9px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1631,9 +1793,11 @@
       gap: 2px;
       font-size: 12.5px;
       font-weight: 600;
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top), inset 0 -1px 0 var(--tile-bevel-btm), var(--tile-lift);
+      transition: all 0.14s ease;
     }
-    @media (hover: hover) and (pointer: fine) { .water-btn:hover { border-color: var(--accent); } }
-    .water-btn:active { transform: scale(0.96); }
+    @media (hover: hover) and (pointer: fine) { .water-btn:hover { border-color: var(--accent); transform: translateY(-1px); } }
+    .water-btn:active { transform: scale(0.955); box-shadow: var(--tile-press); }
 
     .ledger-chip {
       border: 1px solid var(--border);
@@ -1660,11 +1824,11 @@
       gap: 6px;
       padding: 6px 8px;
       border-radius: 16px;
-      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      background: linear-gradient(170deg, color-mix(in srgb, var(--surface) 92%, transparent) 0%, color-mix(in srgb, var(--surface) 82%, var(--surface-soft)) 100%);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      box-shadow: var(--shadow-card), inset 0 1px 0 var(--card-specular);
+      box-shadow: var(--shadow-card), inset 0 1px 0 var(--lg-reflect), inset 1px 0 0 var(--lg-edge);
     }
     .cmd-left {
       display: flex;
@@ -1763,8 +1927,8 @@
       gap: 8px;
     }
     .qsync-act {
-      border: 1px solid var(--border);
-      background: var(--bg);
+      border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
+      background: linear-gradient(175deg, var(--surface) 0%, var(--bg) 100%);
       color: var(--ink);
       border-radius: 14px;
       padding: 11px 8px;
@@ -1774,6 +1938,7 @@
       justify-content: center;
       gap: 4px;
       text-align: center;
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top), inset 0 -1px 0 var(--tile-bevel-btm), var(--tile-lift);
       transition: all 0.16s ease;
     }
     @media (hover: hover) and (pointer: fine) { .qsync-act:hover { border-color: var(--accent); background: var(--surface-soft); transform: translateY(-1px); } }
@@ -1799,8 +1964,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
+      padding-top: 9px;
+      border-top: 1px solid var(--hairline);
       flex-wrap: wrap;
     }
     .qsync-link {
@@ -1823,14 +1988,15 @@
       gap: 8px;
     }
     .qtheme-card {
-      border: 1.5px solid var(--border);
-      background: var(--bg);
+      border: 1.5px solid color-mix(in srgb, var(--border) 88%, transparent);
+      background: linear-gradient(172deg, var(--surface) 0%, var(--bg) 100%);
       border-radius: 14px;
       padding: 9px 10px;
       display: flex;
       align-items: center;
       gap: 9px;
       text-align: left;
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top), var(--tile-lift);
       transition: all 0.15s ease;
     }
     @media (hover: hover) and (pointer: fine) { .qtheme-card:hover { border-color: var(--border-strong); } }
@@ -1908,8 +2074,8 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      padding-top: 6px;
-      border-top: 1px dashed var(--border);
+      padding-top: 7px;
+      border-top: 1px solid var(--hairline);
     }
     .saved-theme-chip {
       border: 1px solid var(--border);
@@ -1985,18 +2151,18 @@
     @media (min-width: 820px) { .kpi-grid { grid-template-columns: repeat(5, 1fr); } }
 
     .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: linear-gradient(168deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 88%, var(--surface-soft)) 100%);
+      border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
       border-radius: var(--radius);
       padding: 13px 14px;
-      box-shadow: var(--shadow-card);
+      box-shadow: var(--shadow-card), inset 0 1px 0 var(--tile-bevel-top), inset 0 -1px 0 var(--tile-bevel-btm);
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
     .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .kpi-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-size: 20px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; }
+    .kpi-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; letter-spacing: 0.005em; }
+    .kpi-val { font-size: 21px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.18; font-variant-numeric: tabular-nums; }
     .kpi-sub { font-size: 11px; color: var(--muted); }
 
     .delta-pill {
@@ -2015,11 +2181,12 @@
     .chart-scroll { width: 100%; overflow-x: auto; padding: 0 6px 4px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8px, #000 calc(100% - 8px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 8px, #000 calc(100% - 8px), transparent 100%); }
     .chart-legend { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); margin-bottom: 10px; }
     .leg-item { display: inline-flex; align-items: center; gap: 5px; }
-    .leg-bar { width: 10px; height: 10px; border-radius: 3px; background: var(--chart-bar); }
-    .leg-line { width: 14px; height: 2.5px; border-radius: 2px; background: var(--chart-line); }
-    .leg-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .leg-bar { width: 10px; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--mod-sleep) 45%, var(--surface)); border: 1px solid var(--mod-sleep); }
+    .leg-bar.is-drinks { background: color-mix(in srgb, var(--mod-drinks) 45%, var(--surface)); border-color: var(--mod-drinks); }
+    .leg-line { width: 14px; height: 2.5px; border-radius: 2px; background: var(--accent); }
+    .leg-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mod-exercise); }
     .leg-ring { width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--flight-ink); }
-    .leg-tick { width: 3px; height: 8px; border-radius: 1px; background: var(--bad-ink); }
+    .leg-tick { width: 3px; height: 8px; border-radius: 1px; background: var(--warn-ink); }
 
     .chart-tooltip {
       position: absolute;
@@ -2042,9 +2209,10 @@
     .empty-state {
       padding: 28px 18px;
       text-align: center;
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-sm);
-      background: var(--bg);
+      border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+      border-radius: 14px;
+      background: var(--recess-bg);
+      box-shadow: var(--recess-shadow);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -2067,13 +2235,14 @@
     @media (min-width: 768px) { .attr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
     .attr-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      background: linear-gradient(172deg, color-mix(in srgb, var(--surface) 76%, var(--bg)) 0%, var(--bg) 100%);
+      border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
+      border-radius: 13px;
       padding: 12px 13px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top), var(--tile-lift);
     }
     .attr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .attr-title { font-size: 13px; font-weight: 700; line-height: 1.35; }
@@ -2092,36 +2261,43 @@
 
     .dist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 7px; }
     .dist-tile {
-      border: 1px solid var(--border);
-      background: var(--bg);
-      border-radius: var(--radius-sm);
+      border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
+      background: linear-gradient(172deg, var(--surface) 0%, var(--bg) 100%);
+      border-radius: 12px;
       padding: 9px 10px;
       text-align: left;
       position: relative;
       display: flex;
       flex-direction: column;
       gap: 2px;
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top), inset 0 -1px 0 var(--tile-bevel-btm), var(--tile-lift);
+      transition: transform 0.14s ease, border-color 0.14s ease;
     }
-    @media (hover: hover) and (pointer: fine) { .dist-tile:hover { border-color: var(--accent); } }
+    @media (hover: hover) and (pointer: fine) { .dist-tile:hover { border-color: var(--accent); transform: translateY(-1px); } }
+    .dist-tile:active { transform: scale(0.97); box-shadow: var(--tile-press); }
     .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); display: inline-block; }
     .s-dot.t5, .s-dot.t4 { background: var(--good-ink); }
     .s-dot.t3 { background: var(--accent-mid); }
     .s-dot.t2, .s-dot.t1 { background: var(--bad-ink); }
 
-    .heat-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .heat-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .heat-cell {
       width: 30px;
       height: 30px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
+      border-radius: 9px;
+      border: 1px solid color-mix(in srgb, var(--border) 84%, transparent);
+      background: linear-gradient(175deg, color-mix(in srgb, var(--surface) 72%, var(--bg)) 0%, var(--bg) 100%);
       font-size: 11.5px;
-      font-weight: 600;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       position: relative;
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top), inset 0 -1px 0 var(--tile-bevel-btm), var(--tile-lift);
+      transition: transform 0.14s ease, border-color 0.14s ease;
     }
+    @media (hover: hover) and (pointer: fine) { .heat-cell:hover { transform: translateY(-1.5px) scale(1.04); border-color: var(--accent); } }
+    .heat-cell:active { transform: scale(0.93); box-shadow: var(--tile-press); }
     @media (max-width: 767px) {
       .heat-cell { width: 34px; height: 34px; font-size: 12px; }
     }
@@ -2207,15 +2383,18 @@
     @media (min-width: 640px) { .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
     .theme-card {
-      border: 1.5px solid var(--border);
-      background: var(--bg);
+      border: 1.5px solid color-mix(in srgb, var(--border) 88%, transparent);
+      background: linear-gradient(172deg, var(--surface) 0%, var(--bg) 100%);
       border-radius: var(--radius);
       padding: 12px;
       display: flex;
       align-items: center;
       gap: 12px;
       text-align: left;
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top), var(--tile-lift);
+      transition: transform 0.14s ease, border-color 0.14s ease;
     }
+    @media (hover: hover) and (pointer: fine) { .theme-card:hover { transform: translateY(-1px); border-color: var(--border-strong); } }
     .theme-card.active { border-color: var(--accent); background: var(--accent-soft); }
     .theme-preview { width: 52px; height: 52px; border-radius: 13px; overflow: hidden; flex-shrink: 0; box-shadow: 0 3px 10px rgba(0,0,0,0.14); }
     .theme-preview svg { width: 100%; height: 100%; display: block; }
@@ -2223,15 +2402,16 @@
     .asset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
     @media (min-width: 640px) { .asset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     .asset-slot {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px;
+      background: linear-gradient(172deg, var(--surface) 0%, var(--bg) 100%);
+      border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
+      border-radius: 13px;
+      padding: 11px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 7px;
       text-align: center;
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top), var(--tile-lift);
     }
     .asset-slot.has-custom { border-color: var(--accent-soft-border); background: var(--accent-soft); }
     .asset-preview { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 5px 10px rgba(10, 28, 36, 0.14)); }
@@ -2250,7 +2430,7 @@
     }
 
     .sync-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; background: var(--good-ink); }
-    .sync-dot.pending { background: #D98A2B; box-shadow: 0 0 0 0 rgba(217, 138, 43, 0.55); animation: loodyPulse 2s infinite; }
+    .sync-dot.pending { background: var(--warn-ink); box-shadow: 0 0 0 0 color-mix(in srgb, var(--warn-ink) 55%, transparent); animation: loodyPulse 2s infinite; }
     .sync-dot.remote { background: var(--accent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); animation: loodyPulse 2s infinite; }
     .sync-dot.syncing { background: var(--accent); animation: loodyPulse 1s infinite; }
 
@@ -2384,7 +2564,7 @@
       pointer-events: none;
     }
     .cloud-badge-dot.hidden { display: none !important; }
-    .cloud-badge-dot.pending { background: #D98A2B; animation: loodyPulse 2s infinite; }
+    .cloud-badge-dot.pending { background: var(--warn-ink); animation: loodyPulse 2s infinite; }
     .cloud-badge-dot.remote { background: var(--accent); animation: loodyPulse 2s infinite; }
     .cloud-badge-dot.syncing { background: var(--accent); animation: loodyPulse 0.9s infinite; }
 
@@ -2402,9 +2582,9 @@
       transition: all 0.14s ease;
     }
     .drink-slot-tag.late {
-      border-color: var(--bad-border);
-      background: var(--bad-bg);
-      color: var(--bad-ink);
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-ink);
     }
     .drink-del-x {
       border: none;
@@ -2422,34 +2602,74 @@
 
     /* 阶段续标柔和态 */
     .cmd-pill.ep-suggest {
-      border-style: dashed;
-      border-color: var(--ep-border);
-      background: color-mix(in srgb, var(--ep-bg) 52%, var(--surface));
+      border-color: color-mix(in srgb, var(--ep-border) 88%, transparent);
+      background: color-mix(in srgb, var(--ep-bg) 64%, var(--surface));
       color: var(--ep-ink);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ep-ink) 10%, transparent);
     }
 
-    /* v1.2.6 全模块精致单色简笔画小图标（Micro Line-Art Glyphs） */
+    /* v1.4.5-fix 瑞士/苹果级精密双线重微雕图标（主轮廓 1.55px + 内刻细纹 1.2px · 去多余糊底） */
     .g-ico {
-      width: 15px;
-      height: 15px;
+      width: 15.5px;
+      height: 15.5px;
       stroke: currentColor;
-      stroke-width: 1.65;
+      stroke-width: 1.55;
       fill: none;
       stroke-linecap: round;
       stroke-linejoin: round;
       flex-shrink: 0;
       display: inline-block;
       vertical-align: middle;
-      opacity: 0.84;
-      transition: transform 0.16s cubic-bezier(0.22, 1.35, 0.36, 1), opacity 0.14s ease;
+      opacity: 0.88;
+      transition: transform 0.18s cubic-bezier(0.22, 1.32, 0.36, 1), opacity 0.16s ease;
     }
-    .g-ico-sm { width: 13.5px; height: 13.5px; }
+    .g-ico-sm { width: 14.5px; height: 14.5px; }
     .g-ico-lg { width: 18px; height: 18px; }
-    .pill.active .g-ico { opacity: 1; }
+    .g-ico .g-sub {
+      stroke-width: 1.2;
+      opacity: 0.70;
+    }
+    .g-ico .g-dot {
+      fill: currentColor;
+      stroke: none;
+    }
+    .g-ico .g-tint {
+      fill: currentColor;
+      stroke: none;
+      opacity: 0.11;
+      transition: opacity 0.16s ease;
+    }
+    @keyframes glyphSelectPop {
+      0% { transform: scale(0.93); }
+      55% { transform: scale(1.09); }
+      100% { transform: scale(1); }
+    }
+    .pill.active .g-ico {
+      opacity: 1;
+      animation: glyphSelectPop 0.20s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pill.active .g-ico .g-sub { opacity: 0.86; }
+    .pill.active .g-ico .g-tint { opacity: 0.24; }
+    .preset-btn .g-ico .g-tint, .water-btn .g-ico .g-tint { opacity: 0.15; }
+    .routine-card-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent-soft-ink);
+      border: 1px solid var(--accent-soft-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
     @media (hover: hover) and (pointer: fine) {
       .pill:hover .g-ico, .preset-btn:hover .g-ico, .water-btn:hover .g-ico {
         opacity: 1;
         transform: scale(1.08);
+      }
+      .pill:hover .g-ico .g-tint, .preset-btn:hover .g-ico .g-tint, .water-btn:hover .g-ico .g-tint {
+        opacity: 0.19;
       }
     }
     .preset-name-wrap {
@@ -2479,20 +2699,21 @@
     }
 
     .same-yest-btn {
-      border: 1px dashed var(--border-strong);
-      background: color-mix(in srgb, var(--surface-soft) 72%, var(--surface));
-      color: var(--muted);
+      border: 1px solid color-mix(in srgb, var(--border-strong) 72%, transparent);
+      background: color-mix(in srgb, var(--surface-soft) 82%, var(--surface));
+      color: color-mix(in srgb, var(--ink) 66%, var(--muted));
       border-radius: 999px;
-      padding: 2px 9px;
+      padding: 2px 9.5px;
       min-height: 24px;
       font-size: 11.5px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top);
       transition: all 0.14s ease;
     }
-    @media (hover: hover) and (pointer: fine) { .same-yest-btn:hover { border-style: solid; border-color: var(--accent); color: var(--accent-soft-ink); background: var(--accent-soft); } }
+    @media (hover: hover) and (pointer: fine) { .same-yest-btn:hover { border-color: var(--accent); color: var(--accent-soft-ink); background: var(--accent-soft); } }
     .same-yest-btn:active { transform: scale(0.95); }
 
     /* v1.2.5 阶段对比镜 */
@@ -2514,13 +2735,14 @@
     .phase-mirror-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .phase-mirror-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .pm-cell {
-      background: color-mix(in srgb, var(--surface) 84%, transparent);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 6px 8px;
+      background: linear-gradient(175deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 82%, var(--bg)) 100%);
+      border: 1px solid color-mix(in srgb, var(--border) 84%, transparent);
+      border-radius: 10px;
+      padding: 7px 8px;
       display: flex;
       flex-direction: column;
       gap: 2px;
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top), var(--tile-lift);
     }
     .pm-lbl { font-size: 10.5px; color: var(--muted); }
     .pm-val { font-size: 13px; font-weight: 800; letter-spacing: -0.02em; }
@@ -2532,10 +2754,11 @@
     .seg-caps {
       display: inline-flex;
       align-items: center;
-      padding: 2px;
+      padding: 2.5px;
       border-radius: 999px;
-      background: var(--bg);
-      border: 1px solid var(--border);
+      background: var(--recess-bg);
+      border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
+      box-shadow: var(--recess-shadow);
       gap: 2px;
     }
     .seg-cap {
@@ -2548,7 +2771,11 @@
       font-weight: 600;
       transition: all 0.15s ease;
     }
-    .seg-cap.active { background: var(--accent); color: var(--accent-ink); }
+    .seg-cap.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 26%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
     .sym-panel {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -2592,10 +2819,11 @@
     .brief-card-title { font-size: 13px; font-weight: 800; letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 6px; }
     .brief-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
     .brief-kpi {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      background: linear-gradient(172deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 88%, var(--bg)) 100%);
+      border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
+      border-radius: 11px;
       padding: 8px 10px;
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top), var(--tile-lift);
     }
     .brief-kpi-lbl { font-size: 10.5px; color: var(--muted); }
     .brief-kpi-val { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; margin-top: 1px; }
@@ -2663,8 +2891,9 @@
       justify-content: flex-start;
     }
     .sleep-smart-btn {
-      border: 1px dashed var(--accent-soft-border);
-      background: color-mix(in srgb, var(--accent-soft) 72%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--accent-soft-border) 90%, transparent);
+      background: color-mix(in srgb, var(--accent-soft) 78%, var(--surface));
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top);
       color: var(--accent-soft-ink);
       border-radius: 999px;
       padding: 4px 11px;
@@ -2680,8 +2909,8 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      padding-top: 6px;
-      border-top: 1px dashed var(--border);
+      padding-top: 7px;
+      border-top: 1px solid var(--hairline);
     }
     .save-name-row .input {
       flex: 1;
@@ -2764,12 +2993,15 @@
     @media (min-width: 768px) {
       .flight-art-card { min-height: 168px; }
     }
-    /* 待选态四卡统一清透淡绯珍珠底，杜绝未选却像选中的假深色；选中后深绯天鹅绒立刻拉开层次 */
+    /* v1.4.5 抛光：待选态清透珍珠琉璃底（带左顶细棱光）vs 选中态深绯天鹅绒质感 */
     .flight-art-card.is-solo,
     .flight-art-card.is-mutual,
     .flight-art-card.is-dominant,
     .flight-art-card.is-serviced {
-      background: linear-gradient(132deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 76%, var(--flight-bg)) 100%);
+      background:
+        radial-gradient(110% 84% at 0% 0%, color-mix(in srgb, var(--lg-reflect) 48%, transparent) 0%, transparent 62%),
+        linear-gradient(138deg, color-mix(in srgb, var(--surface) 95%, var(--flight-bg)) 0%, color-mix(in srgb, var(--surface) 80%, var(--flight-bg)) 100%);
+      box-shadow: var(--shadow-card), inset 0 1px 0 var(--lg-reflect), inset 1px 0 0 var(--lg-edge);
     }
     .flight-art-grid.has-selection .flight-art-card:not(.active) {
       opacity: 0.56;
@@ -2820,7 +3052,7 @@
       border-width: 2px;
       border-color: var(--flight-active-bg);
       background: var(--flight-art-bg-active);
-      box-shadow: 0 10px 26px color-mix(in srgb, var(--flight-active-bg) 28%, transparent), 0 0 0 2px color-mix(in srgb, var(--flight-active-bg) 18%, transparent), inset 0 1px 0 var(--card-specular);
+      box-shadow: 0 12px 30px color-mix(in srgb, var(--flight-active-bg) 34%, transparent), 0 0 0 2px color-mix(in srgb, var(--flight-active-bg) 22%, transparent), inset 0 1.5px 0 var(--lg-reflect);
     }
     .flight-art-card.active .flight-art-aura { opacity: 1; transform: scale(1.08); }
 
@@ -3234,13 +3466,14 @@
     }
     .taste-lv-btn {
       border: 1px solid color-mix(in srgb, var(--flight-border) 75%, var(--border));
-      background: color-mix(in srgb, var(--surface) 82%, var(--flight-bg));
+      background: linear-gradient(175deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 76%, var(--flight-bg)) 100%);
       color: var(--flight-ink);
       border-radius: 11px;
       padding: 7px 4px;
       font-size: 12px;
       font-weight: 600;
       text-align: center;
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top), var(--tile-lift);
       transition: all 0.15s ease;
     }
     .taste-lv-btn:active { transform: scale(0.95); }
@@ -3447,9 +3680,8 @@
 
     /* v1.4.0 已清理废弃 A15 旧今夜按钮样式，保留卡内归属切换 */
     .day-cell.is-tonight:not(.selected) {
-      border-style: dashed;
-      border-color: var(--accent-soft-border);
-      background: color-mix(in srgb, var(--accent-soft) 42%, transparent);
+      border-color: color-mix(in srgb, var(--accent-soft-border) 84%, transparent);
+      background: color-mix(in srgb, var(--accent-soft) 52%, transparent);
     }
 
     /* v1.3.5 释放多笔时段流水胶囊 */
@@ -3459,7 +3691,7 @@
       gap: 6px;
       margin-bottom: 9px;
       padding-bottom: 8px;
-      border-bottom: 1px dashed var(--flight-border);
+      border-bottom: 1px solid color-mix(in srgb, var(--flight-border) 62%, transparent);
     }
     .flight-entry-chip {
       border: 1px solid var(--flight-border);
@@ -3517,8 +3749,9 @@
       padding: 8px 10px;
       margin-bottom: 10px;
       border-radius: 11px;
-      background: color-mix(in srgb, var(--accent-soft) 75%, var(--surface));
-      border: 1px dashed var(--accent-soft-border);
+      background: color-mix(in srgb, var(--accent-soft) 78%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--accent-soft-border) 88%, transparent);
+      border-left: 3px solid var(--accent-mid);
       color: var(--accent-soft-ink);
       font-size: 12px;
     }
@@ -3557,9 +3790,10 @@
     .attr-q-box {
       margin-top: 4px;
       padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--surface);
-      border: 1px dashed var(--ep-border);
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--ep-bg) 38%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--ep-border) 82%, transparent);
+      border-left: 3px solid var(--ep-ink);
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -3582,10 +3816,10 @@
     .chart-ctrl-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .caf-radar-line {
       margin-top: 8px;
-      padding: 7px 10px;
-      border-radius: 9px;
-      background: color-mix(in srgb, var(--surface) 82%, var(--accent-soft));
-      border: 1px dashed var(--accent-soft-border);
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--surface) 74%, var(--accent-soft));
+      border: 1px solid color-mix(in srgb, var(--accent-soft-border) 86%, transparent);
       color: var(--accent-soft-ink);
       font-size: 11.5px;
       font-weight: 600;
@@ -3595,9 +3829,9 @@
       line-height: 1.45;
     }
     .caf-radar-line.warn {
-      background: color-mix(in srgb, var(--bad-bg) 72%, var(--surface));
-      border-color: var(--bad-border);
-      color: var(--bad-ink);
+      background: color-mix(in srgb, var(--warn-bg) 76%, var(--surface));
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
     }
     .caf-radar-line.ok {
       background: color-mix(in srgb, var(--good-bg) 68%, var(--surface));
@@ -3694,8 +3928,9 @@
       flex-wrap: wrap;
       padding: 9px 12px;
       border-radius: 13px;
-      background: color-mix(in srgb, var(--bad-bg) 82%, var(--surface));
-      border: 1px dashed var(--bad-border);
+      background: color-mix(in srgb, var(--bad-bg) 84%, var(--surface));
+      border: 1px solid var(--bad-border);
+      border-left: 3px solid var(--bad-ink);
       color: var(--bad-ink);
       font-size: 12px;
       font-weight: 600;
@@ -3724,11 +3959,12 @@
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      padding: 7px 10px;
+      padding: 8px 10px;
       margin-bottom: 10px;
-      border-radius: 10px;
-      background: color-mix(in srgb, var(--accent-soft) 72%, var(--surface));
-      border: 1px dashed var(--accent-soft-border);
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--accent-soft) 76%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--accent-soft-border) 88%, transparent);
+      border-left: 3px solid var(--accent-mid);
       color: var(--accent-soft-ink);
       font-size: 12px;
       font-weight: 600;
@@ -3740,10 +3976,11 @@
     }
     .drink-slot-editor {
       margin-top: 7px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--bg);
-      border: 1px dashed var(--accent-soft-border);
+      padding: 9px 10px;
+      border-radius: 11px;
+      background: var(--recess-bg);
+      border: 1px solid color-mix(in srgb, var(--accent-soft-border) 86%, transparent);
+      box-shadow: var(--recess-shadow);
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -3751,9 +3988,9 @@
     .attr-copy-preview {
       margin-top: 4px;
       padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--surface);
-      border: 1px dashed var(--flight-border);
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--flight-bg) 42%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--flight-border) 82%, transparent);
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -3761,9 +3998,9 @@
       color: var(--ink);
     }
     .search-res-item.is-blocked {
-      opacity: 0.62;
+      opacity: 0.56;
       cursor: not-allowed;
-      border-style: dashed;
+      background: var(--recess-bg);
     }
 
     /* v1.3.8 饮食 2.0 · 首页去重直点 · 手势预览 · 数字轻亮 · 问号独立置顶区 */
@@ -3820,8 +4057,8 @@
       margin-top: 8px;
       padding: 6px 9px;
       border-radius: 9px;
-      background: color-mix(in srgb, var(--accent-soft) 68%, var(--surface));
-      border: 1px dashed var(--accent-soft-border);
+      background: color-mix(in srgb, var(--accent-soft) 72%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--accent-soft-border) 84%, transparent);
       font-size: 11.5px;
       color: var(--accent-soft-ink);
     }
@@ -3841,11 +4078,11 @@
       background: color-mix(in srgb, var(--accent-soft) 50%, var(--bg));
     }
     .food-meal-quick {
-      border: 1px dashed var(--border-strong);
-      background: var(--surface);
-      color: var(--muted);
+      border: 1px solid color-mix(in srgb, var(--border-strong) 72%, transparent);
+      background: color-mix(in srgb, var(--surface-soft) 78%, var(--surface));
+      color: color-mix(in srgb, var(--ink) 64%, var(--muted));
       border-radius: 999px;
-      padding: 1.5px 8px;
+      padding: 2px 9px;
       font-size: 11px;
       font-weight: 600;
       transition: all 0.14s ease;
@@ -3869,10 +4106,11 @@
       gap: 8px;
       flex-wrap: wrap;
       margin-top: 8px;
-      padding: 7px 10px;
-      border-radius: 10px;
-      background: color-mix(in srgb, var(--accent-soft) 72%, var(--surface));
-      border: 1px dashed var(--accent-soft-border);
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--accent-soft) 76%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--accent-soft-border) 88%, transparent);
+      border-left: 3px solid var(--accent-mid);
       color: var(--accent-soft-ink);
       font-size: 12px;
       font-weight: 600;
@@ -3917,7 +4155,7 @@
       flex-direction: column;
       gap: 5px;
     }
-    .pinned-q-card.is-shelved { opacity: 0.72; border-style: dashed; }
+    .pinned-q-card.is-shelved { opacity: 0.68; background: var(--recess-bg); }
 
     /* v1.3.9 演示沙盒条 · 两天对读 · 反例注解 · 症状基率 · 体重同日合并 · 阶段临时过滤 */
     .demo-sandbox-banner {
@@ -3940,9 +4178,9 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--hairline);
     }
     .sym-base-row {
       font-size: 11px;
@@ -3973,9 +4211,9 @@
     .counterex-box {
       margin-top: 4px;
       padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--surface);
-      border: 1px dashed var(--border-strong);
+      border-radius: 11px;
+      background: var(--recess-bg);
+      border: 1px solid color-mix(in srgb, var(--border) 84%, transparent);
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -3983,9 +4221,10 @@
     }
     .arc-preview-box {
       padding: 9px 11px;
-      border-radius: 10px;
-      background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
-      border: 1px dashed var(--accent-soft-border);
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--accent-soft) 64%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--accent-soft-border) 88%, transparent);
+      border-left: 3px solid var(--accent-mid);
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -3994,9 +4233,10 @@
     .weight-dup-bar {
       padding: 8px 10px;
       margin-bottom: 10px;
-      border-radius: 10px;
-      background: color-mix(in srgb, var(--accent-soft) 65%, var(--surface));
-      border: 1px dashed var(--accent-soft-border);
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--accent-soft) 72%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--accent-soft-border) 88%, transparent);
+      border-left: 3px solid var(--accent-mid);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -4115,7 +4355,7 @@
     .battery-strip {
       width: 100%;
       border: 1px solid var(--border);
-      background: color-mix(in srgb, var(--surface) 86%, transparent);
+      background: linear-gradient(170deg, color-mix(in srgb, var(--surface) 92%, transparent) 0%, color-mix(in srgb, var(--surface) 82%, var(--surface-soft)) 100%);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-radius: 15px;
@@ -4125,7 +4365,7 @@
       justify-content: space-between;
       gap: 10px;
       text-align: left;
-      box-shadow: var(--shadow-card), inset 0 1px 0 var(--card-specular);
+      box-shadow: var(--shadow-card), inset 0 1px 0 var(--lg-reflect), inset 1px 0 0 var(--lg-edge);
       transition: border-color 0.16s ease, transform 0.14s ease;
     }
     @media (hover: hover) and (pointer: fine) { .battery-strip:hover { border-color: var(--accent); } }
@@ -4215,12 +4455,13 @@
     .battery-factor-chip.neg { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-ink); }
     .battery-forecast {
       font-size: 12px;
-      line-height: 1.5;
-      color: var(--muted);
-      padding: 7px 10px;
-      border-radius: 10px;
-      background: var(--bg);
-      border: 1px dashed var(--border-strong);
+      line-height: 1.52;
+      color: color-mix(in srgb, var(--ink) 64%, var(--muted));
+      padding: 8px 11px;
+      border-radius: 11px;
+      background: var(--recess-bg);
+      border: 1px solid color-mix(in srgb, var(--border) 84%, transparent);
+      box-shadow: var(--recess-shadow);
     }
 
     /* v1.4.1 今日节律时间轴视图（总览模式可一键切换） */
@@ -4259,15 +4500,16 @@
     .tl-item {
       position: relative;
       width: 100%;
-      border: 1px solid var(--border);
-      background: var(--bg);
+      border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
+      background: linear-gradient(172deg, var(--surface) 0%, var(--bg) 100%);
       border-radius: 13px;
-      padding: 9px 12px;
+      padding: 9.5px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       text-align: left;
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top), var(--tile-lift);
       transition: border-color 0.15s ease, transform 0.14s ease, background 0.15s ease;
     }
     @media (hover: hover) and (pointer: fine) { .tl-item:hover { border-color: var(--accent); background: var(--surface-soft); transform: translateX(2px); } }
@@ -4325,8 +4567,8 @@
       font-weight: 600;
     }
     .sleep-band-stat strong { color: var(--ink); }
-    .sleep-band-stat.warn { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-ink); }
-    .sleep-band-stat.warn strong { color: var(--bad-ink); }
+    .sleep-band-stat.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-ink); }
+    .sleep-band-stat.warn strong { color: var(--warn-ink); }
     .sleep-band-stat.good { background: var(--good-bg); border-color: var(--good-border); color: var(--good-ink); }
     .sleep-band-stat.good strong { color: var(--good-ink); }
 
@@ -4350,13 +4592,14 @@
     .routine-trigger-btn:active { transform: scale(0.95); }
 
     .routine-card {
-      border: 1px solid var(--border);
-      background: var(--bg);
+      border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
+      background: linear-gradient(172deg, var(--surface) 0%, var(--bg) 100%);
       border-radius: 14px;
       padding: 11px 12px;
       display: flex;
       flex-direction: column;
       gap: 7px;
+      box-shadow: inset 0 1px 0 var(--tile-bevel-top), var(--tile-lift);
       transition: border-color 0.15s ease;
     }
     .routine-card-head {
@@ -4380,12 +4623,49 @@
       color: var(--muted);
     }
 
-    /* v1.4.2 满血黄金样本库（Golden Days Specimen Vault） */
-    .golden-dna-box {
+    /* v1.4.4 满血黄金样本库三阶点亮（0/3 灰白 → 1~2/3 金星进度 → 3/3+ 暖金 DNA） */
+    .golden-stage-0 {
+      padding: 16px;
+      text-align: center;
+      border-radius: 13px;
+      background: color-mix(in srgb, var(--bg) 82%, var(--surface-soft));
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .golden-stage-progress {
       padding: 10px 12px;
       border-radius: 13px;
-      background: linear-gradient(135deg, color-mix(in srgb, var(--good-bg) 68%, var(--surface)) 0%, color-mix(in srgb, var(--accent-soft) 52%, var(--surface)) 100%);
-      border: 1px solid var(--good-border);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--gold-bg) 66%, var(--surface)) 0%, var(--bg) 100%);
+      border: 1px solid var(--gold-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .golden-stars { display: inline-flex; align-items: center; gap: 4px; color: var(--gold-ink); }
+    .golden-star-dot {
+      width: 14px;
+      height: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.28;
+    }
+    .golden-star-dot.lit { opacity: 1; }
+    .golden-dna-box {
+      padding: 11px 13px;
+      border-radius: 14px;
+      background:
+        radial-gradient(100% 90% at 0% 0%, color-mix(in srgb, var(--lg-reflect) 55%, transparent) 0%, transparent 60%),
+        linear-gradient(135deg, color-mix(in srgb, var(--gold-bg) 86%, var(--surface)) 0%, color-mix(in srgb, var(--good-bg) 42%, var(--surface)) 100%);
+      border: 1px solid var(--gold-border);
+      box-shadow: inset 0 1px 0 var(--lg-reflect);
       display: flex;
       flex-direction: column;
       gap: 7px;
@@ -4398,8 +4678,12 @@
       padding: 3px 9px;
       border-radius: 999px;
       background: color-mix(in srgb, var(--surface) 88%, transparent);
-      border: 1px solid var(--good-border);
-      color: var(--good-ink);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-ink);
+    }
+    .matrix-sw.is-zero {
+      background: repeating-linear-gradient(-45deg, var(--bg), var(--bg) 2px, var(--border-strong) 2px, var(--border-strong) 3.5px) !important;
+      border: 1px solid var(--border-strong);
     }
     .golden-strip {
       display: flex;
@@ -4429,7 +4713,7 @@
     .golden-card:active { transform: scale(0.97); }
     .golden-card-date { font-size: 12.5px; font-weight: 800; color: var(--good-ink); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .golden-card-line { font-size: 11.5px; color: var(--ink); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .golden-card-cta { font-size: 10.5px; font-weight: 700; color: var(--good-ink); opacity: 0.85; padding-top: 4px; border-top: 1px dashed var(--good-border); }
+    .golden-card-cta { font-size: 10.5px; font-weight: 700; color: var(--good-ink); opacity: 0.88; padding-top: 5px; border-top: 1px solid color-mix(in srgb, var(--good-border) 72%, transparent); }
 
     /* v1.4.2 全年身体年轮热力墙（365 天年度矩阵） */
     .matrix-scroll {
@@ -4500,7 +4784,7 @@
         <button id="btn-top-theme" type="button" class="top-mode-btn" title="快速切换主题配色" aria-label="快速切换主题配色"></button>
         <button id="btn-top-mode" type="button" class="top-mode-btn" title="切换浅色 / 深色模式" aria-label="切换浅色或深色模式"></button>
         <button id="btn-open-cmdk" type="button" class="cmdk-btn" title="全局检索日期与关键词（按 / 或 Ctrl+K）" aria-label="全局检索"><span id="ico-cmdk"></span><span>检索</span><span id="top-search-kbd" class="cmdk-kbd">/</span></button>
-        <button id="btn-kbd-help" type="button" class="kbd-btn" data-tip="快捷键：/ 或 Ctrl+K 检索 · 0/Esc 回磁贴 · 1~6 直达模块 · ←/→ 切日期 · T 回今天" data-tip-pos="bottom-right" aria-label="快捷键提示">?</button>
+        <button id="btn-kbd-help" type="button" class="kbd-btn" data-tip="快捷键：/ 或 Ctrl+K 检索 · 0/Esc 回磁贴 · 1~6 直达模块 · ←/→ 切日期 · T 回今天" data-tip-pos="bottom-right" aria-label="快捷键提示"></button>
       </div>
     </div>
   </header>
@@ -4562,12 +4846,12 @@
         <div id="cal-panel" class="hidden" style="margin-top:11px;padding-top:11px;border-top:1px solid var(--border);">
           <div class="date-head" style="margin-bottom:8px;">
             <div class="cal-nav-row">
-              <button id="cal-prev-y" type="button" class="btn btn-sm cal-nav-btn" title="上一年">«</button>
+              <button id="cal-prev-y" type="button" class="btn btn-sm cal-nav-btn" title="上一年" aria-label="上一年"></button>
               <button id="cal-prev-m" type="button" class="btn btn-sm cal-nav-btn" title="上一月"></button>
               <select id="cal-year" class="select cal-nav-sel"></select>
               <select id="cal-month" class="select cal-nav-sel"></select>
               <button id="cal-next-m" type="button" class="btn btn-sm cal-nav-btn" title="下一月"></button>
-              <button id="cal-next-y" type="button" class="btn btn-sm cal-nav-btn" title="下一年">»</button>
+              <button id="cal-next-y" type="button" class="btn btn-sm cal-nav-btn" title="下一年" aria-label="下一年"></button>
             </div>
             <span class="meta">圆点=已记 · 底线=特殊状态</span>
           </div>
@@ -4703,7 +4987,7 @@
                   <span class="meta" style="font-size:11px;">分钟</span>
                   <button id="btn-nap-custom-set" type="button" class="btn btn-sm sleep-custom-btn">设定</button>
                 </div>
-                <div id="sleep-nap-feel-wrap" class="hidden" style="padding-top:4px;border-top:1px dashed var(--border);">
+                <div id="sleep-nap-feel-wrap" class="hidden" style="padding-top:6px;border-top:1px solid var(--hairline);">
                   <div class="label-row" style="margin-bottom:4px;font-size:11px;"><span>醒后体感</span></div>
                   <div id="sleep-nap-feel" class="sleep-nap-pills"></div>
                 </div>
@@ -4798,7 +5082,7 @@
                 </span>
               </button>
               <div id="food-ledger-wrap" class="sub-box hidden">
-                <div id="food-yest-all-row" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px dashed var(--border);">
+                <div id="food-yest-all-row" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--hairline);">
                   <span class="meta" style="font-size:11.5px;">整天照旧（不覆盖今日已填的餐次）</span>
                   <button id="btn-food-same-yest" type="button" class="same-yest-btn">整天同昨日</button>
                 </div>
@@ -4882,7 +5166,7 @@
             <div class="block"><div id="ex-types" class="pill-row"></div></div>
             <div id="ex-undo-rest-bar" class="ex-undo-bar hidden"></div>
             <div id="ex-extra" class="sub-box hidden">
-              <div id="ex-multi-head" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed var(--border);">
+              <div id="ex-multi-head" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid var(--hairline);">
                 <span class="meta" style="font-size:11.5px;color:var(--ink);font-weight:600;">多项运动 · 今天合计 / 整体体感</span>
                 <button id="btn-ex-split-toggle" type="button" class="btn btn-sm" style="min-height:24px;padding:1px 9px;font-size:11px;">分开记</button>
               </div>
@@ -5082,7 +5366,7 @@
           </div>
         </div>
         <div class="chart-legend">
-          <span class="leg-item"><span class="leg-bar"></span><span id="chart-leg-bar">睡眠时长 (左轴 h)</span></span>
+          <span class="leg-item"><span id="chart-leg-bar-sw" class="leg-bar"></span><span id="chart-leg-bar">睡眠时长 (左轴 h)</span></span>
           <span class="leg-item"><span class="leg-line"></span>综合状态 (右轴 /5)</span>
           <span id="chart-leg-ma7" class="leg-item hidden"><span style="width:14px;height:2px;border-top:2px dashed var(--accent-mid);display:inline-block;"></span>7日均线 (MA7)</span>
           <span class="leg-item"><span class="leg-dot"></span>运动日</span>
@@ -5103,9 +5387,10 @@
         </div>
         <div id="sleep-band-stats" class="sleep-band-stats"></div>
         <div class="chart-legend" style="margin-bottom:8px;">
-          <span class="leg-item"><span style="width:10px;height:10px;border-radius:999px;background:var(--accent);display:inline-block;"></span>精确入睡→醒来</span>
-          <span class="leg-item"><span style="width:10px;height:10px;border-radius:999px;background:var(--chart-bar);border:1px dashed var(--accent-mid);display:inline-block;"></span>按时段/时长推算</span>
-          <span class="leg-item"><span style="width:14px;height:8px;border-radius:3px;background:color-mix(in srgb, var(--good-ink) 16%, transparent);border:1px dashed var(--good-border);display:inline-block;"></span>理想节律带</span>
+          <span class="leg-item"><span style="width:10px;height:10px;border-radius:999px;background:var(--mod-sleep);display:inline-block;"></span>精确入睡→醒来</span>
+          <span class="leg-item"><span style="width:10px;height:10px;border-radius:999px;background:color-mix(in srgb, var(--mod-sleep) 34%, var(--surface));border:1px dashed var(--mod-sleep);display:inline-block;"></span>按时段/时长推算</span>
+          <span class="leg-item"><span style="width:7px;height:7px;border-radius:50%;background:var(--warn-ink);display:inline-block;"></span>低于目标</span>
+          <span class="leg-item"><span style="width:14px;height:8px;border-radius:3px;background:color-mix(in srgb, var(--good-ink) 14%, transparent);border:1px dashed var(--good-border);display:inline-block;"></span>理想节律带</span>
         </div>
         <div id="sleep-band-shell" class="chart-shell">
           <div id="sleep-band-scroll" class="chart-scroll"></div>
@@ -5417,6 +5702,16 @@
           <div><div style="font-weight:700;">深色模式（仅当前设备生效）</div><div class="meta">不随云端同步，手机与电脑可分别保持习惯</div></div>
           <span class="switch"><input id="chk-dark" type="checkbox" /><span class="switch-track"></span></span>
         </label>
+        <div class="card switch-row" style="cursor:default;">
+          <div>
+            <div style="font-weight:700;">首页卡片质感</div>
+            <div class="meta">青白柔雾（默认极简） · 分色柔雾（实验轻染模块色）</div>
+          </div>
+          <div id="sub-glass-seg" class="seg-caps" role="tablist" aria-label="首页卡片质感">
+            <button type="button" class="seg-cap active" data-glass="mist">青白柔雾</button>
+            <button type="button" class="seg-cap" data-glass="tint">分色柔雾</button>
+          </div>
+        </div>
         <div class="card stack">
           <div class="card-head" style="margin-bottom:0;flex-wrap:wrap;"><h3 class="card-title">6 套官方主题配色</h3><span class="meta">软件内扁平 Logo · 桌面高清玻璃图标</span></div>
           <div id="theme-grid" class="theme-grid"></div>
@@ -5541,7 +5836,7 @@
             <label class="btn btn-primary" style="cursor:pointer;">选择 JSON 导入<input id="in-import-json" type="file" accept="application/json,.json" class="hidden" /></label>
           </div>
           <div id="merge-result-box" class="sub-box hidden"></div>
-          <div class="pill-row" style="padding-top:8px;border-top:1px dashed var(--border);">
+          <div class="pill-row" style="padding-top:10px;border-top:1px solid var(--hairline);">
             <button id="btn-reset-demo" type="button" class="btn btn-sm">试看 42 天演示沙盒（只读）</button>
             <button id="btn-clear-all" type="button" class="btn btn-sm btn-danger">清空全部数据</button>
           </div>
@@ -5693,7 +5988,7 @@
       <!-- 底部轻量快捷出口 -->
       <div class="qsync-foot">
         <button id="btn-qsync-export" type="button" class="qsync-link"></button>
-        <button id="btn-qsync-more" type="button" class="qsync-link">导入与清空 ›</button>
+        <button id="btn-qsync-more" type="button" class="qsync-link"></button>
       </div>
     </div>
   </div>
@@ -5723,6 +6018,13 @@
           <button id="q-save-name-cancel" type="button" class="btn btn-sm" style="min-height:30px;padding:3px 8px;">取消</button>
         </div>
         <div id="q-saved-themes" class="saved-themes-row hidden"></div>
+      </div>
+      <div class="switch-row" style="padding:7px 11px;min-height:40px;cursor:default;">
+        <span style="font-size:12.5px;font-weight:600;">卡片质感</span>
+        <div id="q-glass-seg" class="seg-caps" role="tablist" aria-label="快速切换卡片质感">
+          <button type="button" class="seg-cap active" data-glass="mist">青白柔雾</button>
+          <button type="button" class="seg-cap" data-glass="tint">分色柔雾</button>
+        </div>
       </div>
       <label class="switch-row" for="chk-qtheme-dark" style="padding:8px 11px;min-height:40px;">
         <span style="font-size:12.5px;font-weight:600;">深色模式（仅当前设备生效）</span>
@@ -5828,7 +6130,7 @@
         <span id="taste-foot-sum" class="taste-foot-sum">轻点卡片探索今日偏好</span>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
           <button id="btn-taste-save" type="button" class="btn btn-sm">先存着</button>
-          <button id="btn-taste-go-flight" type="button" class="btn btn-sm" style="background:var(--flight-active-bg);border-color:var(--flight-active-bg);color:var(--flight-active-ink);">去释放 →</button>
+          <button id="btn-taste-go-flight" type="button" class="btn btn-sm" style="background:var(--flight-active-bg);border-color:var(--flight-active-bg);color:var(--flight-active-ink);"></button>
         </div>
       </div>
     </div>
@@ -5863,7 +6165,7 @@
         <button id="btn-brief-close" type="button" class="btn btn-sm" style="padding:4px 9px;" aria-label="关闭"></button>
       </div>
       <div id="brief-body" class="sheet-scroll" style="max-height:66vh;"></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed var(--border);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--hairline);">
         <span id="brief-privacy-hint" class="meta" style="font-size:11px;"></span>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
           <button id="btn-brief-img" type="button" class="btn btn-sm"></button>
@@ -5958,6 +6260,7 @@
       const ROLLBACK_KEY = 'loody_sync_rollback_v1';
       const CUSTOM_ASSETS_KEY = 'loody_custom_assets_v1';
       const LOCAL_DARK_KEY = 'loody_local_dark_mode';
+      const LOCAL_GLASS_KEY = 'loody_local_glass_style';
       const GIST_DEFAULT_FILE = 'loody-sync-v2.json';
 
       // 可选：部署到 GitHub Pages 时，若在仓库同级放置 assets/sleep.webp 等文件，直接在此填相对路径即可生效
@@ -6520,10 +6823,10 @@
       function buildLogoSVG(themeId, variant, uid = 'lg', pxSize = 1024) {
         const t = resolveThemeObj(themeId);
         if (variant === 'borderless') {
-          // 顶栏左上角无框扁平图标（紧裁视口 260 185 734 834，极锐利）
-          return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="260 185 734 834" width="28" height="28" shape-rendering="geometricPrecision">
-            <path class="logo-ripple-low" d="${RIPPLE_LOW_PATH}" fill="var(--accent-mid)" fill-opacity="0.72"/>
-            <path class="logo-ripple-up" d="${RIPPLE_UP_PATH}" fill="var(--accent-mid)" fill-opacity="0.92"/>
+          // v1.4.5 顶栏无框扁平图标光学平衡（微收 6% 视觉体量 + 略拉双涟漪呼吸间距，与右侧 34px 细环等重）
+          return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="244 172 766 868" width="26" height="26" shape-rendering="geometricPrecision">
+            <path class="logo-ripple-low" d="${RIPPLE_LOW_PATH}" transform="translate(0 12)" fill="var(--accent-mid)" fill-opacity="0.70"/>
+            <path class="logo-ripple-up" d="${RIPPLE_UP_PATH}" transform="translate(0 4)" fill="var(--accent-mid)" fill-opacity="0.92"/>
             <g fill="var(--ink)">
               <path d="${BODY_PATH}"/><path d="${HEAD_PATH}"/>
             </g>
@@ -6635,16 +6938,16 @@
       // =========================================================================
       const ICONS = {
         all: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
-        sleep: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.4 6.4 0 0 0 10.5 10.5z"/>',
-        food: '<path d="M4 11h16a7 7 0 0 1-14 0z"/><path d="M9 18h6"/><path d="M14 5l4 4"/><path d="M11 5l2.5 3.5"/>',
-        drinks: '<path d="M6 7h12l-1.4 12.5a1.5 1.5 0 0 1-1.5 1.3H8.9a1.5 1.5 0 0 1-1.5-1.3L6 7z"/><path d="M14 3l-1 4"/>',
-        exercise: '<path d="M4 15.5c2.5 0 4-2.5 6-2.5s3 2 5 2h4.5a1.5 1.5 0 0 1 0 3H4.5a1.5 1.5 0 0 1-.5-2.5z"/><path d="M12 13l1.5-3.5"/>',
-        status: '<circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01"/><path d="M8.8 14.8c1 .9 2 1.2 3.2 1.2s2.2-.3 3.2-1.2"/>',
+        sleep: '<path d="M19.2 14.8A7.6 7.6 0 1 1 9.6 4.4a6.1 6.1 0 0 0 9.6 10.4z"/><path fill="currentColor" stroke="none" d="M17.8 4.2c.2 1.2.6 1.6 1.8 1.8-1.2.2-1.6.6-1.8 1.8-.2-1.2-.6-1.6-1.8-1.8 1.2-.2 1.6-.6 1.8-1.8z"/>',
+        food: '<path d="M4.2 12.2h15.6a7.8 7.8 0 0 1-15.6 0z"/><path d="M9 19.8h6"/><path d="M12.8 9.2l5.8-4.4"/><path d="M10.4 9.2l4.4-4.8" opacity="0.72"/>',
+        drinks: '<path d="M6.6 7.5h10.8l-1.2 11.4a1.6 1.6 0 0 1-1.6 1.4H9.4a1.6 1.6 0 0 1-1.6-1.4L6.6 7.5z"/><path d="M14.4 3.5l-1.1 4"/><path d="M7.6 12.5c1.5-.8 2.9-.8 4.4 0s2.9.8 4.4 0" opacity="0.72"/>',
+        exercise: '<path d="M7.2 12h9.6"/><rect x="4" y="7.5" width="3.2" height="9" rx="1.2"/><rect x="16.8" y="7.5" width="3.2" height="9" rx="1.2"/><path d="M2.2 9.5v5M21.8 9.5v5" opacity="0.72"/>',
+        status: '<circle cx="12" cy="12" r="8"/><path d="M7.2 12.4h2.2l1.6-3.4 2.1 6 1.6-2.6h2.1"/>',
         flight: '<path d="M12 20c-4.5-3.4-7-6.3-7-9.6A4.1 4.1 0 0 1 9.1 6.3c1.3 0 2.3.6 2.9 1.6.6-1 1.6-1.6 2.9-1.6A4.1 4.1 0 0 1 19 10.4c0 3.3-2.5 6.2-7 9.6z"/><circle cx="12" cy="11.8" r="1.4" fill="currentColor"/>',
         parked: '<circle cx="12" cy="12" r="7.5"/><path d="M9 12h6"/>',
         duo: '<circle cx="9.5" cy="12" r="5"/><circle cx="14.5" cy="12" r="5"/>',
         today: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16"/>',
-        review: '<path d="M4 19h16"/><path d="M7 15l3.5-4 3 2.5L18 8"/>',
+        review: '<path d="M4.2 19h15.6" opacity="0.7"/><path d="M6.2 15.2l3.8-4.4 3.2 2.4 4.8-5.6"/><circle cx="18" cy="7.6" r="1.4" fill="currentColor" stroke="none"/>',
         profile: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.5-3.2 4-4.8 7-4.8s5.5 1.6 7 4.8"/>',
         flag: '<path d="M6 20V4"/><path d="M6 5h11l-2.2 4 2.2 4H6"/>',
         sparkles: '<path d="M12 3l1.8 4.8L18.5 9.5l-4.7 1.7L12 16l-1.8-4.8L5.5 9.5l4.7-1.7L12 3z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/>',
@@ -6653,6 +6956,10 @@
         chevDown: '<path d="M6 9l6 6 6-6"/>',
         chevLeft: '<path d="M15 6l-6 6 6 6"/>',
         chevRight: '<path d="M9 6l6 6-6 6"/>',
+        chevDoubleLeft: '<path d="M11.5 6.5L6 12l5.5 5.5"/><path d="M17.5 6.5L12 12l5.5 5.5"/>',
+        chevDoubleRight: '<path d="M6.5 6.5L12 12l-5.5 5.5"/><path d="M12.5 6.5L18 12l-5.5 5.5"/>',
+        arrowRight: '<path d="M5 12h13"/><path d="M13 7l5 5-5 5"/>',
+        edit: '<path d="M15.2 5.2l3.6 3.6L9.2 18.4l-4.2.8.8-4.2 9.4-9.8z"/>',
         copy: '<rect x="9" y="9" width="10" height="10" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
         check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
         sliders: '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--surface)"/><circle cx="15" cy="17" r="2" fill="var(--surface)"/>',
@@ -6683,115 +6990,132 @@
       //     自适应 6 套主题 × 浅/深色 × 选中态反白，支持自定义标签关键词智能配图
       // =========================================================================
       const GLYPHS = {
-        // ---- 睡眠时长 & 入睡 & 醒来 & 午睡 & 计划外打盹 ----
-        sleepLow: '<path d="M18.5 14.5A7.2 7.2 0 1 1 9.8 5.2a5.8 5.8 0 0 0 8.7 9.3z" fill="currentColor" fill-opacity="0.14"/><path d="M15.5 5.5l3 3M18.5 5.5l-3 3"/>',
-        sleepMid: '<path d="M18.5 14.5A7.2 7.2 0 1 1 9.8 5.2a5.8 5.8 0 0 0 8.7 9.3z" fill="currentColor" fill-opacity="0.12"/><path d="M16 7h4"/>',
-        sleepGood: '<path d="M17.5 14.5A6.8 6.8 0 1 1 9.5 5.5a5.4 5.4 0 0 0 8 9z" fill="currentColor" fill-opacity="0.16"/><path d="M17.5 4.5l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z" fill="currentColor" stroke="none"/>',
-        sleepDeep: '<path d="M5 16.5h13a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6-1.3A3.8 3.8 0 0 0 5 16.5z" fill="currentColor" fill-opacity="0.14"/><path d="M15.5 5h3.5l-3.5 3.5H19"/>',
-        bedEarly: '<path d="M17 14.5A6 6 0 1 1 10 6.5a4.8 4.8 0 0 0 7 8z" fill="currentColor" fill-opacity="0.14"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/>',
-        bedMid: '<path d="M18 14.5A6.8 6.8 0 1 1 9.8 5.8a5.4 5.4 0 0 0 8.2 8.7z"/>',
-        bedLate: '<circle cx="12" cy="12" r="8" fill="currentColor" fill-opacity="0.10"/><path d="M12 7.5V12l3 2"/>',
-        bedDawn: '<path d="M4 17h16"/><path d="M7.5 17a4.5 4.5 0 0 1 9 0" fill="currentColor" fill-opacity="0.16"/><path d="M12 6v2.5M6.8 9.2l1.6 1.6M17.2 9.2l-1.6 1.6"/>',
-        wakeTired: '<circle cx="12" cy="12" r="8.2" fill="currentColor" fill-opacity="0.10"/><path d="M8 10.8h2.6M13.4 10.8H16"/><path d="M9.5 15.8c.9-.8 4.1-.8 5 0"/>',
-        wakeOk: '<circle cx="12" cy="12" r="8.2" fill="currentColor" fill-opacity="0.10"/><circle cx="9.2" cy="10.2" r="0.9" fill="currentColor" stroke="none"/><circle cx="14.8" cy="10.2" r="0.9" fill="currentColor" stroke="none"/><path d="M9 14.8h6"/>',
-        wakeFresh: '<circle cx="12" cy="12" r="8.2" fill="currentColor" fill-opacity="0.14"/><path d="M8.4 10.3c.5-.7 1.3-.7 1.8 0M13.8 10.3c.5-.7 1.3-.7 1.8 0"/><path d="M8.8 14.2c1 1.4 5.4 1.4 6.4 0"/>',
-        napFresh: '<path d="M13 3.5L6.5 13h5l-1 7.5L17.5 11h-5l.5-7.5z" fill="currentColor" fill-opacity="0.16"/>',
-        napDaze: '<path d="M6.5 15.5h10.5a3 3 0 0 0 .4-6 4.4 4.4 0 0 0-8.4-1.2A3.2 3.2 0 0 0 6.5 15.5z" fill="currentColor" fill-opacity="0.12"/><path d="M9.5 19h5"/>',
-        napHeavy: '<path d="M5 13.5c2 2.2 4.5 2.2 6.5 0"/><path d="M12.5 13.5c2 2.2 4.5 2.2 6.5 0"/><path d="M12 6v4M10 8.5l2 2 2-2"/>',
-        unpMorning: '<path d="M4 17h16"/><path d="M6 17v-3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3" fill="currentColor" fill-opacity="0.14"/><path d="M12 5v2.5M7.5 7.5l1.5 1.5M16.5 7.5L15 9"/>',
-        unpDay: '<circle cx="11" cy="12" r="3.6" fill="currentColor" fill-opacity="0.14"/><path d="M11 5.5v1.5M11 17v1.5M4.5 12H6M16 12h1.5"/><path d="M16.5 5.5H20l-3.5 3.5H20"/>',
-        unpEvening: '<path d="M4 15.5h16"/><path d="M7.5 15.5a4.5 4.5 0 0 1 9 0" fill="currentColor" fill-opacity="0.15"/><path d="M7 19h10"/>',
-        unpCommute: '<rect x="5" y="5.5" width="14" height="11.5" rx="3" fill="currentColor" fill-opacity="0.12"/><path d="M5 12.5h14M8 19.5l1-2.5M16 19.5l-1-2.5"/><circle cx="8.5" cy="14.8" r="0.8" fill="currentColor" stroke="none"/><circle cx="15.5" cy="14.8" r="0.8" fill="currentColor" stroke="none"/>',
-
-        // ---- 吃饭正餐、饭量、总账 ----
-        foodRice: '<path d="M4.5 12.5h15a7.5 7.5 0 0 1-15 0z" fill="currentColor" fill-opacity="0.14"/><path d="M6.2 12.5c.8-3.6 3.2-5.4 5.8-5.4s5 1.8 5.8 5.4"/><path d="M9.5 19.8h5M10 4.5c0-1 .8-1.3.8-2M14 4.5c0-1 .8-1.3.8-2"/>',
-        foodNoodle: '<path d="M4.5 13h15a7.5 7.5 0 0 1-15 0z" fill="currentColor" fill-opacity="0.14"/><path d="M8.5 13V8.2M11.5 13V7.2M14.5 13V8.5"/><path d="M7.5 6.8L19.5 4.5M8.2 9L19.5 7.2"/><path d="M9.5 20h5"/>',
-        foodStirfry: '<ellipse cx="12" cy="14.5" rx="8" ry="4.8" fill="currentColor" fill-opacity="0.14"/><path d="M7.5 14.2c1.2-2.2 3-3 4.5-3s3.3.8 4.5 3"/><path d="M9 6.8c0-1.4 1.2-1.8 1.2-3M14.5 6.8c0-1.4 1.2-1.8 1.2-3"/>',
-        foodSalad: '<path d="M5 13.5h14a7 7 0 0 1-14 0z" fill="currentColor" fill-opacity="0.12"/><path d="M12 13.2c0-4.2-2.6-6.8-5.8-6.4.4 3.4 2.4 5.8 5.8 6.4z" fill="currentColor" fill-opacity="0.16"/><path d="M12 13.2c.4-3.8 2.8-6.2 6-5.8-.4 3.2-2.4 5.4-6 5.8z"/>',
-        foodFeast: '<path d="M5.5 12h13v2.5a6.5 6.5 0 0 1-13 0V12z" fill="currentColor" fill-opacity="0.14"/><path d="M3.5 12h17"/><path d="M12 9.5c-.9-1.1-.8-2.6.2-3.7 1 1 1.6 2 1.2 3.2"/><path d="M8.5 8.8c-.6-.8-.4-1.8.3-2.5"/>',
-        foodBbq: '<path d="M5.5 18.5L18.5 5.5"/><rect x="8.2" y="10.2" width="3.8" height="3.8" rx="1" transform="rotate(-45 10.1 12.1)" fill="currentColor" fill-opacity="0.22"/><rect x="12.2" y="6.2" width="3.8" height="3.8" rx="1" transform="rotate(-45 14.1 8.1)" fill="currentColor" fill-opacity="0.22"/><path d="M15.5 17.5c.8-1 .7-2.2-.2-3"/>',
-        foodHotpot: '<path d="M5 11.5h14v2a7 7 0 0 1-14 0v-2z" fill="currentColor" fill-opacity="0.15"/><path d="M3.2 12.5H5M19 12.5h1.8M8 20.5h8"/><path d="M9.5 8.5c0-1.3 1-1.7 1-2.8M14 8.5c0-1.3 1-1.7 1-2.8"/>',
-        foodBento: '<rect x="4" y="6.5" width="16" height="11.5" rx="2.5" fill="currentColor" fill-opacity="0.12"/><path d="M11.5 6.5V18M11.5 12.2H20"/>',
-        foodBurger: '<path d="M5 11a7 5.5 0 0 1 14 0H5z" fill="currentColor" fill-opacity="0.16"/><path d="M4.5 14h15"/><path d="M5.5 16.5h13a1.5 1.5 0 0 1-1.5 1.8H7a1.5 1.5 0 0 1-1.5-1.8z" fill="currentColor" fill-opacity="0.12"/>',
-        foodBread: '<path d="M6.5 10.5A2.5 2.5 0 0 1 8 6h8a2.5 2.5 0 0 1 1.5 4.5V17a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 17v-6.5z" fill="currentColor" fill-opacity="0.14"/><path d="M10 10.5l4 4"/>',
-        foodDumpling: '<path d="M4.5 15.5c0-4.6 3.4-8 7.5-8s7.5 3.4 7.5 8c0 1.4-1.2 2.2-2.6 2.2H7.1c-1.4 0-2.6-.8-2.6-2.2z" fill="currentColor" fill-opacity="0.15"/><path d="M8.5 8.2l1.2 2.2M12 7.5v2.6M15.5 8.2l-1.2 2.2"/>',
-        foodSushi: '<rect x="4.5" y="10" width="15" height="7" rx="3.5" fill="currentColor" fill-opacity="0.14"/><path d="M10.5 10v7M13.5 10v7"/>',
-        foodWestern: '<circle cx="12" cy="12.5" r="5.5" fill="currentColor" fill-opacity="0.13"/><path d="M4 6.5v5a1.5 1.5 0 0 0 1.5 1.5V19M5.5 6.5v3.5M19.5 6.5v12.5M19.5 6.5c-1.8.8-2.2 3.2-1.8 5.5h1.8"/>',
-        foodFried: '<path d="M14.8 5.8c2.4 0 4.2 2 4.2 4.4 0 3.2-2.6 5.3-5.8 5.3-1.1 0-2-.4-2.6-1l-2.6 2.6a1.4 1.4 0 1 1-2-2l2.6-2.6c-.5-.7-.9-1.5-.9-2.4 0-2.4 2.6-4.3 7.1-4.3z" fill="currentColor" fill-opacity="0.18"/><path d="M13 8.5l2 1M15.5 11l1.2.8"/>',
-        foodMalatang: '<path d="M5 12h14v2a7 7 0 0 1-14 0v-2z" fill="currentColor" fill-opacity="0.15"/><path d="M7 12l2-5.5M12 12V6M17 12l-2-5.5"/><path d="M8.5 20.2h7"/>',
-        extraDessert: '<path d="M4.5 17.5h15v-5.5l-9.5-5.5-5.5 5.5v5.5z" fill="currentColor" fill-opacity="0.15"/><path d="M4.5 14.2h15"/><circle cx="11" cy="7" r="1.6" fill="currentColor" fill-opacity="0.28"/>',
-        extraNut: '<path d="M7.5 10.5h9l-1 8a1.5 1.5 0 0 1-1.5 1.3h-4A1.5 1.5 0 0 1 8.5 18.5l-1-8z" fill="currentColor" fill-opacity="0.14"/><path d="M6.5 10.5h11M10 10.5l1.5-4.5h2.5"/>',
-        extraOden: '<path d="M6 19L18 5"/><circle cx="14.5" cy="9" r="2.2" fill="currentColor" fill-opacity="0.20"/><rect x="8.8" y="11.8" width="4.4" height="3.6" rx="1" transform="rotate(-45 11 13.6)" fill="currentColor" fill-opacity="0.16"/>',
-        extraBuns: '<path d="M5 16.5c0-4.2 3.1-7.5 7-7.5s7 3.3 7 7.5c0 1.2-1 2-2.2 2H7.2c-1.2 0-2.2-.8-2.2-2z" fill="currentColor" fill-opacity="0.16"/><path d="M10.2 9.2l1.8 2 1.8-2"/>',
-        extraEggMilk: '<ellipse cx="9" cy="13.5" rx="3.8" ry="4.8" fill="currentColor" fill-opacity="0.14"/><path d="M14 9l1.8-3.5h2.6L20 9v9a1.2 1.2 0 0 1-1.2 1.2h-3.6A1.2 1.2 0 0 1 14 18V9z" fill="currentColor" fill-opacity="0.14"/>',
-        extraPorridge: '<path d="M4.5 12.5h15a7.5 7.5 0 0 1-15 0z" fill="currentColor" fill-opacity="0.14"/><path d="M8.5 12.5c1-1.2 2.5-1.2 3.5 0s2.5 1.2 3.5 0"/><path d="M10 8.2c0-1 .8-1.4.8-2.4M14 8.2c0-1 .8-1.4.8-2.4"/>',
-        foodSkip: '<circle cx="12" cy="12" r="7.5"/><path d="M7.5 16.5l9-9"/>',
-        fullLow: '<path d="M5.5 12h13a6.5 6.5 0 0 1-13 0z"/><path d="M9.5 19h5"/>',
-        fullGood: '<path d="M5 11.5h14a7 7 0 0 1-14 0z" fill="currentColor" fill-opacity="0.15"/><path d="M9.5 14.5c.8.8 4.2.8 5 0"/>',
-        fullHigh: '<path d="M4.5 12h15a7.5 7.5 0 0 1-15 0z" fill="currentColor" fill-opacity="0.16"/><path d="M6.5 12c1.2-3 9.8-3 11 0"/>',
-        fullOver: '<circle cx="12" cy="12.5" r="7" fill="currentColor" fill-opacity="0.14"/><path d="M9 12.5h6M12 9.5v6"/><path d="M4 7.5l2 1.5M20 7.5l-2 1.5"/>',
-        flagLate: '<circle cx="12" cy="12" r="7.5" fill="currentColor" fill-opacity="0.10"/><path d="M12 8v4l2.8 1.8"/>',
-        flagTakeout: '<path d="M6 9h12l-1 10.5a1.5 1.5 0 0 1-1.5 1.3h-7A1.5 1.5 0 0 1 7 19.5L6 9z" fill="currentColor" fill-opacity="0.14"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/>',
-        toggleBreakfast: '<circle cx="12" cy="12.5" r="6.5" fill="currentColor" fill-opacity="0.10"/><circle cx="12.5" cy="12" r="2.4" fill="currentColor" fill-opacity="0.32"/>',
-        toggleLateSnack: '<path d="M16.5 14.5A5.5 5.5 0 1 1 10.5 6a4.4 4.4 0 0 0 6 8.5z" fill="currentColor" fill-opacity="0.16"/><path d="M15 5l4 4"/>',
-        toggleFruit: '<path d="M12 7.5c-3.5-.8-6 2-6 5.6 0 3.7 2.4 6.4 4.7 6.4.8 0 1.1-.4 1.3-.4s.5.4 1.3.4c2.3 0 4.7-2.7 4.7-6.4 0-3.6-2.5-6.4-6-5.6z" fill="currentColor" fill-opacity="0.15"/><path d="M12 7.5c.3-2 1.7-3.4 3.4-3.5"/>',
-        toggleSnacks: '<rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" fill-opacity="0.12"/><path d="M6 9.5h12M6 14.5h12"/>',
-        veg0: '<circle cx="12" cy="12" r="7"/><path d="M8 16l8-8"/>',
-        veg1: '<path d="M7 18c1.5-6 5.5-10 11-11-.5 6-4.2 10-11 11z" fill="currentColor" fill-opacity="0.14"/>',
-        veg2: '<path d="M12 19V9"/><path d="M12 14c-3.5-.3-5.8-2.6-6-6 3.5.2 5.7 2.5 6 6z" fill="currentColor" fill-opacity="0.14"/><path d="M12 12c3.5-.3 5.8-2.6 6-6-3.5.2-5.7 2.5-6 6z" fill="currentColor" fill-opacity="0.14"/>',
-        veg3: '<path d="M12 19.5V8"/><path d="M12 15.5c-3.8-.3-6.2-2.6-6.5-6.2 3.8.2 6.2 2.5 6.5 6.2z" fill="currentColor" fill-opacity="0.18"/><path d="M12 13.5c3.8-.3 6.2-2.6 6.5-6.2-3.8.2-6.2 2.5-6.5 6.2z" fill="currentColor" fill-opacity="0.18"/><circle cx="12" cy="5.5" r="1.4" fill="currentColor" stroke="none"/>',
-        proLow: '<ellipse cx="12" cy="12.5" rx="4.5" ry="5.8"/>',
-        proMid: '<ellipse cx="12" cy="12.5" rx="5.2" ry="6.5" fill="currentColor" fill-opacity="0.14"/><circle cx="12" cy="13.5" r="1.8" fill="currentColor" fill-opacity="0.28"/>',
-        proHigh: '<path d="M14.5 5.5c2.6 0 4.5 2 4.5 4.5 0 3.2-2.8 5.6-6.2 5.6-1.2 0-2.1-.4-2.8-1L7.2 17.4a1.4 1.4 0 1 1-2-2l2.8-2.8c-.6-.7-1-1.6-1-2.6 0-2.6 2.8-4.5 7.5-4.5z" fill="currentColor" fill-opacity="0.16"/>',
-        oilLight: '<path d="M12 4.5c-3.5 4.6-5.5 7.4-5.5 10a5.5 5.5 0 0 0 11 0c0-2.6-2-5.4-5.5-10z"/>',
-        oilMid: '<path d="M12 4.5c-3.5 4.6-5.5 7.4-5.5 10a5.5 5.5 0 0 0 11 0c0-2.6-2-5.4-5.5-10z" fill="currentColor" fill-opacity="0.16"/>',
-        oilHeavy: '<path d="M12 4.5c-3.5 4.6-5.5 7.4-5.5 10a5.5 5.5 0 0 0 11 0c0-2.6-2-5.4-5.5-10z" fill="currentColor" fill-opacity="0.22"/><path d="M12 11v4M12 17.2h.01"/>',
-
-        // ---- 饮品全品类（白水三档 / 茶 / 果茶 / 鲜奶茶 / 果汁 / 咖啡 / 牛奶 / 珍珠甜奶茶 / 碳酸 / 汤 / 酒）----
-        waterSmall: '<path d="M7.5 10h9l-1 8a1.5 1.5 0 0 1-1.5 1.3h-4A1.5 1.5 0 0 1 8.5 18l-1-8z" fill="currentColor" fill-opacity="0.14"/><path d="M8.3 14.5c1.2-.8 2.4-.8 3.7 0s2.5.8 3.7 0"/>',
-        waterLarge: '<path d="M6.8 6h10.4l-1.3 13a1.6 1.6 0 0 1-1.6 1.4H9.7a1.6 1.6 0 0 1-1.6-1.4L6.8 6z" fill="currentColor" fill-opacity="0.14"/><path d="M7.8 12.2c1.4-.9 2.8-.9 4.2 0s2.8.9 4.2 0"/>',
-        waterBottle: '<path d="M10 3.5h4v2.3l2.2 2.2a2 2 0 0 1 .6 1.4v9.2a1.8 1.8 0 0 1-1.8 1.8H9a1.8 1.8 0 0 1-1.8-1.8V9.4a2 2 0 0 1 .6-1.4L10 5.8V3.5z" fill="currentColor" fill-opacity="0.14"/><path d="M7.2 12.2h9.6M7.2 15.8h9.6"/>',
-        drinkTea: '<path d="M5 10h11v4.5a5.5 5.5 0 0 1-11 0V10z" fill="currentColor" fill-opacity="0.14"/><path d="M16 11h1.8a2.2 2.2 0 0 1 0 4.4H16"/><path d="M9.5 7.2c.2-1.8 1.5-3 3.2-3.2-.2 1.7-1.4 3-3.2 3.2z" fill="currentColor" fill-opacity="0.22"/>',
-        drinkFruitTea: '<path d="M6.5 8.5h11l-1.2 10.5a1.5 1.5 0 0 1-1.5 1.3H9.2a1.5 1.5 0 0 1-1.5-1.3L6.5 8.5z" fill="currentColor" fill-opacity="0.13"/><path d="M14.5 3.8l-1.2 4.7"/><circle cx="12" cy="14" r="2.6" fill="currentColor" fill-opacity="0.18"/><path d="M12 11.4v5.2M9.4 14h5.2"/>',
-        drinkMilkTea: '<path d="M6.8 8.5h10.4l-1.2 10.5a1.5 1.5 0 0 1-1.5 1.3H9.5a1.5 1.5 0 0 1-1.5-1.3L6.8 8.5z" fill="currentColor" fill-opacity="0.14"/><path d="M6.8 8.5c0-2 2.3-3.2 5.2-3.2s5.2 1.2 5.2 3.2"/><path d="M13.5 3.2l-.7 2.2"/><path d="M7.6 13.5c1.5-.9 2.9-.9 4.4 0s2.9.9 4.4 0"/>',
-        drinkBoba: '<path d="M6.5 8.5h11l-1.2 10.5a1.5 1.5 0 0 1-1.5 1.3H9.2a1.5 1.5 0 0 1-1.5-1.3L6.5 8.5z" fill="currentColor" fill-opacity="0.12"/><path d="M13.5 3.5l-.8 5M5.5 8.5h13"/><circle cx="9.8" cy="17.3" r="1.1" fill="currentColor" stroke="none"/><circle cx="12.2" cy="17.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.4" cy="17.1" r="1.1" fill="currentColor" stroke="none"/>',
-        drinkJuice: '<path d="M7 9.5h10l-1.2 9.5a1.5 1.5 0 0 1-1.5 1.3H9.7a1.5 1.5 0 0 1-1.5-1.3L7 9.5z" fill="currentColor" fill-opacity="0.15"/><path d="M14.5 9.5a3.5 3.5 0 1 1 3.5 3.5" fill="currentColor" fill-opacity="0.14"/><path d="M9.5 4.2l1.2 5.3"/>',
-        drinkCoffee: '<path d="M5.5 10h10.5v4.8a5.2 5.2 0 0 1-10.5 0V10z" fill="currentColor" fill-opacity="0.16"/><path d="M16 11h2a2 2 0 0 1 0 4h-2"/><path d="M8.5 7c0-1.2 1-1.6 1-2.6M12.5 7c0-1.2 1-1.6 1-2.6"/>',
-        drinkMilk: '<path d="M7.5 9.5L10 5h4l2.5 4.5V19a1.5 1.5 0 0 1-1.5 1.5H9A1.5 1.5 0 0 1 7.5 19V9.5z" fill="currentColor" fill-opacity="0.14"/><path d="M7.5 9.5h9M10 14.5h4"/>',
-        drinkSoda: '<rect x="7.5" y="6.5" width="9" height="13.5" rx="2.2" fill="currentColor" fill-opacity="0.14"/><path d="M9.5 6.5l1-2.5h3.5"/><circle cx="11" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="13.8" cy="14.5" r="0.9" fill="currentColor" stroke="none"/><circle cx="11.5" cy="16.2" r="0.8" fill="currentColor" stroke="none"/>',
-        drinkSoup: '<path d="M4.5 12h15a7.5 7.5 0 0 1-15 0z" fill="currentColor" fill-opacity="0.14"/><path d="M15.5 12l3.5-5.5"/><path d="M8.5 8.5c0-1.2 1-1.5 1-2.5M12 8c0-1.2 1-1.5 1-2.5"/>',
-        drinkAlcohol: '<path d="M8 4.5h8l-.6 4.8a3.4 3.4 0 0 1-6.8 0L8 4.5z" fill="currentColor" fill-opacity="0.16"/><path d="M12 12.7V19.5M8.8 19.5h6.4"/>',
-
-        // ---- 运动项目简笔画（跑步 / 散步 / 力量器械 / 室内运动 / 骑行打球 / 游泳 / 爬山 / 拉伸 / 没动）----
-        exRun: '<circle cx="15" cy="5.2" r="2" fill="currentColor" fill-opacity="0.22"/><path d="M11.2 9.5l2.5-1.2 2.4 2.4 2.6.5"/><path d="M13.5 8.8l-1.8 4.5 3.6 2.2-1 4.2"/><path d="M11.7 13.3l-3.4 2-2.6-.5"/><path d="M4.5 10h2.8M3.5 12.8h2.2"/>',
-        exWalk: '<circle cx="12.8" cy="5" r="2" fill="currentColor" fill-opacity="0.22"/><path d="M12.2 8.2l-.8 5.2 2.8 3.2.6 3.2"/><path d="M11.4 13.4l-2.6 3-.8 3.4"/><path d="M9 11.4l2.8-2.2 2.8 1.6 1.6 1.5"/>',
-        exWeights: '<path d="M6.5 12h11"/><rect x="4" y="8" width="2.8" height="8" rx="1.2" fill="currentColor" fill-opacity="0.18"/><rect x="17.2" y="8" width="2.8" height="8" rx="1.2" fill="currentColor" fill-opacity="0.18"/><path d="M2.2 9.8v4.4M21.8 9.8v4.4"/>',
-        exIndoor: '<circle cx="12" cy="6.2" r="1.8" fill="currentColor" fill-opacity="0.22"/><path d="M8.5 11.2l3.5-1.4 3.5 1.4M12 9.8v4.5M10 18.5l2-4.2 2 4.2"/><path d="M5.5 12.5c0 4.5 3 7.5 6.5 7.5s6.5-3 6.5-7.5" stroke-dasharray="2 2"/>',
-        exBike: '<circle cx="6.5" cy="16" r="3.2" fill="currentColor" fill-opacity="0.12"/><circle cx="17.5" cy="16" r="3.2" fill="currentColor" fill-opacity="0.12"/><path d="M6.5 16l4-6.2h4.2l2.8 6.2M10.5 9.8l2 6.2M9 7.8h3M15.2 7.5h2"/>',
-        exBall: '<circle cx="12" cy="12" r="7.5" fill="currentColor" fill-opacity="0.14"/><path d="M6.2 7.5c3.2 2.6 3.2 6.4 0 9M17.8 7.5c-3.2 2.6-3.2 6.4 0 9M4.5 12h15"/>',
-        exSwim: '<circle cx="15.5" cy="7.5" r="1.8" fill="currentColor" fill-opacity="0.22"/><path d="M6.5 12.5l4-3 3.5 2.5 3.5-1.5"/><path d="M3.5 16.5c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0"/>',
-        exHike: '<path d="M3.5 18.5l6.2-10.5 3.8 6 2.8-3.8 4.2 8.3H3.5z" fill="currentColor" fill-opacity="0.14"/>',
-        exStretch: '<circle cx="12" cy="5.5" r="1.8" fill="currentColor" fill-opacity="0.22"/><path d="M6 12.5c2.2-1.8 4-2.5 6-2.5s3.8.7 6 2.5"/><path d="M12 10v5.5M7 18.5c2-1.5 3.5-2.5 5-2.5s3 1 5 2.5"/>',
-        exRest: '<circle cx="12" cy="12" r="7.8" fill="currentColor" fill-opacity="0.10"/><path d="M9.5 9.5v5M14.5 9.5v5"/>',
-        effLow: '<path d="M4.5 10h10a2.2 2.2 0 1 0-2.2-2.2"/><path d="M4.5 14.5h13a2 2 0 1 1-2 2"/>',
-        effMid: '<path d="M12 5c-3 4.2-4.8 6.8-4.8 9.2a4.8 4.8 0 0 0 9.6 0c0-2.4-1.8-5-4.8-9.2z" fill="currentColor" fill-opacity="0.18"/>',
-        effGood: '<path d="M12.2 4.2c1.2 3 4.3 4.8 4.3 8.8a4.8 4.8 0 0 1-9.6 0c0-2.2 1.2-4.2 2.6-5.6 0 1.4.8 2.2 1.6 2.2.8 0 1.4-.9 1.1-5.4z" fill="currentColor" fill-opacity="0.18"/>',
-        effMax: '<path d="M13 3.5L6.5 13h5l-1 7.5L17.5 11h-5l.5-7.5z" fill="currentColor" fill-opacity="0.20"/>',
-
-        // ---- 状态五档 & 正负体征 ----
-        st1: '<rect x="4" y="8" width="14" height="8" rx="2"/><path d="M19.5 10.5v3M8 10.5l4 3M12 10.5l-4 3"/>',
-        st2: '<rect x="4" y="8" width="14" height="8" rx="2" fill="currentColor" fill-opacity="0.08"/><path d="M19.5 10.5v3M7.5 10.5v3"/>',
-        st3: '<rect x="4" y="8" width="14" height="8" rx="2" fill="currentColor" fill-opacity="0.12"/><path d="M19.5 10.5v3M7.5 10.5v3M11 10.5v3"/>',
-        st4: '<path d="M3.5 12h3.8l2-5 3.4 10 2.3-5h5.5"/>',
-        st5: '<path d="M12 3.5l2 5.2 5.2 2-5.2 2-2 5.2-2-5.2-5.2-2 5.2-2 2-5.2z" fill="currentColor" fill-opacity="0.18"/>',
-        goodGlow: '<circle cx="12" cy="12" r="3.8" fill="currentColor" fill-opacity="0.18"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4"/>',
-        goodClear: '<path d="M9.5 18h5M10.5 20.5h3"/><path d="M12 4.5a5.5 5.5 0 0 0-3 10.1v1.4h6v-1.4a5.5 5.5 0 0 0-3-10.1z" fill="currentColor" fill-opacity="0.14"/>',
-        goodSmooth: '<path d="M4.5 13c2.5-3.2 5-3.2 7.5 0s5 3.2 7.5 0"/><path d="M4.5 9c2.5-3.2 5-3.2 7.5 0s5 3.2 7.5 0" opacity="0.55"/>',
-        badBloat: '<path d="M12 4.8c-3.8 4.6-6 7.5-6 10.2a6 6 0 0 0 12 0c0-2.7-2.2-5.6-6-10.2z" fill="currentColor" fill-opacity="0.16"/><path d="M9.5 15.5c.6 1 1.5 1.5 2.5 1.5"/>',
-        badFog: '<path d="M6.5 14.5h11a3 3 0 0 0 .4-6 4.6 4.6 0 0 0-8.8-1A3.4 3.4 0 0 0 6.5 14.5z" fill="currentColor" fill-opacity="0.14"/><path d="M6 17.8h12M8.5 20.2h7"/>',
-        badTight: '<path d="M5 14l3.5-4.5L12 14l3.5-4.5L19 14"/><path d="M6 18h12"/>',
-        badGut: '<circle cx="12" cy="12" r="7.2" fill="currentColor" fill-opacity="0.10"/><path d="M8.5 12c.8-1.5 2.2-1.5 3 0s2.2 1.5 3 0"/>',
-        badOil: '<circle cx="9.5" cy="10" r="2.2" fill="currentColor" fill-opacity="0.22"/><circle cx="15.2" cy="13.8" r="2.6" fill="currentColor" fill-opacity="0.18"/><circle cx="10.2" cy="16.2" r="1.4" fill="currentColor" fill-opacity="0.25"/>'
+        sleepLow: '<path d="M17.8 14.8A7.2 7.2 0 1 1 9.6 5.2a5.8 5.8 0 0 0 8.2 9.6z"/><path class="g-sub" d="M15.8 5.2v4.6"/><path class="g-sub" d="M14 8l1.8 1.8L17.6 8"/>',
+        sleepMid: '<path d="M17.8 14.8A7.2 7.2 0 1 1 9.6 5.2a5.8 5.8 0 0 0 8.2 9.6z"/><path class="g-sub" d="M14.2 7.4h4.6"/>',
+        sleepGood: '<path d="M17.4 14.8A7 7 0 1 1 9.4 5.4a5.6 5.6 0 0 0 8 9.4z"/><path class="g-dot" d="M17.2 3.8c.3 1.7.8 2.2 2.5 2.5-1.7.3-2.2.8-2.5 2.5-.3-1.7-.8-2.2-2.5-2.5 1.7-.3 2.2-.8 2.5-2.5z"/>',
+        sleepDeep: '<path d="M6 17.4h11.6a3.2 3.2 0 0 0 .3-6.4 4.6 4.6 0 0 0-8.9-1.1A3.4 3.4 0 0 0 6 17.4z"/><path class="g-sub" d="M16.2 4.2A3.6 3.6 0 0 0 19.6 7.8a3.1 3.1 0 0 1-4.8-2.1c0-.5.2-1 .5-1.4z"/><circle class="g-dot" cx="5.4" cy="6.2" r="0.9"/>',
+        bedEarly: '<path d="M15.6 13.6A5.4 5.4 0 1 1 9.6 6.2a4.4 4.4 0 0 0 6 7.4z"/><path class="g-sub" d="M4 17.8h16"/><circle class="g-dot" cx="17.8" cy="6.6" r="1.1"/><circle class="g-dot" cx="15.2" cy="4.4" r="0.7"/>',
+        bedMid: '<circle cx="12" cy="12" r="8"/><path d="M12 7.6V12l-1.8 2.6"/><circle class="g-dot" cx="12" cy="12" r="1"/><path class="g-sub" d="M12 5.4v.8M12 17.8v.8M5.4 12h.8M17.8 12h.8"/>',
+        bedLate: '<circle cx="12" cy="12" r="8"/><path d="M12 7.4V12l2.8 1.6"/><circle class="g-dot" cx="12" cy="12" r="1"/><path class="g-dot" d="M18.6 4.2a2.5 2.5 0 0 1-3 3 2.5 2.5 0 0 0 3-3z"/>',
+        bedDawn: '<path d="M3.6 16.4h16.8"/><path d="M7.5 16.4a4.5 4.5 0 0 1 9 0"/><path class="g-sub" d="M12 6.6v2.2M6.8 9.2l1.5 1.5M17.2 9.2l-1.5 1.5M6.8 19.2h10.4"/>',
+        wakeTired: '<path d="M4.2 13.4h15.6"/><path d="M7.8 13.4a4.2 4.2 0 0 0 8.4 0"/><path class="g-sub" d="M12 6.2v4.2"/><path class="g-sub" d="M10.1 8.6L12 10.5l1.9-1.9"/>',
+        wakeOk: '<path d="M4.2 13.8h15.6"/><circle cx="12" cy="9.8" r="2.8"/><path class="g-sub" d="M7.6 17h8.8"/>',
+        wakeFresh: '<path d="M4.2 16.2h15.6"/><path d="M8 16.2a4 4 0 0 1 8 0"/><path d="M12 6.2v2.4"/><path class="g-sub" d="M6.4 8.8l1.6 1.6M17.6 8.8L16 10.4M4.8 13h1.6M17.6 13h1.6"/>',
+        napFresh: '<path d="M13.2 3.8L6.8 13h4.8l-1 7.2 6.6-9.2h-4.8z"/>',
+        napDaze: '<path d="M6.2 14.2h11.2a3 3 0 0 0 .3-6 4.4 4.4 0 0 0-8.5-1A3.1 3.1 0 0 0 6.2 14.2z"/><path class="g-sub" d="M6.5 17.2h7.5M10 19.8h7.5"/>',
+        napHeavy: '<path d="M5.5 11.4c1.8 2.8 4.2 4.2 6.5 4.2s4.7-1.4 6.5-4.2"/><path class="g-sub" d="M8.5 15.2l-1 2.2M12 15.8v2.4M15.5 15.2l1 2.2M9.5 6.8h5"/>',
+        unpMorning: '<path d="M4.5 16.8h15"/><path d="M6.5 16.8v-2.4a2.2 2.2 0 0 1 2.2-2.2h6.6a2.2 2.2 0 0 1 2.2 2.2v2.4"/><path class="g-sub" d="M9 12.2v-1a3 3 0 0 1 6 0v1M12 5.2v1.6M7.6 7.4l1.1 1.1M16.4 7.4l-1.1 1.1"/>',
+        unpDay: '<circle cx="10.2" cy="12.6" r="3.6"/><path class="g-sub" d="M10.2 6.6v1.4M10.2 17.2v1.4M4.2 12.6h1.4M14.8 12.6h1.4"/><path d="M15.8 5.2h3.8l-3.8 4h3.8"/>',
+        unpEvening: '<path d="M4 14.4h16"/><path d="M7.5 14.4a4.5 4.5 0 0 1 9 0"/><path class="g-sub" d="M6.8 17.4h10.4M9.5 20h5"/>',
+        unpCommute: '<rect x="5.5" y="4.6" width="13" height="12.4" rx="3.2"/><path d="M5.5 11.2h13"/><path class="g-sub" d="M9 4.6v6.6M15 4.6v6.6"/><circle class="g-dot" cx="8.6" cy="14.2" r="1"/><circle class="g-dot" cx="15.4" cy="14.2" r="1"/><path d="M8.5 17l-1.3 2.5M15.5 17l1.3 2.5"/>',
+        foodRice: '<path d="M4.2 12.8h15.6a7.8 7.8 0 0 1-15.6 0z"/><path d="M6.4 12.8c.7-3.4 2.9-5.2 5.6-5.2s4.9 1.8 5.6 5.2"/><path d="M8.8 20.4h6.4"/><circle class="g-dot" cx="10.4" cy="10.2" r="0.7"/><circle class="g-dot" cx="13.4" cy="9.7" r="0.7"/><circle class="g-dot" cx="12" cy="11.2" r="0.65"/>',
+        foodNoodle: '<path d="M4.5 13.4h15a7.5 7.5 0 0 1-15 0z"/><path d="M9 20.6h6"/><path d="M8.5 7L19.5 4.6"/><path class="g-sub" d="M9 9.2L19.5 7.4"/><path class="g-sub" d="M9.6 13.4V7.2M12 13.4V6.8M14.4 13.4V6.4"/>',
+        foodStirfry: '<path d="M4 14h12.2a6.1 6.1 0 0 1-12.2 0z"/><path d="M16.2 14l4-2.4"/><path class="g-sub" d="M7.8 10.6c0-1.6 1.4-2.2 1.4-3.8M11.6 9.8c0-1.6 1.4-2.2 1.4-3.8"/>',
+        foodSalad: '<path d="M4.8 14.5h14.4a6.6 6.6 0 0 1-14.4 0z"/><path d="M12 14.2c-.3-4.6-2.9-7.2-6.2-6.8.3 3.6 2.5 6.2 6.2 6.8z"/><path d="M12 14.2c.4-4 2.8-6.4 6-6-.4 3.4-2.4 5.6-6 6z"/><path class="g-sub" d="M12 14.2V6.8"/>',
+        foodFeast: '<path d="M3.6 16.6h16.8"/><path d="M5 16.6a7 7 0 0 1 14 0"/><circle cx="12" cy="8" r="1.4"/><path class="g-sub" d="M7.8 14a4.6 4.6 0 0 1 3.4-3M6.6 19.2h10.8"/>',
+        foodBbq: '<path d="M5 19L19 5"/><rect x="7.8" y="12.4" width="4.4" height="3.2" rx="1.1" transform="rotate(-45 10 14)"/><rect x="12" y="8.2" width="4.4" height="3.2" rx="1.1" transform="rotate(-45 14.2 9.8)"/><path class="g-sub" d="M15.8 18.4c.8-1 .8-2.2 0-3.2M18.4 16.8c.7-.9.7-1.9 0-2.8"/>',
+        foodHotpot: '<path d="M5.2 11.8h13.6v2.2a6.8 6.8 0 0 1-13.6 0v-2.2z"/><path d="M3.2 12.6h2M18.8 12.6h2"/><path class="g-sub" d="M12 11.8c-1.1 1.7 1.1 3.2 0 5M9 8.6c0-1.3 1-1.7 1-3M14.4 8.6c0-1.3 1-1.7 1-3"/><path d="M8 20.6h8"/>',
+        foodBento: '<rect x="3.8" y="6" width="16.4" height="12" rx="2.8"/><path class="g-sub" d="M11.2 6v12M11.2 12h9"/><circle class="g-dot" cx="7.5" cy="12" r="1.5"/>',
+        foodBurger: '<path d="M4.8 11.2C5.2 7.2 8.2 5.4 12 5.4s6.8 1.8 7.2 5.8H4.8z"/><path class="g-sub" d="M4.2 13.8c1.3-.8 2.6.8 3.9 0s2.6.8 3.9 0 2.6.8 3.9 0 2.6.8 3.9 0"/><path d="M5.2 16.2h13.6v.8a2.2 2.2 0 0 1-2.2 2.2H7.4a2.2 2.2 0 0 1-2.2-2.2v-.8z"/><circle class="g-dot" cx="9.6" cy="8.4" r="0.65"/><circle class="g-dot" cx="12" cy="7.5" r="0.65"/><circle class="g-dot" cx="14.4" cy="8.4" r="0.65"/>',
+        foodBread: '<path d="M4.8 15.6c-.8-1.4-.4-3.4 1.2-5.2 2.6-2.9 6.6-4.8 9.8-5.2 2-.2 3.6.8 4 2.4.4 1.8-.6 4.4-3.4 7-2.8 2.6-6.6 4.1-9.2 3.6-1.2-.2-2-.9-2.4-2.6z"/><path class="g-sub" d="M9.6 9.8l2.5 2.5M13 7.6l2.4 2.4M7.2 12.6l2.2 2.2"/>',
+        foodDumpling: '<path d="M4.2 15.8c0-4.8 3.5-8.2 7.8-8.2s7.8 3.4 7.8 8.2c0 1.4-1.1 2.2-2.5 2.2H6.7c-1.4 0-2.5-.8-2.5-2.2z"/><path class="g-sub" d="M7.8 8.8c.5 1.2 1.1 2.2 1.7 3M12 7.8v3.6M16.2 8.8c-.5 1.2-1.1 2.2-1.7 3"/>',
+        foodSushi: '<ellipse cx="12" cy="9.2" rx="6.8" ry="3.2"/><path d="M5.2 9.2v5.8c0 1.8 3 3.2 6.8 3.2s6.8-1.4 6.8-3.2V9.2"/><ellipse class="g-sub" cx="12" cy="9.2" rx="3.2" ry="1.3"/><circle class="g-dot" cx="12" cy="9.2" r="0.9"/>',
+        foodWestern: '<circle cx="12" cy="12.2" r="4.6"/><path d="M4.4 5.6v4.4a1.8 1.8 0 0 0 1.8 1.8v6.8"/><path class="g-sub" d="M4.4 5.6v3.2M6.2 5.6v3.2"/><path d="M19.6 5.6v13"/><path d="M19.6 5.6c-1.7.8-2.2 3.1-1.8 5.4h1.8"/>',
+        foodFried: '<path d="M14.5 5.4c2.6 0 4.6 2.1 4.6 4.7 0 3.2-2.7 5.5-6.1 5.5-1.1 0-2.1-.3-2.9-.9l-2.3 2.3a1.6 1.6 0 1 1-2.3-2.3l2.3-2.3c-.6-.8-.9-1.8-.9-2.8 0-2.6 2.9-4.2 7.6-4.2z"/><path class="g-sub" d="M12.2 8.8c1.4-.4 2.8.2 3.4 1.4"/>',
+        foodMalatang: '<path d="M4.8 12.6h14.4v1.4a7.2 7.2 0 0 1-14.4 0v-1.4z"/><path d="M8.5 12.6L6.2 5.4M15.5 12.6l2.3-7.2M12 12.6V5"/><circle class="g-dot" cx="9.6" cy="15.8" r="1"/><circle class="g-dot" cx="14.2" cy="15.4" r="0.9"/>',
+        foodSkip: '<circle cx="12" cy="12" r="7.5"/><path class="g-sub" d="M7.2 16.8l9.6-9.6"/>',
+        extraDessert: '<path d="M4.5 17.8h15v-6.4l-9.2-4.8-5.8 4.8v6.4z"/><path class="g-sub" d="M4.5 14.4h15"/><circle cx="11.2" cy="6.2" r="1.8"/><path class="g-sub" d="M11.2 4.4l1.2-1"/>',
+        extraNut: '<path d="M12 4.5c3.2 2.4 5.4 6 5.4 9.5A5.4 5.4 0 0 1 6.6 14c0-3.5 2.2-7.1 5.4-9.5z"/><path class="g-sub" d="M12 8.2v8.2M9.5 11.2l2.5 2.2 2.5-2.2"/>',
+        extraOden: '<path d="M5.2 18.8L18.8 5.2"/><path d="M13.6 7.4l3.8-1-1 3.8z"/><circle cx="12" cy="12" r="2"/><rect x="6.9" y="13.9" width="3.4" height="3.4" rx="0.8" transform="rotate(-45 8.6 15.6)"/>',
+        extraBuns: '<path d="M4.6 15.8c0-4.2 3.3-7.6 7.4-7.6s7.4 3.4 7.4 7.6c0 1.4-1.1 2.2-2.4 2.2H7c-1.3 0-2.4-.8-2.4-2.2z"/><path class="g-sub" d="M12 8.2c-1 1.4-1.4 2.8-1 4M12 8.2c1 1.4 1.4 2.8 1 4M9.5 8.8l2.5 1.8 2.5-1.8M4.5 20.2h15"/>',
+        extraEggMilk: '<ellipse cx="8.2" cy="14" rx="3.4" ry="4.4"/><path d="M14.2 8.8l1.4-3.8h2.8l1.4 3.8v8.4a1.4 1.4 0 0 1-1.4 1.4h-2.8a1.4 1.4 0 0 1-1.4-1.4V8.8z"/><path class="g-sub" d="M14.4 12.2h5.2"/>',
+        extraPorridge: '<path d="M4.5 12.5h15a7.5 7.5 0 0 1-15 0z"/><path d="M14.2 12.5l4.2-6.5"/><path class="g-sub" d="M7.8 12.5c1.2-1 2.4-1 3.6 0s2.4 1 3.6 0"/>',
+        toggleBreakfast: '<path d="M6.2 13.8c-1-3.2 1.2-6.8 4.8-7.4 2.8-.5 5.2 1 6.4 3.2 1.2 2.2.8 5.2-1.4 7-2.6 2-7.8 1.2-9.8-2.8z"/><circle cx="12.2" cy="12.4" r="2.6"/><circle class="g-dot" cx="11.4" cy="11.6" r="0.7"/>',
+        toggleLateSnack: '<path d="M15.8 14.8A5.8 5.8 0 1 1 9.4 6.2a4.6 4.6 0 0 0 6.4 8.6z"/><path d="M14.8 4.8l4.4 4.4"/><circle class="g-dot" cx="17.8" cy="6.2" r="1.1"/>',
+        toggleFruit: '<path d="M12 7.8c-3.4-.9-6 1.8-6 5.5 0 3.7 2.4 6.4 4.6 6.4.8 0 1.1-.4 1.4-.4s.6.4 1.4.4c2.2 0 4.6-2.7 4.6-6.4 0-3.7-2.6-6.4-6-5.5z"/><path d="M12 7.8c.2-2 1.6-3.4 3.4-3.6"/><path class="g-sub" d="M12.2 7.5c-.6-1.4-1.8-2.2-3.2-2"/>',
+        toggleSnacks: '<path d="M6.5 5.5l1.8 1.2 1.8-1.2 1.9 1.2 1.9-1.2 1.8 1.2 1.8-1.2v13l-1.8-1.2-1.8 1.2-1.9-1.2-1.9 1.2-1.8-1.2-1.8 1.2v-13z"/><path class="g-sub" d="M6.5 10.2h11M6.5 14h11"/>',
+        fullLow: '<path class="g-tint" d="M7.4 16.4h9.2a5.8 5.8 0 0 1-9.2 0z"/><path d="M4.5 11.4h15a7.5 7.5 0 0 1-15 0z"/><path class="g-sub" d="M7.6 16.2h8.8"/><path d="M9.4 19.6h5.2"/>',
+        fullGood: '<path class="g-tint" d="M5.4 13.8h13.2a7.2 7.2 0 0 1-13.2 0z"/><path d="M4.5 11.4h15a7.5 7.5 0 0 1-15 0z"/><path class="g-sub" d="M5.6 13.8h12.8"/><path d="M9.4 19.6h5.2"/>',
+        fullHigh: '<path class="g-tint" d="M4.5 11.4h15a7.5 7.5 0 0 1-15 0z"/><path d="M4.5 11.4h15a7.5 7.5 0 0 1-15 0z"/><path class="g-sub" d="M6.8 11.4c1.5-2.6 8.9-2.6 10.4 0"/><path d="M9.4 19.6h5.2"/>',
+        fullOver: '<path class="g-tint" d="M4.5 12h15a7.5 7.5 0 0 1-15 0z"/><path d="M4.5 12h15a7.5 7.5 0 0 1-15 0z"/><path d="M6.2 12c1.2-4.2 10.4-4.2 11.6 0"/><path class="g-sub" d="M12 4.6v1.8M7.2 6l1.1 1.4M16.8 6l-1.1 1.4"/>',
+        flagLate: '<circle cx="12" cy="12" r="7.8"/><path d="M12 7.5V12l2.8 1.8"/><circle class="g-dot" cx="12" cy="12" r="0.9"/>',
+        flagTakeout: '<path d="M5.8 9.2h12.4l-1 10a1.6 1.6 0 0 1-1.6 1.4H8.4a1.6 1.6 0 0 1-1.6-1.4l-1-10z"/><path d="M9 9.2V7a3 3 0 0 1 6 0v2.2"/><path class="g-sub" d="M8.5 13.5h7"/>',
+        veg0: '<path d="M7.2 17.8c1.6-5.8 5.4-9.6 10.6-10.6-.4 5.8-4 9.6-10.6 10.6z"/><path class="g-sub" d="M5.2 6.8l13.6 11"/>',
+        veg1: '<path d="M6.8 18.2c1.6-6 5.6-10.2 11.2-11.2-.5 6-4.4 10.2-11.2 11.2z"/><path class="g-sub" d="M6.8 18.2l6.2-6.2"/>',
+        veg2: '<path d="M12 19.5V8.5"/><path d="M12 14.5c-3.8-.3-6-2.6-6.2-6 3.6.2 5.8 2.4 6.2 6z"/><path d="M12 12.2c3.8-.3 6-2.6 6.2-6-3.6.2-5.8 2.4-6.2 6z"/>',
+        veg3: '<path d="M12 19.8V7.8"/><path d="M12 15.8c-4-.3-6.4-2.6-6.6-6.2 3.8.2 6.2 2.4 6.6 6.2z"/><path d="M12 13.6c4-.3 6.4-2.6 6.6-6.2-3.8.2-6.2 2.4-6.6 6.2z"/><path d="M12 7.8c-1.8-1.6-1.8-3.2 0-4.4 1.8 1.2 1.8 2.8 0 4.4z"/>',
+        proLow: '<path d="M12 5.2c3.2 0 5.4 4.2 5.4 8.2a5.4 5.4 0 0 1-10.8 0c0-4 2.2-8.2 5.4-8.2z"/>',
+        proMid: '<path d="M12 5.2c3.2 0 5.4 4.2 5.4 8.2a5.4 5.4 0 0 1-10.8 0c0-4 2.2-8.2 5.4-8.2z"/><circle class="g-sub" cx="12" cy="14" r="2.2"/>',
+        proHigh: '<path d="M13.5 5.4c3.4 0 6 2.5 6 5.8 0 4.2-3.8 7.4-8.6 7.4-3.6 0-6.4-2.2-6.4-5.4 0-4.6 4.4-7.8 9-7.8z"/><path class="g-sub" d="M14.2 8.4c1.6.4 2.4 1.8 2 3.4-.5 2-2.8 3.6-5.8 3.6-1.4 0-2.4-.7-2.6-1.8"/><circle class="g-dot" cx="14.2" cy="10.4" r="1.2"/>',
+        oilLight: '<path d="M12 4.4c-3.6 4.8-5.6 7.6-5.6 10.2a5.6 5.6 0 0 0 11.2 0c0-2.6-2-5.4-5.6-10.2z"/><path class="g-sub" d="M9.6 14.8a2.5 2.5 0 0 0 2 2.4"/>',
+        oilMid: '<path class="g-tint" d="M6.8 14.4h10.4a5.6 5.6 0 0 1-10.4 0z"/><path d="M12 4.4c-3.6 4.8-5.6 7.6-5.6 10.2a5.6 5.6 0 0 0 11.2 0c0-2.6-2-5.4-5.6-10.2z"/><path class="g-sub" d="M6.8 14.4h10.4"/>',
+        oilHeavy: '<path class="g-tint" d="M10.5 5c-3.2 4.4-5 7-5 9.4a5 5 0 0 0 10 0c0-2.4-1.8-5-5-9.4z"/><path d="M10.5 5c-3.2 4.4-5 7-5 9.4a5 5 0 0 0 10 0c0-2.4-1.8-5-5-9.4z"/><path d="M17.2 11.8c-1.4 2-2.2 3.2-2.2 4.4a2.2 2.2 0 0 0 4.4 0c0-1.2-.8-2.4-2.2-4.4z"/>',
+        waterSmall: '<path class="g-tint" d="M8.3 14.8h7.4l-.6 3.5a1.5 1.5 0 0 1-1.5 1.3h-3.2a1.5 1.5 0 0 1-1.5-1.3l-.6-3.5z"/><path d="M7.4 10.2h9.2l-1.1 8a1.6 1.6 0 0 1-1.6 1.4H10a1.6 1.6 0 0 1-1.6-1.4l-1-8z"/><path class="g-sub" d="M8.2 14.6c1.3-.7 2.5-.7 3.8 0s2.5.7 3.8 0"/>',
+        waterLarge: '<path class="g-tint" d="M7.6 11.8h8.8l-.8 7a1.6 1.6 0 0 1-1.6 1.4H10a1.6 1.6 0 0 1-1.6-1.4l-.8-7z"/><path d="M6.6 5.4h10.8l-1.3 13.4a1.6 1.6 0 0 1-1.6 1.4h-5a1.6 1.6 0 0 1-1.6-1.4L6.6 5.4z"/><path class="g-sub" d="M7.6 11.8c1.5-.8 2.9-.8 4.4 0s2.9.8 4.4 0"/>',
+        waterBottle: '<path class="g-tint" d="M7.8 12.2h8.4v6.6a1.6 1.6 0 0 1-1.6 1.6H9.4a1.6 1.6 0 0 1-1.6-1.6v-6.6z"/><path d="M10 3.6h4v2.2l2 2a2.2 2.2 0 0 1 .6 1.5v9.5a1.6 1.6 0 0 1-1.6 1.6H9a1.6 1.6 0 0 1-1.6-1.6V9.3A2.2 2.2 0 0 1 8 7.8l2-2V3.6z"/><path class="g-sub" d="M7.4 12.2h9.2M7.4 15.8h9.2M9.5 3.6h5"/>',
+        drinkTea: '<path d="M5.2 10.2h11.2v4.4a5.6 5.6 0 0 1-11.2 0v-4.4z"/><path d="M16.4 11.2h1.6a2.1 2.1 0 0 1 0 4.2h-1.6"/><path d="M10.8 8.2c0-2.4 1.6-3.8 3.6-4-.2 2.2-1.5 3.8-3.6 4z"/><path class="g-sub" d="M7.5 19.6h6.6"/>',
+        drinkFruitTea: '<path d="M6.6 8.4h10.8l-1.2 10.6a1.5 1.5 0 0 1-1.5 1.3H9.3a1.5 1.5 0 0 1-1.5-1.3L6.6 8.4z"/><path d="M14.4 3.8l-1.2 4.6"/><circle class="g-sub" cx="11.8" cy="14.2" r="2.8"/><path class="g-sub" d="M11.8 11.4v5.6M9 14.2h5.6"/>',
+        drinkMilkTea: '<path class="g-tint" d="M7.6 13.6h8.8l-.6 5.4a1.5 1.5 0 0 1-1.5 1.3H9.7a1.5 1.5 0 0 1-1.5-1.3l-.6-5.4z"/><path d="M6.8 8.8h10.4L16 19a1.5 1.5 0 0 1-1.5 1.3h-5A1.5 1.5 0 0 1 8 19L6.8 8.8z"/><path d="M6.8 8.8c0-2 2.3-3.4 5.2-3.4s5.2 1.4 5.2 3.4"/><path d="M13.5 3.2l-.7 2.2"/><path class="g-sub" d="M7.6 13.4c1.5-.8 2.9-.8 4.4 0s2.9.8 4.4 0"/>',
+        drinkBoba: '<path d="M6.6 8.4h10.8l-1.2 10.6a1.5 1.5 0 0 1-1.5 1.3H9.3a1.5 1.5 0 0 1-1.5-1.3L6.6 8.4z"/><path d="M5.4 8.4h13.2M13.6 3.6l-.8 4.8"/><circle class="g-dot" cx="9.6" cy="17.2" r="1.05"/><circle class="g-dot" cx="12" cy="17.8" r="1.05"/><circle class="g-dot" cx="14.4" cy="17.2" r="1.05"/><circle class="g-dot" cx="11" cy="15.2" r="0.9"/>',
+        drinkJuice: '<path d="M7 9.5h9.6l-1.1 9.5a1.5 1.5 0 0 1-1.5 1.3H9.6a1.5 1.5 0 0 1-1.5-1.3L7 9.5z"/><path d="M13.8 9.5a3.4 3.4 0 1 1 3.4 3.4"/><path class="g-sub" d="M9.6 4.4l1.2 5.1M16.2 9.5l1.6-1.6"/>',
+        drinkCoffee: '<path d="M5.2 9.8h10.8v4.5a5 5 0 0 1-5 5h-.8a5 5 0 0 1-5-5V9.8z"/><path d="M16 11h1.8a2.1 2.1 0 0 1 0 4.2H16"/><path class="g-sub" d="M4.5 19.6h12.2M8.8 6.8c0-1.2 1-1.6 1-2.6M12.4 6.8c0-1.2 1-1.6 1-2.6"/>',
+        drinkMilk: '<path d="M7.2 9.5L9.8 5h4.4l2.6 4.5v9.2a1.6 1.6 0 0 1-1.6 1.6H8.8a1.6 1.6 0 0 1-1.6-1.6V9.5z"/><path class="g-sub" d="M7.2 9.5h9.6M14.2 5v4.5M9.5 14.5h5"/>',
+        drinkSoda: '<rect x="7.4" y="6.2" width="9.2" height="13.8" rx="2.4"/><path class="g-sub" d="M7.4 9h9.2M10.2 6.2l1.2-2.4h2.6"/><circle class="g-dot" cx="10.8" cy="12.6" r="0.9"/><circle class="g-dot" cx="13.6" cy="14.8" r="0.85"/><circle class="g-dot" cx="11.2" cy="16.8" r="0.75"/>',
+        drinkSoup: '<path d="M4.5 12.6h15a7.5 7.5 0 0 1-15 0z"/><path d="M15.4 12.6l3.4-5.4"/><path class="g-sub" d="M8.5 9c0-1.2 1-1.6 1-2.6M12 8.5c0-1.2 1-1.6 1-2.6M9 20.2h6"/>',
+        drinkAlcohol: '<path class="g-tint" d="M8.6 8.2h6.8l-.4 2a3.2 3.2 0 0 1-6 0l-.4-2z"/><path d="M8 4.4h8l-.6 5a3.4 3.4 0 0 1-6.8 0l-.6-5z"/><path d="M12 12.8v6.8M8.8 19.6h6.4"/><path class="g-sub" d="M8.6 8.2h6.8"/>',
+        exRun: '<path d="M4.2 15.8c0-1.2.6-2.4 1.6-3.2l2.4-2c.6-.5 1.2-1.4 1.5-2.6.9 1.3 2.2 2 3.6 2 1.2 0 2.2-.4 3.2-.8l1 2.2c1.8.6 2.8 1.6 2.8 3 0 1.4-1 2.4-2.6 2.4H5.4a1.2 1.2 0 0 1-1.2-1z"/><path class="g-sub" d="M4.4 14.6h15.6M11.6 10.6l1.4 1.4M14 10l1.2 1.3"/>',
+        exWalk: '<path d="M7.6 12.6c-1.4 0-2.4-1.5-2.2-3.8.2-2.2 1.4-3.8 2.8-3.6 1.3.1 2 1.8 1.8 4-.2 2-1.1 3.4-2.4 3.4z"/><circle cx="7.4" cy="15.8" r="1.4"/><path d="M16.4 15.8c1.4 0 2.4-1.5 2.2-3.8-.2-2.2-1.4-3.8-2.8-3.6-1.3.1-2 1.8-1.8 4 .2 2 1.1 3.4 2.4 3.4z"/><circle cx="16.6" cy="19" r="1.4"/>',
+        exWeights: '<path d="M7.4 12h9.2"/><rect x="4.2" y="7.6" width="3.2" height="8.8" rx="1.2"/><rect x="16.6" y="7.6" width="3.2" height="8.8" rx="1.2"/><path class="g-sub" d="M2.4 9.6v4.8M21.6 9.6v4.8"/>',
+        exIndoor: '<path d="M8.8 9.2V7.4a3.2 3.2 0 0 1 6.4 0v1.8"/><path d="M6.6 12.2a5.4 5.4 0 0 1 10.8 0l.8 4.4a2.8 2.8 0 0 1-2.8 3.2H8.6a2.8 2.8 0 0 1-2.8-3.2l.8-4.4z"/><path class="g-sub" d="M9.6 14.5h4.8"/>',
+        exBike: '<circle cx="6.2" cy="16.2" r="3.2"/><circle cx="17.8" cy="16.2" r="3.2"/><path d="M6.2 16.2l4.2-6.2h4.4l3 6.2"/><path class="g-sub" d="M10.4 10l1.8 6.2M8.8 7.8h3M15.4 7.6h2.2a1.2 1.2 0 0 1 0 2.4"/>',
+        exBall: '<circle cx="12" cy="12" r="7.6"/><path class="g-sub" d="M6.4 7.4c3.2 2.7 3.2 6.5 0 9.2M17.6 7.4c-3.2 2.7-3.2 6.5 0 9.2M4.4 12h15.2"/>',
+        exSwim: '<path d="M3.8 14.5c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0"/><path class="g-sub" d="M3.8 18.2c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0"/><rect x="6.5" y="6.8" width="4.4" height="3.2" rx="1.6"/><rect x="13.1" y="6.8" width="4.4" height="3.2" rx="1.6"/><path class="g-sub" d="M10.9 8.4h2.2"/>',
+        exHike: '<path d="M3.5 18.6L9.8 7.4l3.8 6.4 2.6-3.8 4.3 8.6H3.5z"/><path class="g-sub" d="M7.6 11.4l2.2 1.4 2-1.4"/>',
+        exStretch: '<circle cx="7.4" cy="14.5" r="3.4"/><circle class="g-sub" cx="7.4" cy="14.5" r="1.2"/><path d="M7.4 11.1h10.4a2.4 2.4 0 0 1 0 4.8"/><path d="M7.4 17.9h12.8"/><path class="g-sub" d="M13.5 11.1v3.2"/>',
+        exRest: '<circle cx="12" cy="12" r="7.8"/><path d="M9.6 9.2v5.6M14.4 9.2v5.6"/>',
+        effLow: '<path d="M4.2 9.8h10.2a2.2 2.2 0 1 0-2.2-2.2"/><path class="g-sub" d="M4.2 14.4h13.2a2 2 0 1 1-2 2"/>',
+        effMid: '<path class="g-tint" d="M12 4.8c-3.2 4.4-5 7.2-5 9.6a5 5 0 0 0 10 0c0-2.4-1.8-5.2-5-9.6z"/><path d="M12 4.8c-3.2 4.4-5 7.2-5 9.6a5 5 0 0 0 10 0c0-2.4-1.8-5.2-5-9.6z"/><path class="g-sub" d="M9.6 14.5a2.4 2.4 0 0 0 2 2.3"/>',
+        effGood: '<path d="M12.2 4.2c1.4 3.2 4.6 5.2 4.6 9.2a4.8 4.8 0 0 1-9.6 0c0-2.4 1.3-4.5 2.8-6 0 1.6.8 2.4 1.6 2.4.8 0 1.4-1 .6-5.6z"/><path class="g-sub" d="M12 18.2a2.1 2.1 0 0 0 2-2.2c0-1.2-.8-2-1.8-3-.8 1-1.8 1.8-1.8 3a2 2 0 0 0 1.6 2.2z"/>',
+        effMax: '<path d="M13.4 3.6L6.6 13h5l-1 7.4 6.8-9.4h-5z"/>',
+        st1: '<path d="M4 12h4.2l1.6-3.2 2.4 6.4 1.8-3.2h6"/><path class="g-sub" d="M5 18.2h14"/>',
+        st2: '<rect class="g-tint" x="5" y="14.5" width="2.8" height="4.5" rx="1"/><rect x="5" y="14.5" width="2.8" height="4.5" rx="1"/><rect class="g-sub" x="10.6" y="11" width="2.8" height="8" rx="1"/><rect class="g-sub" x="16.2" y="7" width="2.8" height="12" rx="1"/>',
+        st3: '<rect class="g-tint" x="5" y="14.5" width="2.8" height="4.5" rx="1"/><rect class="g-tint" x="10.6" y="11" width="2.8" height="8" rx="1"/><rect x="5" y="14.5" width="2.8" height="4.5" rx="1"/><rect x="10.6" y="11" width="2.8" height="8" rx="1"/><rect class="g-sub" x="16.2" y="7" width="2.8" height="12" rx="1"/>',
+        st4: '<rect class="g-tint" x="5" y="14.5" width="2.8" height="4.5" rx="1"/><rect class="g-tint" x="10.6" y="11" width="2.8" height="8" rx="1"/><rect class="g-tint" x="16.2" y="7" width="2.8" height="12" rx="1"/><rect x="5" y="14.5" width="2.8" height="4.5" rx="1"/><rect x="10.6" y="11" width="2.8" height="8" rx="1"/><rect x="16.2" y="7" width="2.8" height="12" rx="1"/>',
+        st5: '<path d="M12 3.5c.8 4.4 2.1 5.7 6.5 6.5-4.4.8-5.7 2.1-6.5 6.5-.8-4.4-2.1-5.7-6.5-6.5 4.4-.8 5.7-2.1 6.5-6.5z"/><path class="g-dot" d="M18.2 14.8c.2 1.2.6 1.6 1.8 1.8-1.2.2-1.6.6-1.8 1.8-.2-1.2-.6-1.6-1.8-1.8 1.2-.2 1.6-.6 1.8-1.8z"/>',
+        goodGlow: '<circle cx="12" cy="12" r="3.6"/><path class="g-sub" d="M12 4.2v2M12 17.8v2M4.2 12h2M17.8 12h2M6.5 6.5l1.4 1.4M16.1 16.1l1.4 1.4M17.5 6.5l-1.4 1.4M7.9 16.1l-1.4 1.4"/>',
+        goodClear: '<path d="M12 4.4a5.4 5.4 0 0 0-3 9.9v1.7h6v-1.7a5.4 5.4 0 0 0-3-9.9z"/><path class="g-sub" d="M9.6 18.4h4.8M10.6 20.6h2.8M12 8.2v3.6"/>',
+        goodSmooth: '<path d="M4.2 13.8c2.6-3.2 5.2-3.2 7.8 0s5.2 3.2 7.8 0"/><path class="g-sub" d="M4.2 9.4c2.6-3.2 5.2-3.2 7.8 0s5.2 3.2 7.8 0"/>',
+        badBloat: '<path d="M12 4.6c-3 3.8-4.6 6.2-4.6 8.2a4.6 4.6 0 0 0 9.2 0c0-2-1.6-4.4-4.6-8.2z"/><path class="g-sub" d="M5.2 17.8c2 1.4 4.4 2 6.8 2s4.8-.6 6.8-2"/>',
+        badFog: '<path d="M6.4 13.8h11a3 3 0 0 0 .3-6 4.4 4.4 0 0 0-8.5-1 3.2 3.2 0 0 0-2.8 7z"/><path class="g-sub" d="M5.5 17h13M8.2 19.8h7.6"/>',
+        badTight: '<path d="M4.5 18.2c.6-3.6 3.5-5.6 7.5-5.6s6.9 2 7.5 5.6"/><circle cx="12" cy="7.6" r="2.6"/><path class="g-sub" d="M6.4 10.6l2.2 1.2M17.6 10.6l-2.2 1.2"/>',
+        badGut: '<path d="M12 12.2c0-1.2 1.1-2 2.2-2 1.6 0 2.8 1.3 2.8 3 0 2.5-2.1 4.4-4.8 4.4-3.3 0-5.8-2.6-5.8-6 0-3.8 3-6.6 6.8-6.6 2.6 0 4.8 1.2 6 3"/>',
+        badOil: '<path d="M11.2 5.4c-3.2 4.2-4.8 6.8-4.8 9.2a4.8 4.8 0 0 0 9.6 0c0-2.4-1.6-5-4.8-9.2z"/><path class="g-dot" d="M17.8 5.2c.2 1.1.5 1.4 1.6 1.6-1.1.2-1.4.5-1.6 1.6-.2-1.1-.5-1.4-1.6-1.6 1.1-.2 1.4-.5 1.6-1.6z"/>',
+        musChest: '<path d="M4.8 8.4c2.2-1.4 4.8-1.4 7.2.4 2.4-1.8 5-1.8 7.2-.4l-.8 5.4c-.3 2.2-2.6 3.8-6.4 3.8s-6.1-1.6-6.4-3.8l-.8-5.4z"/><path class="g-sub" d="M12 8.8v8.8M7.2 12.4c1.6.7 3.2.7 4.8 0 1.6.7 3.2.7 4.8 0"/>',
+        musBack: '<path d="M4.8 6.8l3.4 11.4h7.6l3.4-11.4c-2.4 1.2-4.8 1.6-7.2 1.6S7.2 8 4.8 6.8z"/><path class="g-sub" d="M12 6.2v12M7.8 11l4.2 2.4 4.2-2.4"/>',
+        musLegs: '<path d="M7.4 5.4h9.2l-1.1 13.2h-2.4l-1.1-7.4-1.1 7.4H8.5L7.4 5.4z"/><path class="g-sub" d="M8.2 11.2h2.8M13 11.2h2.8"/>',
+        musArms: '<path d="M6.2 16.4c0-3.8 2.4-6.8 6-7.6l2.4-3.2 2.6 2-1.6 3.2c1.8 1.2 2.4 3.2 1.8 5.6-1.4 1.2-3.4 1.8-5.8 1.8-2.2 0-4-.6-5.4-1.8z"/><path class="g-sub" d="M10.4 13.4c1.3-.9 2.7-.9 3.8 0"/>',
+        musCore: '<rect x="7.2" y="5.2" width="9.6" height="13.6" rx="3.4"/><path class="g-sub" d="M12 5.2v13.6M7.2 9.8h9.6M7.2 14.2h9.6"/>',
+        cafMorning: '<path d="M4.2 16h15.6"/><path d="M7.6 16a4.4 4.4 0 0 1 8.8 0"/><path class="g-sub" d="M12 6.4v2.2M7.2 8.8l1.5 1.5M16.8 8.8l-1.5 1.5"/>',
+        cafAfternoon: '<circle cx="12" cy="12" r="3.8"/><path class="g-sub" d="M12 4.2v2M12 17.8v2M4.2 12h2M17.8 12h2M6.5 6.5l1.4 1.4M16.1 16.1l1.4 1.4M17.5 6.5l-1.4 1.4M7.9 16.1l-1.4 1.4"/>',
+        cafEvening: '<path d="M17.2 14.8A6.2 6.2 0 1 1 9.8 6.2a5 5 0 0 0 7.4 8.6z"/><path class="g-dot" d="M17.6 4.4c.2 1.3.6 1.7 1.9 1.9-1.3.2-1.7.6-1.9 1.9-.2-1.3-.6-1.7-1.9-1.9 1.3-.2 1.7-.6 1.9-1.9z"/>',
+        flSlotBed: '<path d="M17.6 14.6A6.4 6.4 0 1 1 10 5.8a5.1 5.1 0 0 0 7.6 8.8z"/><circle class="g-dot" cx="17.8" cy="6.4" r="1.1"/>',
+        flSlotMorning: '<path d="M4.2 16.2h15.6"/><path d="M8 16.2a4 4 0 0 1 8 0"/><path class="g-sub" d="M12 7v2M7.8 9.2l1.4 1.4M16.2 9.2l-1.4 1.4"/>',
+        flSlotDay: '<circle cx="12" cy="12" r="3.8"/><path class="g-sub" d="M12 4.6v2M12 17.4v2M4.6 12h2M17.4 12h2"/>',
+        flSlotEvening: '<path d="M4.2 14.8h15.6"/><path d="M7.6 14.8a4.4 4.4 0 0 1 8.8 0"/><path class="g-sub" d="M7.4 18.2h9.2"/>',
+        flFeelRelief: '<path d="M18.8 5.2c-5.4.6-9.8 3.8-12 9.8 4-.3 8.2-2.4 12-9.8z"/><path class="g-sub" d="M5.4 18.6l7.8-7.8M11.6 10.6l2.4-.4"/>',
+        flFeelSleep: '<path d="M16.8 14.8A6 6 0 1 1 9.8 6.4a4.8 4.8 0 0 0 7 8.4z"/><path class="g-sub" d="M15.4 5.2h3.4l-3.4 3.4h3.4"/>',
+        flFeelDrain: '<path d="M3.5 12h3.4l2-5 3.2 10 2.4-5h6"/>',
+        flFeelEmpty: '<path d="M6.6 15.8h10.6a3 3 0 0 0 .3-6 4.4 4.4 0 0 0-8.5-1.2 3.2 3.2 0 0 0-2.4 7.2z"/>',
+        flFeelLinger: '<circle cx="12" cy="12" r="2.4"/><circle class="g-sub" cx="12" cy="12" r="5.8"/><path class="g-sub" d="M12 3.2a8.8 8.8 0 0 1 8.8 8.8"/>',
+        rtWork: '<rect x="4.4" y="8" width="15.2" height="10.6" rx="2.4"/><path d="M9 8V6.2A1.7 1.7 0 0 1 10.7 4.5h2.6A1.7 1.7 0 0 1 15 6.2V8"/><path class="g-sub" d="M4.4 12.6h15.2M11 12.6v1.6h2v-1.6"/>',
+        rtGym: '<path d="M7.4 12h9.2"/><rect x="4.2" y="7.6" width="3.2" height="8.8" rx="1.2"/><rect x="16.6" y="7.6" width="3.2" height="8.8" rx="1.2"/><path class="g-sub" d="M2.4 9.6v4.8M21.6 9.6v4.8"/>',
+        rtChill: '<path d="M6.4 6.6c3.8-.8 7.4-.8 11.2 0 .8 3.6.8 7.2 0 10.8-3.8.8-7.4.8-11.2 0-.8-3.6-.8-7.2 0-10.8z"/><path class="g-sub" d="M9.4 12c1.6.7 3.6.7 5.2 0"/>',
+        rtCustom: '<path d="M12 3.8c.7 4.2 2 5.5 6.2 6.2-4.2.7-5.5 2-6.2 6.2-.7-4.2-2-5.5-6.2-6.2 4.2-.7 5.5-2 6.2-6.2z"/>',
+        expKeep: '<circle cx="12" cy="12" r="8"/><path d="M8.5 12.2l2.3 2.4 4.8-5.2"/>',
+        expWatch: '<path d="M5.2 14.8l10.6-8.6 2.8 3.6-10.6 8.6-2.8-3.6z"/><path class="g-sub" d="M12 9.4l2.4 3.2M9.6 15.8l-2 4.4M13 13.8l2 6.4"/>',
+        expNeutral: '<path d="M5 10.5h14M12 5.8v13.4M8.4 19.2h7.2"/><path class="g-sub" d="M5.6 10.5l-1.4 3.5h2.8l-1.4-3.5zM18.4 10.5L17 14h2.8l-1.4-3.5z"/>',
+        expDrop: '<circle cx="12" cy="12" r="8"/><path d="M7.2 16.8l9.6-9.6"/>',
+        expFew: '<path d="M6.8 4.8h10.4M6.8 19.2h10.4"/><path d="M8.2 4.8c0 3.6 3.8 5.6 3.8 7.2s-3.8 3.6-3.8 7.2"/><path d="M15.8 4.8c0 3.6-3.8 5.6-3.8 7.2s3.8 3.6 3.8 7.2"/><path class="g-sub" d="M9.6 17.2h4.8"/>'
       };
 
       function glyphSvg(name, cls = '') {
@@ -6944,6 +7268,44 @@
           if (t.includes('困') || t.includes('乏')) return 'sleepLow';
           return 'badFog';
         }
+        if (cat === 'muscle') {
+          if (t.includes('胸')) return 'musChest';
+          if (t.includes('背')) return 'musBack';
+          if (t.includes('腿')) return 'musLegs';
+          if (t.includes('肩') || t.includes('臂')) return 'musArms';
+          return 'musCore';
+        }
+        if (cat === 'cafTime') {
+          if (t.includes('14点前')) return 'cafMorning';
+          if (t.includes('14~18')) return 'cafAfternoon';
+          return 'cafEvening';
+        }
+        if (cat === 'flightSlot') {
+          if (t.includes('睡前')) return 'flSlotBed';
+          if (t.includes('晨')) return 'flSlotMorning';
+          if (t.includes('白天')) return 'flSlotDay';
+          return 'flSlotEvening';
+        }
+        if (cat === 'flightFeel') {
+          if (t.includes('解压')) return 'flFeelRelief';
+          if (t.includes('助眠')) return 'flFeelSleep';
+          if (t.includes('消耗')) return 'flFeelDrain';
+          if (t.includes('空虚') || t.includes('掏空')) return 'flFeelEmpty';
+          return 'flFeelLinger';
+        }
+        if (cat === 'routine') {
+          if (t.includes('工作') || t.includes('班')) return 'rtWork';
+          if (t.includes('撸铁') || t.includes('训练') || t.includes('跑') || t.includes('练')) return 'rtGym';
+          if (t.includes('躺') || t.includes('休') || t.includes('宅')) return 'rtChill';
+          return 'rtCustom';
+        }
+        if (cat === 'expVerdict') {
+          if (t.includes('坚持')) return 'expKeep';
+          if (t.includes('观察')) return 'expWatch';
+          if (t.includes('看不出')) return 'expNeutral';
+          if (t.includes('不适合')) return 'expDrop';
+          return 'expFew';
+        }
         return '';
       }
 
@@ -7091,194 +7453,197 @@
 
       function buildHeroObjectSVG(key, uid = 'o') {
         if (key === 'sleep') {
-          // 哑光软陶云朵月枕 + 柔光暖月夜灯
+          // v1.4.5 雾蓝磨砂柔云枕 + 嵌入式暖金弯月夜灯 + 2 颗极细星芒（深色自动降白防贴纸）
           return `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true">
             <defs>
-              <radialGradient id="${uid}-glow" cx="58%" cy="34%" r="48%">
-                <stop offset="0%" stop-color="#FFE6A8" stop-opacity="0.72"/>
-                <stop offset="100%" stop-color="#FFE6A8" stop-opacity="0"/>
+              <radialGradient id="${uid}-slcore" cx="56%" cy="38%" r="48%">
+                <stop offset="0%" stop-color="var(--mod-sleep)" stop-opacity="0.34"/>
+                <stop offset="55%" stop-color="#FFE09C" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="var(--mod-sleep)" stop-opacity="0"/>
               </radialGradient>
-              <linearGradient id="${uid}-moon" x1="20%" y1="10%" x2="80%" y2="90%">
-                <stop offset="0%" stop-color="#FFF4CC"/>
-                <stop offset="55%" stop-color="#F6C978"/>
-                <stop offset="100%" stop-color="#D99B4E"/>
+              <linearGradient id="${uid}-moon" x1="18%" y1="8%" x2="84%" y2="92%">
+                <stop offset="0%" stop-color="#FFF2C4"/>
+                <stop offset="52%" stop-color="#F2C068"/>
+                <stop offset="100%" stop-color="#C9893B"/>
               </linearGradient>
-              <linearGradient id="${uid}-cloud" x1="22%" y1="12%" x2="78%" y2="96%">
-                <stop offset="0%" stop-color="#FFFFFF"/>
-                <stop offset="58%" stop-color="#E7F1F4"/>
-                <stop offset="100%" stop-color="#C5D8E0"/>
+              <linearGradient id="${uid}-cloud" x1="18%" y1="10%" x2="82%" y2="94%">
+                <stop offset="0%" stop-color="var(--obj-glass-hi)"/>
+                <stop offset="54%" stop-color="var(--obj-glass-mid)"/>
+                <stop offset="100%" stop-color="var(--obj-glass-lo)"/>
               </linearGradient>
-              <linearGradient id="${uid}-rim" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
-                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
-              </linearGradient>
+              <radialGradient id="${uid}-cblush" cx="58%" cy="46%" r="52%">
+                <stop offset="0%" stop-color="var(--mod-sleep)" stop-opacity="0.26"/>
+                <stop offset="100%" stop-color="var(--mod-sleep)" stop-opacity="0"/>
+              </radialGradient>
             </defs>
-            <circle cx="58" cy="36" r="30" fill="url(#${uid}-glow)"/>
-            <ellipse cx="48" cy="79" rx="30" ry="6" fill="#0F2832" opacity="0.14"/>
-            <!-- 弯月夜灯 -->
-            <path d="M58 17c-9.8 1.5-17.2 10-17.2 20.2 0 11.3 9.2 20.5 20.5 20.5 6.4 0 12.1-2.9 15.8-7.5-2.1.6-4.3.9-6.6.9-11 0-19.9-8.9-19.9-19.9 0-5.4 2.2-10.4 5.7-14 .6-.6 1.1-.3 1.7-.2z" fill="url(#${uid}-moon)"/>
-            <path d="M54 22c-5.8 3.2-9.5 9.4-9.5 16.5 0 7.5 4.4 14 10.8 16.9" fill="none" stroke="#FFF9E6" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
-            <!-- 柔光云朵软枕 -->
-            <path d="M26 71h40c7.8 0 14-5.7 14-12.8 0-6.6-5.2-12-12-12.7-2-8.2-9.5-14.3-18.5-14.3-9.2 0-16.8 6.4-18.6 15C24.5 46.8 19 52 19 58.6 19 65.5 22.4 71 26 71z" fill="url(#${uid}-cloud)"/>
-            <path d="M31 48c2.2-6.4 8.3-11 15.6-11 5.6 0 10.6 2.8 13.5 7.1" fill="none" stroke="url(#${uid}-rim)" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="24" cy="30" r="2.2" fill="#F6D086" opacity="0.85"/>
-            <circle cx="75" cy="24" r="1.6" fill="#FFE8B0" opacity="0.8"/>
+            <circle cx="56" cy="40" r="33" fill="url(#${uid}-slcore)"/>
+            <ellipse cx="48" cy="79" rx="29" ry="5.5" fill="var(--obj-shadow)"/>
+            <path d="M58.5 16.5c-9.8 1.5-17.2 10-17.2 20.2 0 11.3 9.2 20.5 20.5 20.5 6.4 0 12.1-2.9 15.8-7.5-2.1.6-4.3.9-6.6.9-11 0-19.9-8.9-19.9-19.9 0-5.4 2.2-10.4 5.7-14 .6-.6 1.1-.3 1.7-.2z" fill="url(#${uid}-moon)"/>
+            <path d="M54 22c-5.4 3.2-9 9.2-9 16 0 7.1 4.1 13.4 10.2 16.3" fill="none" stroke="var(--obj-rim)" stroke-width="1.8" stroke-linecap="round" opacity="0.72"/>
+            <path d="M26 71h40c7.8 0 14-5.7 14-12.8 0-6.6-5.2-12-12-12.7-2-8.2-9.5-14.3-18.5-14.3-9.2 0-16.8 6.4-18.6 15C24.5 46.8 19 52 19 58.6 19 65.5 22.4 71 26 71z" fill="url(#${uid}-cloud)" stroke="var(--obj-rim)" stroke-width="1.2"/>
+            <path d="M26 71h40c7.8 0 14-5.7 14-12.8 0-6.6-5.2-12-12-12.7-2-8.2-9.5-14.3-18.5-14.3-9.2 0-16.8 6.4-18.6 15C24.5 46.8 19 52 19 58.6 19 65.5 22.4 71 26 71z" fill="url(#${uid}-cblush)"/>
+            <path d="M30.5 47.5c2.4-6.4 8.4-11 15.8-11 5.4 0 10.3 2.6 13.2 6.8" fill="none" stroke="var(--obj-rim)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M24 26l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z" fill="#F5CB74" opacity="0.92"/>
+            <path d="M75.5 20.5l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z" fill="#FFE6A6" opacity="0.88"/>
           </svg>`;
         }
 
         if (key === 'food') {
-          // 温润白瓷圆碗 + 浅色原木双筷 + 轻盈米饭轮廓
+          // v1.4.5 温润柔雾瓷碗 + 暖杏原木双筷（压低刺眼纯白、强化碗口柔影与深色自适应）
           return `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true">
             <defs>
-              <linearGradient id="${uid}-bowl" x1="18%" y1="12%" x2="85%" y2="92%">
-                <stop offset="0%" stop-color="#FFFFFF"/>
-                <stop offset="52%" stop-color="#EAF0F2"/>
-                <stop offset="100%" stop-color="#C6D5DC"/>
+              <radialGradient id="${uid}-fdcore" cx="50%" cy="46%" r="44%">
+                <stop offset="0%" stop-color="var(--mod-food)" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="var(--mod-food)" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="${uid}-bowl" x1="16%" y1="12%" x2="86%" y2="92%">
+                <stop offset="0%" stop-color="var(--obj-ceramic-hi)"/>
+                <stop offset="52%" stop-color="var(--obj-ceramic-mid)"/>
+                <stop offset="100%" stop-color="var(--obj-ceramic-lo)"/>
               </linearGradient>
               <linearGradient id="${uid}-inner" x1="25%" y1="0%" x2="75%" y2="100%">
-                <stop offset="0%" stop-color="#D5E3E8"/>
-                <stop offset="100%" stop-color="#F6FAF9"/>
+                <stop offset="0%" stop-color="var(--obj-ceramic-lo)"/>
+                <stop offset="100%" stop-color="var(--obj-ceramic-in)"/>
               </linearGradient>
               <linearGradient id="${uid}-wood" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#E5BE8A"/>
-                <stop offset="55%" stop-color="#C79458"/>
-                <stop offset="100%" stop-color="#9A6B37"/>
+                <stop offset="0%" stop-color="#EBC28B"/>
+                <stop offset="55%" stop-color="#C88D4E"/>
+                <stop offset="100%" stop-color="#8C5926"/>
               </linearGradient>
               <linearGradient id="${uid}-leaf" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#8FD4B6"/>
-                <stop offset="100%" stop-color="#4A9B7D"/>
+                <stop offset="0%" stop-color="#7ED5B0"/>
+                <stop offset="100%" stop-color="#318A68"/>
               </linearGradient>
             </defs>
-            <ellipse cx="47" cy="79" rx="28" ry="6" fill="#0F2832" opacity="0.14"/>
-            <!-- 柔和热气 -->
-            <path d="M36 28c0-4 3-5 3-9M48 25c0-4 3-5 3-9" fill="none" stroke="#9BB6C0" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>
-            <!-- 碗底圈足 -->
-            <rect x="33" y="70" width="28" height="7" rx="3.5" fill="#BFD0D7"/>
-            <!-- 碗身 -->
-            <path d="M16 44h62c0 16.8-13.2 29-31 29S16 60.8 16 44z" fill="url(#${uid}-bowl)"/>
-            <!-- 碗口内壁 -->
-            <ellipse cx="47" cy="44" rx="31" ry="10.5" fill="url(#${uid}-inner)" stroke="#FFFFFF" stroke-width="1.8"/>
-            <!-- 温润内容物（米白弧顶 + 一点鲜蔬绿） -->
-            <path d="M24 44c3-7 12-11 23-11s20 4 23 11c-6 3.5-14 5.2-23 5.2S30 47.5 24 44z" fill="#FCFDFC"/>
-            <ellipse cx="38" cy="41.5" rx="6.5" ry="3.6" transform="rotate(-12 38 41.5)" fill="url(#${uid}-leaf)"/>
-            <ellipse cx="53" cy="42.5" rx="5.2" ry="3.2" transform="rotate(14 53 42.5)" fill="#EAB87D" opacity="0.92"/>
-            <!-- 碗身光泽弧 -->
-            <path d="M22 50c2.2 8.2 8.5 14.5 17 17" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" opacity="0.82"/>
-            <!-- 斜搁原木双筷 -->
+            <circle cx="48" cy="48" r="34" fill="url(#${uid}-fdcore)"/>
+            <ellipse cx="47" cy="79" rx="28" ry="5.5" fill="var(--obj-shadow)"/>
+            <path d="M36 27c0-3.8 2.8-4.8 2.8-8.5M48 24c0-3.8 2.8-4.8 2.8-8.5" fill="none" stroke="var(--mod-food)" stroke-width="2" stroke-linecap="round" opacity="0.42"/>
+            <rect x="33" y="70" width="28" height="7" rx="3.5" fill="var(--obj-ceramic-lo)"/>
+            <path d="M16 44h62c0 16.8-13.2 29-31 29S16 60.8 16 44z" fill="url(#${uid}-bowl)" stroke="var(--obj-rim)" stroke-width="1.1"/>
+            <ellipse cx="47" cy="44" rx="31" ry="10.5" fill="url(#${uid}-inner)" stroke="var(--obj-rim)" stroke-width="1.4"/>
+            <path d="M24 44c3-6.8 12-10.8 23-10.8s20 4 23 10.8c-6 3.4-14 5-23 5S30 47.4 24 44z" fill="var(--obj-ceramic-hi)" fill-opacity="0.88"/>
+            <ellipse cx="38" cy="41.4" rx="6.4" ry="3.5" transform="rotate(-12 38 41.4)" fill="url(#${uid}-leaf)"/>
+            <ellipse cx="53.5" cy="42.4" rx="5.4" ry="3.2" transform="rotate(14 53.5 42.4)" fill="#E6A964"/>
+            <path d="M22.5 50c2.2 8.2 8.4 14.3 16.8 16.8" fill="none" stroke="var(--obj-rim)" stroke-width="2.2" stroke-linecap="round" opacity="0.82"/>
             <path d="M40 38L77 16" stroke="url(#${uid}-wood)" stroke-width="4.2" stroke-linecap="round"/>
             <path d="M46 43L82 24" stroke="url(#${uid}-wood)" stroke-width="3.8" stroke-linecap="round"/>
-            <path d="M41 37.2L76 16.5" stroke="#F8E2C2" stroke-width="1.1" stroke-linecap="round" opacity="0.7"/>
+            <path d="M41.5 37L76 16.5" stroke="#FFE9C8" stroke-width="1.1" stroke-linecap="round" opacity="0.72"/>
           </svg>`;
         }
 
         if (key === 'drinks') {
-          // 透亮竖纹磨砂玻璃冰杯 + 冰块 + 清透液面
+          // v1.4.5 斜切竖纹冰透玻璃杯 + 细白棱浮冰 + 青蓝清透液面（挂钩 --mod-drinks）
           return `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true">
             <defs>
-              <linearGradient id="${uid}-glass" x1="15%" y1="0%" x2="88%" y2="100%">
-                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
-                <stop offset="50%" stop-color="#DDF2F8" stop-opacity="0.72"/>
-                <stop offset="100%" stop-color="#A8D7E6" stop-opacity="0.86"/>
+              <radialGradient id="${uid}-drcore" cx="50%" cy="54%" r="44%">
+                <stop offset="0%" stop-color="var(--mod-drinks)" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="var(--mod-drinks)" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="${uid}-glass" x1="14%" y1="0%" x2="88%" y2="100%">
+                <stop offset="0%" stop-color="var(--obj-glass-hi)" stop-opacity="0.86"/>
+                <stop offset="52%" stop-color="var(--obj-glass-mid)" stop-opacity="0.64"/>
+                <stop offset="100%" stop-color="var(--obj-glass-lo)" stop-opacity="0.80"/>
               </linearGradient>
               <linearGradient id="${uid}-liq" x1="20%" y1="0%" x2="80%" y2="100%">
-                <stop offset="0%" stop-color="#8FE0F0"/>
-                <stop offset="55%" stop-color="#53B7CE"/>
-                <stop offset="100%" stop-color="#2D7E96"/>
+                <stop offset="0%" stop-color="#84E3F6"/>
+                <stop offset="52%" stop-color="var(--mod-drinks)"/>
+                <stop offset="100%" stop-color="#0A546C"/>
               </linearGradient>
               <linearGradient id="${uid}-ice" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
-                <stop offset="100%" stop-color="#C9EFF8" stop-opacity="0.65"/>
+                <stop offset="0%" stop-color="var(--obj-glass-hi)" stop-opacity="0.92"/>
+                <stop offset="100%" stop-color="#9BE8F7" stop-opacity="0.48"/>
               </linearGradient>
               <linearGradient id="${uid}-straw" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#6AC4D8"/>
-                <stop offset="100%" stop-color="#2E6F84"/>
+                <stop offset="0%" stop-color="#76DDF0"/>
+                <stop offset="100%" stop-color="var(--mod-drinks)"/>
               </linearGradient>
             </defs>
-            <ellipse cx="48" cy="82" rx="22" ry="5.5" fill="#0F2832" opacity="0.15"/>
-            <!-- 吸管 -->
-            <path d="M55 28l7-14h7" fill="none" stroke="url(#${uid}-straw)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- 玻璃杯身 -->
-            <path d="M27 25h42l-4.8 49.5c-.4 4-3.7 7-7.7 7H39.5c-4 0-7.3-3-7.7-7L27 25z" fill="url(#${uid}-glass)" stroke="#FFFFFF" stroke-width="1.6"/>
-            <!-- 清透液面 -->
-            <path d="M29.4 42h37.2l-3.4 31.5c-.3 3-2.9 5.5-6 5.5H38.8c-3.1 0-5.7-2.5-6-5.5L29.4 42z" fill="url(#${uid}-liq)" opacity="0.88"/>
-            <ellipse cx="48" cy="42" rx="18.6" ry="4.6" fill="#BDF0FA" opacity="0.9"/>
-            <!-- 漂浮冰块 -->
-            <rect x="35" y="34" width="12.5" height="12.5" rx="3.2" transform="rotate(-14 41 40)" fill="url(#${uid}-ice)" stroke="#FFFFFF" stroke-width="1"/>
-            <rect x="49" y="37" width="11.5" height="11.5" rx="3" transform="rotate(16 55 43)" fill="url(#${uid}-ice)" stroke="#FFFFFF" stroke-width="1"/>
-            <!-- 杯口椭圆 -->
-            <ellipse cx="48" cy="25" rx="21" ry="5.5" fill="#EEF8FB" fill-opacity="0.72" stroke="#FFFFFF" stroke-width="1.8"/>
-            <!-- 竖纹高光 -->
-            <path d="M35 33l2.4 41M44 34l1 41M55 34l-1 41" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.42"/>
+            <circle cx="48" cy="52" r="34" fill="url(#${uid}-drcore)"/>
+            <ellipse cx="48" cy="82" rx="22" ry="5" fill="var(--obj-shadow)"/>
+            <path d="M55 28l7-14h7" fill="none" stroke="url(#${uid}-straw)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M27 25h42l-4.8 49.5c-.4 4-3.7 7-7.7 7H39.5c-4 0-7.3-3-7.7-7L27 25z" fill="url(#${uid}-glass)" stroke="var(--obj-rim)" stroke-width="1.35"/>
+            <path d="M29.4 42h37.2l-3.4 31.5c-.3 3-2.9 5.5-6 5.5H38.8c-3.1 0-5.7-2.5-6-5.5L29.4 42z" fill="url(#${uid}-liq)" opacity="0.86"/>
+            <ellipse cx="48" cy="42" rx="18.6" ry="4.5" fill="#B6EFFA" opacity="0.82"/>
+            <rect x="35" y="34" width="12.5" height="12.5" rx="3.2" transform="rotate(-14 41 40)" fill="url(#${uid}-ice)" stroke="var(--obj-rim)" stroke-width="1.1"/>
+            <rect x="49" y="37" width="11.5" height="11.5" rx="3" transform="rotate(16 55 43)" fill="url(#${uid}-ice)" stroke="var(--obj-rim)" stroke-width="1.1"/>
+            <ellipse cx="48" cy="25" rx="21" ry="5.5" fill="var(--obj-glass-mid)" fill-opacity="0.58" stroke="var(--obj-rim)" stroke-width="1.5"/>
+            <path d="M35 33l2.4 41M44 34l1 41M55 34l-1 41" stroke="var(--obj-rim)" stroke-width="1.8" stroke-linecap="round" opacity="0.46"/>
           </svg>`;
         }
 
         if (key === 'exercise') {
-          // 哑光陶瓷灰 + 磨砂金属包边小哑铃（等距微倾）
+          // v1.4.5 哑光森绿陶瓷哑铃片 + 拉丝钛灰金属握杆与套环倒角（直接呼应运动模块绿）
           return `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true">
             <defs>
+              <radialGradient id="${uid}-excore" cx="50%" cy="48%" r="45%">
+                <stop offset="0%" stop-color="var(--mod-exercise)" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="var(--mod-exercise)" stop-opacity="0"/>
+              </radialGradient>
               <linearGradient id="${uid}-bar" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#F2F7F8"/>
-                <stop offset="50%" stop-color="#B9CCD4"/>
-                <stop offset="100%" stop-color="#7B96A2"/>
+                <stop offset="0%" stop-color="var(--obj-metal-hi)"/>
+                <stop offset="52%" stop-color="var(--obj-metal-mid)"/>
+                <stop offset="100%" stop-color="var(--obj-metal-lo)"/>
               </linearGradient>
               <linearGradient id="${uid}-wt" x1="15%" y1="10%" x2="85%" y2="90%">
-                <stop offset="0%" stop-color="#6DA4B5"/>
-                <stop offset="52%" stop-color="#2D6274"/>
-                <stop offset="100%" stop-color="#173946"/>
+                <stop offset="0%" stop-color="#6CD9B0"/>
+                <stop offset="48%" stop-color="var(--mod-exercise)"/>
+                <stop offset="100%" stop-color="#0B4735"/>
               </linearGradient>
               <linearGradient id="${uid}-cap" x1="15%" y1="10%" x2="85%" y2="90%">
-                <stop offset="0%" stop-color="#A8D8E4"/>
-                <stop offset="100%" stop-color="#3E7C90"/>
+                <stop offset="0%" stop-color="#A5EED2"/>
+                <stop offset="100%" stop-color="#228666"/>
               </linearGradient>
             </defs>
-            <ellipse cx="48" cy="79" rx="29" ry="6" fill="#0F2832" opacity="0.15"/>
+            <circle cx="48" cy="48" r="34" fill="url(#${uid}-excore)"/>
+            <ellipse cx="48" cy="79" rx="28" ry="5.5" fill="var(--obj-shadow)"/>
             <g transform="rotate(-28 48 49)">
-              <!-- 金属握杆 -->
               <rect x="26" y="43.5" width="44" height="11" rx="5.5" fill="url(#${uid}-bar)"/>
-              <line x1="34" y1="46.5" x2="62" y2="46.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/>
-              <!-- 左侧哑铃片 -->
-              <rect x="19" y="29" width="13" height="40" rx="6.5" fill="url(#${uid}-wt)"/>
-              <rect x="11" y="34" width="10" height="30" rx="5" fill="url(#${uid}-cap)"/>
-              <path d="M23 34v28" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.34"/>
-              <!-- 右侧哑铃片 -->
-              <rect x="64" y="29" width="13" height="40" rx="6.5" fill="url(#${uid}-wt)"/>
-              <rect x="75" y="34" width="10" height="30" rx="5" fill="url(#${uid}-cap)"/>
-              <path d="M68 34v28" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.34"/>
+              <line x1="34" y1="46.4" x2="62" y2="46.4" stroke="var(--obj-rim)" stroke-width="1.6" stroke-linecap="round" opacity="0.78"/>
+              <rect x="31" y="41.5" width="3.2" height="15" rx="1.6" fill="var(--obj-metal-lo)" opacity="0.65"/>
+              <rect x="61.8" y="41.5" width="3.2" height="15" rx="1.6" fill="var(--obj-metal-lo)" opacity="0.65"/>
+              <rect x="19" y="29" width="13" height="40" rx="6.5" fill="url(#${uid}-wt)" stroke="var(--obj-rim)" stroke-width="0.9"/>
+              <rect x="11" y="34" width="10" height="30" rx="5" fill="url(#${uid}-cap)" stroke="var(--obj-rim)" stroke-width="0.9"/>
+              <path d="M23 34v28" stroke="var(--obj-rim)" stroke-width="1.9" stroke-linecap="round" opacity="0.46"/>
+              <rect x="64" y="29" width="13" height="40" rx="6.5" fill="url(#${uid}-wt)" stroke="var(--obj-rim)" stroke-width="0.9"/>
+              <rect x="75" y="34" width="10" height="30" rx="5" fill="url(#${uid}-cap)" stroke="var(--obj-rim)" stroke-width="0.9"/>
+              <path d="M68 34v28" stroke="var(--obj-rim)" stroke-width="1.9" stroke-linecap="round" opacity="0.46"/>
             </g>
           </svg>`;
         }
 
         if (key === 'status') {
-          // 圆弧底座桌面磨砂小镜子（折射斜切柔光）
+          // v1.4.5 立体圆弧桌面薄荷青绿棱镜（加厚倒角框 + 金属转轴 + 双折射光带 + 星芒，严守无紫共识）
           return `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true">
             <defs>
-              <linearGradient id="${uid}-frame" x1="18%" y1="8%" x2="82%" y2="92%">
-                <stop offset="0%" stop-color="#FFFFFF"/>
-                <stop offset="55%" stop-color="#DFEBE9"/>
-                <stop offset="100%" stop-color="#B0C9C6"/>
+              <radialGradient id="${uid}-stcore" cx="50%" cy="44%" r="44%">
+                <stop offset="0%" stop-color="#6DD9C8" stop-opacity="0.30"/>
+                <stop offset="100%" stop-color="#6DD9C8" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="${uid}-frame" x1="16%" y1="6%" x2="84%" y2="94%">
+                <stop offset="0%" stop-color="var(--obj-glass-hi)"/>
+                <stop offset="52%" stop-color="var(--obj-glass-mid)"/>
+                <stop offset="100%" stop-color="var(--obj-glass-lo)"/>
               </linearGradient>
-              <linearGradient id="${uid}-mirror" x1="15%" y1="10%" x2="85%" y2="90%">
-                <stop offset="0%" stop-color="#E7FBF6"/>
-                <stop offset="48%" stop-color="#B4E5DE"/>
-                <stop offset="100%" stop-color="#6CB8B2"/>
+              <linearGradient id="${uid}-mirror" x1="14%" y1="8%" x2="86%" y2="92%">
+                <stop offset="0%" stop-color="var(--obj-mirror-hi)"/>
+                <stop offset="48%" stop-color="var(--obj-mirror-mid)"/>
+                <stop offset="100%" stop-color="var(--obj-mirror-lo)"/>
               </linearGradient>
               <linearGradient id="${uid}-base" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#F7FAF9"/>
-                <stop offset="100%" stop-color="#BACFD1"/>
+                <stop offset="0%" stop-color="var(--obj-metal-hi)"/>
+                <stop offset="100%" stop-color="var(--obj-metal-lo)"/>
               </linearGradient>
             </defs>
-            <ellipse cx="48" cy="82" rx="24" ry="5.2" fill="#0F2832" opacity="0.14"/>
-            <!-- 底座与支架 -->
-            <ellipse cx="48" cy="77.5" rx="20" ry="5.5" fill="url(#${uid}-base)" stroke="#FFFFFF" stroke-width="1.2"/>
-            <rect x="44.5" y="62" width="7" height="15" rx="3.5" fill="#B7CBD0"/>
-            <!-- 镜框外轮廓 -->
-            <rect x="24" y="13" width="48" height="54" rx="24" fill="url(#${uid}-frame)" stroke="#FFFFFF" stroke-width="1.5"/>
-            <!-- 镜面 -->
-            <rect x="29.5" y="18.5" width="37" height="43" rx="18.5" fill="url(#${uid}-mirror)"/>
-            <!-- 镜面斜切柔光反光带 -->
-            <path d="M35 45L54 22" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" opacity="0.58"/>
-            <path d="M44 52L60 33" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity="0.45"/>
-            <circle cx="63" cy="21" r="2.2" fill="#FFFFFF" opacity="0.9"/>
+            <circle cx="48" cy="44" r="34" fill="url(#${uid}-stcore)"/>
+            <ellipse cx="48" cy="82" rx="23" ry="5" fill="var(--obj-shadow)"/>
+            <ellipse cx="48" cy="77.5" rx="20" ry="5.2" fill="url(#${uid}-base)" stroke="var(--obj-rim)" stroke-width="1"/>
+            <rect x="44.2" y="61.5" width="7.6" height="15.5" rx="3.8" fill="var(--obj-metal-mid)"/>
+            <circle cx="48" cy="64" r="2.2" fill="var(--obj-metal-hi)" opacity="0.85"/>
+            <rect x="23.5" y="12.5" width="49" height="55" rx="24.5" fill="url(#${uid}-frame)" stroke="var(--obj-rim)" stroke-width="1.45"/>
+            <rect x="29.5" y="18.5" width="37" height="43" rx="18.5" fill="url(#${uid}-mirror)" stroke="var(--obj-rim)" stroke-width="1" stroke-opacity="0.65"/>
+            <path d="M34.5 46L54.5 22" stroke="var(--obj-rim)" stroke-width="6" stroke-linecap="round" opacity="0.62"/>
+            <path d="M44 53L60.5 33" stroke="var(--obj-rim)" stroke-width="2.4" stroke-linecap="round" opacity="0.48"/>
+            <path d="M64 18l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z" fill="var(--obj-rim)" opacity="0.92"/>
           </svg>`;
         }
 
@@ -7286,7 +7651,6 @@
           return renderFlightMaskedStage(key);
         }
         if (key === 'flight') {
-          // 待机态：紧裁满画幅双弧蜜桃丝带简笔线稿（纯透明底，浅/深色自适应）
           return `<svg viewBox="0 0 200 176" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             ${buildFlightOneLineDefsAndPaths('flight', uid + 'm')}
           </svg>`;
@@ -7337,16 +7701,17 @@
       }
 
       function buildFlightOneLineDefsAndPaths(key, uid) {
-        // 待机态（flight）：紧裁满画幅双弧蜜桃丝带（与书法简笔主图风格无缝衔接）
+        // v1.4.5 待机态（flight）：保留法式简笔双弧线稿 + 背后无硬边主题绯雾琉璃微晕与极淡顶弧
         return `
           <defs>
-            <radialGradient id="${uid}-idg" cx="50%" cy="50%" r="48%">
-              <stop offset="0%" stop-color="#E26276" stop-opacity="0.28"/>
-              <stop offset="60%" stop-color="#E8A276" stop-opacity="0.10"/>
-              <stop offset="100%" stop-color="#E8A276" stop-opacity="0"/>
+            <radialGradient id="${uid}-idg" cx="50%" cy="48%" r="50%">
+              <stop offset="0%" stop-color="var(--flight-line-b)" stop-opacity="0.24"/>
+              <stop offset="56%" stop-color="var(--flight-line-soft)" stop-opacity="0.10"/>
+              <stop offset="100%" stop-color="var(--flight-line-soft)" stop-opacity="0"/>
             </radialGradient>
           </defs>
-          <circle cx="100" cy="88" r="76" fill="url(#${uid}-idg)"/>
+          <circle cx="100" cy="88" r="80" fill="url(#${uid}-idg)"/>
+          <path d="M50 38 A 66 66 0 0 1 146 34" fill="none" stroke="var(--obj-rim)" stroke-width="2.2" stroke-linecap="round" opacity="0.52"/>
           <path d="M98 28 C58 26, 26 56, 32 98 C38 138, 74 156, 102 164 C130 156, 168 134, 168 94 C168 54, 134 28, 98 42 C84 48, 82 62, 93 74"
             fill="var(--flight-blush)" stroke="var(--flight-line-a)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M100 44 C109 68, 109 98, 99 130"
@@ -7842,6 +8207,7 @@
         return {
           updatedAt: 0,
           theme: '12-deepsea',
+          glassStyle: 'mist',
           customColor: '#2F4F48',
           customFlightColor: '',
           savedThemes: [],
@@ -8243,6 +8609,7 @@
         out.settings.targetSleep = (Number.isFinite(tsNum) && tsNum >= 4 && tsNum <= 12) ? Math.round(tsNum * 2) / 2 : 7.5;
         const tmNum = Number(out.settings.targetMl);
         out.settings.targetMl = (Number.isFinite(tmNum) && tmNum >= 600 && tmNum <= 5000) ? Math.round(tmNum) : 1800;
+        out.settings.glassStyle = (out.settings.glassStyle === 'tint') ? 'tint' : 'mist';
         if (!out.settings.tags) out.settings.tags = JSON.parse(JSON.stringify(def.tags));
         const LEGACY_MEALS_6 = ['米饭盖浇', '粉面小吃', '现炒汤菜', '清淡餐', '重口聚餐', '没吃'];
         if (!Array.isArray(out.settings.tags.meals) || !out.settings.tags.meals.length) {
@@ -8942,6 +9309,26 @@
       function saveLocalDark(val) {
         localDark = !!val;
         try { localStorage.setItem(LOCAL_DARK_KEY, localDark ? '1' : '0'); } catch (e) { /* ignore */ }
+      }
+      function getGlassStyle() {
+        return state?.settings?.glassStyle === 'tint' ? 'tint' : 'mist';
+      }
+      function setGlassStyle(val, announce = true) {
+        const next = val === 'tint' ? 'tint' : 'mist';
+        if (state && state.settings) {
+          state.settings.glassStyle = next;
+          touchSettings();
+        }
+        try { localStorage.setItem(LOCAL_GLASS_KEY, next); } catch (e) {}
+        document.documentElement.dataset.loodyGlass = next;
+        syncGlassStyleControls();
+        if (announce) toast(next === 'tint' ? '已切换：分色柔雾（实验轻染）' : '已切换：青白柔雾（极简默认）');
+      }
+      function syncGlassStyleControls() {
+        const cur = getGlassStyle();
+        document.querySelectorAll('#sub-glass-seg button, #q-glass-seg button').forEach((b) => {
+          b.classList.toggle('active', b.dataset.glass === cur);
+        });
       }
       function touchSettings() {
         state.settings.updatedAt = Date.now();
@@ -9999,8 +10386,11 @@
       const SEMANTIC_TOKENS = {
         light: {
           '--good-bg': '#E6F3EE', '--good-border': '#B4DACB', '--good-ink': '#1D5A46',
+          '--warn-bg': '#FBF3E4', '--warn-border': '#E8CA94', '--warn-ink': '#915100',
           '--bad-bg': '#F7ECEA', '--bad-border': '#E3C0BA', '--bad-ink': '#7D362D',
           '--ep-bg': '#EFEBF8', '--ep-border': '#D2C6E9', '--ep-ink': '#513B7A',
+          '--mod-sleep': '#385BA2', '--mod-food': '#945015', '--mod-drinks': '#006C88', '--mod-exercise': '#127052',
+          '--gold-bg': '#FBF4E2', '--gold-border': '#E4C580', '--gold-ink': '#8C620C',
           '--shadow-card': '0 1px 3px rgba(15, 35, 44, 0.04), 0 4px 14px rgba(15, 35, 44, 0.025)',
           '--shadow-dock': '0 10px 34px rgba(12, 30, 38, 0.14), 0 2px 8px rgba(12, 30, 38, 0.06)',
           '--card-specular': 'rgba(255, 255, 255, 0.80)',
@@ -10024,8 +10414,11 @@
         },
         dark: {
           '--good-bg': '#173026', '--good-border': '#2A5645', '--good-ink': '#8CD9BC',
+          '--warn-bg': '#2E2312', '--warn-border': '#664C22', '--warn-ink': '#FFC171',
           '--bad-bg': '#351F1C', '--bad-border': '#613933', '--bad-ink': '#F0AD9E',
           '--ep-bg': '#261F38', '--ep-border': '#483A69', '--ep-ink': '#C7B6EB',
+          '--mod-sleep': '#A6BFFF', '--mod-food': '#FFB572', '--mod-drinks': '#6DD9F5', '--mod-exercise': '#6DDCB1',
+          '--gold-bg': '#2A2212', '--gold-border': '#6B5220', '--gold-ink': '#F3CA6C',
           '--shadow-card': '0 1px 3px rgba(0, 0, 0, 0.24), 0 4px 16px rgba(0, 0, 0, 0.18)',
           '--shadow-dock': '0 12px 36px rgba(0, 0, 0, 0.48), 0 2px 10px rgba(0, 0, 0, 0.28)',
           '--card-specular': 'rgba(255, 255, 255, 0.07)',
@@ -10099,8 +10492,12 @@
         const t = resolveThemeObj(state.settings.theme);
         const isDark = !!localDark;
         const vars = Object.assign({}, isDark ? SEMANTIC_TOKENS.dark : SEMANTIC_TOKENS.light, isDark ? t.dark : t.light);
+        const gs = getGlassStyle();
+        try { localStorage.setItem(LOCAL_GLASS_KEY, gs); } catch (e) {}
         const root = document.documentElement;
         root.dataset.themeMode = isDark ? 'dark' : 'light';
+        root.dataset.themeId = t.id;
+        root.dataset.loodyGlass = gs;
         root.style.colorScheme = isDark ? 'dark' : 'light';
         Object.keys(vars).forEach((k) => root.style.setProperty(k, vars[k]));
         root.style.backgroundColor = vars['--bg'];
@@ -11034,7 +11431,7 @@
               <div class="tile-foot">
                 <div class="tile-foot-row">
                   <span class="tile-foot-txt">${escHtml(recentStr)}</span>
-                  ${rec.drinks.caffeineTime ? `<span class="tile-chip ${cafLate ? 'bad' : ''}" style="padding:0 5px;">${escHtml(rec.drinks.caffeineTime)}</span>` : (items.length ? `<span class="tile-chip" style="padding:0 5px;">${items.length}笔</span>` : '')}
+                  ${rec.drinks.caffeineTime ? `<span class="tile-chip ${cafLate ? 'warn' : ''}" style="padding:0 5px;">${escHtml(rec.drinks.caffeineTime)}</span>` : (items.length ? `<span class="tile-chip" style="padding:0 5px;">${items.length}笔</span>` : '')}
                 </div>
               </div>
             </div>
@@ -12825,7 +13222,7 @@
         const customNapPill = document.createElement('button');
         customNapPill.type = 'button';
         customNapPill.className = 'pill pill-sm' + (isCustomNap || ui.napCustomOpen ? ' active' : '');
-        customNapPill.textContent = isCustomNap ? `${nap.dur} ✎` : (ui.napCustomOpen ? '收起自填' : '+ 自填');
+        customNapPill.innerHTML = isCustomNap ? `<span>${escHtml(nap.dur)}</span>${ico('edit', 'ico-xs')}` : (ui.napCustomOpen ? '收起自填' : '+ 自填');
         customNapPill.addEventListener('click', () => {
           ui.napCustomOpen = !ui.napCustomOpen;
           renderSleep(getRec(ui.date));
@@ -13322,8 +13719,10 @@
               const b = document.createElement('button');
               b.type = 'button';
               b.className = 'pill pill-sm' + (active ? ' active' : '');
-              b.style.borderStyle = isGuess ? 'dashed' : '';
-              b.textContent = isGuess ? `${sl} (建议)` : sl;
+              if (isGuess) { b.style.borderColor = 'var(--accent-soft-border)'; b.style.background = 'var(--accent-soft)'; b.style.color = 'var(--accent-soft-ink)'; }
+              const slG = resolveTagGlyph(sl, 'cafTime');
+              const slLbl = isGuess ? `${sl} (建议)` : sl;
+              b.innerHTML = slG ? `${glyphSvg(slG, 'g-ico-sm')}<span>${escHtml(slLbl)}</span>` : escHtml(slLbl);
               b.addEventListener('click', () => {
                 mutateRec(ui.date, (r) => {
                   const target = (r.drinks.items || []).find((x) => x.id === editIt.id);
@@ -13406,7 +13805,7 @@
               recomputeLatestCaffeineTime(r.drinks);
             }, 'drinks');
             refreshAfterCardEdit('drinks');
-          }, 'pill-sm');
+          }, 'pill-sm', 'cafTime');
 
           const radWrap = document.getElementById('caf-radar-wrap');
           const radEl = document.getElementById('caf-radar-line');
@@ -13541,7 +13940,8 @@
                 const mb = document.createElement('button');
                 mb.type = 'button';
                 mb.className = 'pill pill-sm' + (on ? ' active' : '');
-                mb.textContent = mg;
+                const mgGlyph = resolveTagGlyph(mg, 'muscle');
+                mb.innerHTML = mgGlyph ? `${glyphSvg(mgGlyph, 'g-ico-sm')}<span>${escHtml(mg)}</span>` : escHtml(mg);
                 mb.addEventListener('click', () => {
                   triggerHaptic();
                   mutateRec(ui.date, (r) => {
@@ -13911,7 +14311,8 @@
               const sb = document.createElement('button');
               sb.type = 'button';
               sb.className = 'pill pill-sm flight-pill' + (curEntry.slot === sl ? ' active' : '');
-              sb.textContent = sl;
+              const slG = resolveTagGlyph(sl, 'flightSlot');
+              sb.innerHTML = slG ? `${glyphSvg(slG, 'g-ico-sm')}<span>${escHtml(sl)}</span>` : escHtml(sl);
               sb.addEventListener('click', () => {
                 triggerHaptic();
                 if (isToday && !curIsLinked && sl === '睡前' && new Date().getHours() >= 18) {
@@ -13987,7 +14388,8 @@
             const pb = document.createElement('button');
             pb.type = 'button';
             pb.className = 'pill pill-sm flight-pill' + (curEntry.feeling === fItem.label ? ' active' : '');
-            pb.textContent = fItem.label;
+            const flG = resolveTagGlyph(fItem.label, 'flightFeel');
+            pb.innerHTML = flG ? `${glyphSvg(flG, 'g-ico-sm')}<span>${escHtml(fItem.label)}</span>` : escHtml(fItem.label);
             pb.addEventListener('click', () => {
               mutateRec(curOwnerDk, (r) => {
                 const t = (r.flight.entries || []).find((x) => x.id === curEntry.id);
@@ -15081,7 +15483,7 @@
           renderSinglePills('exp-verdict-pills', EXP_VERDICTS, expCloseVerdict, (val) => {
             expCloseVerdict = val;
             renderExpVerdicts();
-          }, 'pill-sm');
+          }, 'pill-sm', 'expVerdict');
         };
         renderExpVerdicts();
         openOverlaySheet('exp-close-mask', 'sheet-exp-close');
@@ -15106,6 +15508,8 @@
         if (titleEl) titleEl.textContent = isDrinks ? '饮液 × 状态 双轴复合趋势' : '睡眠 × 状态 双轴复合趋势';
         const barLeg = document.getElementById('chart-leg-bar');
         if (barLeg) barLeg.textContent = isDrinks ? `饮液总量 (左轴 L · 目标 ${(tMl / 1000).toFixed(1)}L)` : `睡眠时长 (左轴 h · 目标 ${tSleep.toFixed(1)}h)`;
+        const barLegSw = document.getElementById('chart-leg-bar-sw');
+        if (barLegSw) barLegSw.classList.toggle('is-drinks', isDrinks);
         const maLeg = document.getElementById('chart-leg-ma7');
         if (maLeg) maLeg.classList.toggle('hidden', !showMA7);
 
@@ -15230,7 +15634,7 @@
             svg += `<text x="${padL - 5}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="var(--muted)">${(mlv / 1000).toFixed(1)}L</text>`;
           });
           const yRef = yLeft(tMl);
-          svg += `<line x1="${padL}" y1="${yRef}" x2="${W - padR}" y2="${yRef}" stroke="var(--chart-ref)" stroke-width="1" stroke-dasharray="4 3" opacity="0.6"/>`;
+          svg += `<line x1="${padL}" y1="${yRef}" x2="${W - padR}" y2="${yRef}" stroke="var(--mod-drinks)" stroke-width="1" stroke-dasharray="4 3" opacity="0.58"/>`;
         } else {
           [4, 8, 12].forEach((h) => {
             const y = yLeft(h);
@@ -15238,7 +15642,7 @@
             svg += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="10" fill="var(--muted)">${h}h</text>`;
           });
           const yRef = yLeft(tSleep);
-          svg += `<line x1="${padL}" y1="${yRef}" x2="${W - padR}" y2="${yRef}" stroke="var(--chart-ref)" stroke-width="1" stroke-dasharray="4 3" opacity="0.6"/>`;
+          svg += `<line x1="${padL}" y1="${yRef}" x2="${W - padR}" y2="${yRef}" stroke="var(--mod-sleep)" stroke-width="1" stroke-dasharray="4 3" opacity="0.58"/>`;
         }
 
         [1, 3, 5].forEach((s) => {
@@ -15260,26 +15664,26 @@
               const ml = totalMl(rec.drinks.items);
               const y = yLeft(ml);
               const bh = padT + plotH - y;
-              svg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3.5" fill="var(--chart-bar)" opacity="0.84"/>`;
-              svg += `<rect class="chart-bar-cap" x="${(cx - barW / 2 + 1).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(4, barW - 2).toFixed(1)}" height="2" rx="1" fill="var(--accent-mid)"/>`;
+              svg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3.5" fill="var(--mod-drinks)" fill-opacity="0.30"/>`;
+              svg += `<rect class="chart-bar-cap" x="${(cx - barW / 2 + 1).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(4, barW - 2).toFixed(1)}" height="2" rx="1" fill="var(--mod-drinks)"/>`;
             } else if (!isDrinks && rec.sleep && rec.sleep.hours !== null) {
               const y = yLeft(rec.sleep.hours);
               const bh = padT + plotH - y;
-              svg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3.5" fill="var(--chart-bar)" opacity="0.84"/>`;
-              svg += `<rect class="chart-bar-cap" x="${(cx - barW / 2 + 1).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(4, barW - 2).toFixed(1)}" height="2" rx="1" fill="var(--accent-mid)"/>`;
+              svg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3.5" fill="var(--mod-sleep)" fill-opacity="0.30"/>`;
+              svg += `<rect class="chart-bar-cap" x="${(cx - barW / 2 + 1).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(4, barW - 2).toFixed(1)}" height="2" rx="1" fill="var(--mod-sleep)"/>`;
             }
 
             const sv = valOf(STATUS_TIERS, rec.status.tier);
             if (sv !== null) scorePts.push({ cx, cy: yScore(sv), dk, sv, idx: i });
 
-            // 微事件轨道
+            // 微事件轨道（运动森绿 · 释放主题绯色 · 预警独立琥珀色）
             const trackY = padT + plotH + 14;
             const didEx = rec.exercise.types.some((t) => t !== '没动');
             const didFl = getFlightEntries(rec).length > 0;
             const warn = rec.drinks.caffeineTime === '18点后' || rec.food.dinner.lateDinner || rec.food.dinner.fullness === '撑得难受';
-            if (didEx) svg += `<circle cx="${cx.toFixed(1)}" cy="${trackY}" r="3" fill="var(--accent)"/>`;
+            if (didEx) svg += `<circle cx="${cx.toFixed(1)}" cy="${trackY}" r="3" fill="var(--mod-exercise)"/>`;
             if (didFl && !stealthMode) svg += `<circle cx="${cx.toFixed(1)}" cy="${trackY + 10}" r="3" fill="none" stroke="var(--flight-ink)" stroke-width="1.6"/>`;
-            if (warn) svg += `<rect x="${(cx - 1.2).toFixed(1)}" y="${trackY + 17}" width="2.4" height="6" rx="1" fill="var(--bad-ink)" opacity="0.8"/>`;
+            if (warn) svg += `<rect x="${(cx - 1.2).toFixed(1)}" y="${trackY + 17}" width="2.4" height="6" rx="1" fill="var(--warn-ink)" opacity="0.88"/>`;
           }
 
           if (showMA7) {
@@ -16085,7 +16489,7 @@
             if (flLoggedInScope > 0) {
               const flNote = document.createElement('div');
               flNote.className = 'meta';
-              flNote.style.cssText = 'grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;border-radius:10px;background:var(--bg);border:1px dashed var(--flight-border);font-size:11.5px;';
+              flNote.style.cssText = 'grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 11px;border-radius:11px;background:color-mix(in srgb, var(--flight-bg) 48%, var(--surface));border:1px solid color-mix(in srgb, var(--flight-border) 78%, transparent);font-size:11.5px;';
               flNote.innerHTML = `<span>释放记录：范围内 ${flLoggedInScope} 天有记录${confirmedNoneInScope ? ` · 已手动确认 ${confirmedNoneInScope} 天未发生` : '（未填日默认留空，不推断为无）'}</span><button type="button" class="btn btn-sm" id="btn-open-noflight-picker" style="min-height:24px;padding:1px 9px;font-size:11px;">勾选确定未发生的日期</button>`;
               flNote.querySelector('#btn-open-noflight-picker').addEventListener('click', () => openNoFlightPickerSheet(scopeDates));
               attrGrid.appendChild(flNote);
@@ -16295,11 +16699,13 @@
             const y2 = Math.min(pT + ch, mapY(it.wakeOff));
             const bh = Math.max(6, y2 - y1);
             const meet = it.hours >= tSleep;
-            const fill = it.exact
-              ? (meet ? 'var(--accent)' : 'var(--bad-ink)')
-              : (meet ? 'var(--chart-bar)' : 'var(--bad-border)');
-            const strokeAttr = it.exact ? '' : ` stroke="${meet ? 'var(--accent-mid)' : 'var(--bad-ink)'}" stroke-dasharray="2.5 2" stroke-width="1.1"`;
-            barsSvg += `<rect x="${(cx - capW / 2).toFixed(1)}" y="${y1.toFixed(1)}" width="${capW}" height="${bh.toFixed(1)}" rx="${(capW / 2).toFixed(1)}" fill="${fill}" fill-opacity="${it.exact ? '0.92' : '0.78'}"${strokeAttr}/>`;
+            const fill = it.exact ? 'var(--mod-sleep)' : 'color-mix(in srgb, var(--mod-sleep) 34%, var(--surface))';
+            const strokeAttr = it.exact ? '' : ` stroke="var(--mod-sleep)" stroke-dasharray="2.5 2" stroke-width="1.1"`;
+            barsSvg += `<rect x="${(cx - capW / 2).toFixed(1)}" y="${y1.toFixed(1)}" width="${capW}" height="${bh.toFixed(1)}" rx="${(capW / 2).toFixed(1)}" fill="${fill}" fill-opacity="${it.exact ? '0.88' : '0.86'}"${strokeAttr}/>`;
+            if (!meet) {
+              const dotY = Math.min(pT + ch - 2, y2 + 6);
+              barsSvg += `<circle cx="${cx.toFixed(1)}" cy="${dotY.toFixed(1)}" r="2.6" fill="var(--warn-ink)"/>`;
+            }
           } else {
             barsSvg += `<circle cx="${cx.toFixed(1)}" cy="${(pT + ch - 4).toFixed(1)}" r="1.5" fill="var(--border-strong)" opacity="0.5"/>`;
           }
@@ -16465,7 +16871,10 @@
 
           card.innerHTML = `
             <div class="routine-card-head">
-              <strong style="font-size:13.5px;">${escHtml(rt.name)}</strong>
+              <span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">
+                <span class="routine-card-ico">${glyphSvg(resolveTagGlyph(rt.name, 'routine'), 'g-ico-sm')}</span>
+                <strong style="font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(rt.name)}</strong>
+              </span>
               <div style="display:flex;align-items:center;gap:6px;">
                 ${ui.routineEditOpen ? `<button type="button" class="btn btn-sm btn-rt-del" style="min-height:26px;padding:2px 8px;font-size:11px;">删除</button>` : ''}
                 <button type="button" class="btn btn-primary btn-sm btn-rt-apply" style="min-height:28px;padding:3px 11px;font-size:12px;">一键套用</button>
@@ -16576,13 +16985,20 @@
         dnaWrap.innerHTML = '';
         stripEl.innerHTML = '';
 
+        const starSvg = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.5 5.4 5.9.7-4.4 4.1 1.1 5.9L12 16l-5.1 2.9 1.1-5.9-4.4-4.1 5.9-.7L12 2.8z"/></svg>';
         if (!goldens.length) {
-          dnaWrap.innerHTML = '<div class="empty-state" style="padding:18px;"><div class="meta">当你某天记下「5/5 满血巅峰」时，系统会自动把那一天收入黄金标本夹，攒满 3 天即可提炼你的专属满血 DNA。</div></div>';
+          dnaWrap.innerHTML = `<div class="golden-stage-0"><div style="margin-bottom:4px;opacity:0.45;">${starSvg}${starSvg}${starSvg}</div><div>当你某天记下「5/5 满血巅峰」时，系统会自动把那一天收入黄金标本夹，攒满 3 天即可点亮你的专属满血 DNA。</div></div>`;
           return;
         }
 
         if (goldens.length < 3) {
-          dnaWrap.innerHTML = `<div class="sub-box" style="margin-top:0;margin-bottom:9px;font-size:12px;color:var(--muted);">已收集 <strong style="color:var(--good-ink);">${goldens.length}/3</strong> 次满血样本 · 攒满 3 次自动提炼你的专属满血 DNA（下方标本已可点选对照今天）</div>`;
+          const starsHtml = [1, 2, 3].map((idx) => `<span class="golden-star-dot ${idx <= goldens.length ? 'lit' : ''}">${starSvg}</span>`).join('');
+          dnaWrap.innerHTML = `
+            <div class="golden-stage-progress">
+              <span>已点亮 <strong style="color:var(--gold-ink);">${goldens.length}/3</strong> 颗满血金星 · 攒满 3 天解锁专属 DNA（下方标本已可点选对照今天）</span>
+              <span class="golden-stars" aria-hidden="true">${starsHtml}</span>
+            </div>
+          `;
         } else {
           const tSleep = getTargetSleep();
           let sSum = 0, sN = 0, sHit = 0, earlyBed = 0, bedN = 0, exHit = 0, noLateCaf = 0, drN = 0;
@@ -16615,7 +17031,7 @@
 
           dnaWrap.innerHTML = `
             <div class="golden-dna-box">
-              <div style="font-size:12px;font-weight:800;color:var(--good-ink);">你的专属满血 DNA（基于 ${goldens.length} 个 5/5 巅峰样本提炼）</div>
+              <div style="font-size:12px;font-weight:800;color:var(--gold-ink);display:flex;align-items:center;gap:5px;">${starSvg}<span>你的专属满血 DNA（基于 ${goldens.length} 个 5/5 巅峰样本提炼）</span></div>
               <div class="golden-dna-pills">${dnaPills.map((p) => `<span class="golden-dna-pill">${escHtml(p)}</span>`).join('')}</div>
             </div>
           `;
@@ -16636,7 +17052,7 @@
               <div class="golden-card-line">${escHtml(exStr)}</div>
               <div class="golden-card-line meta">${escHtml(tags)}</div>
             </div>
-            <div class="golden-card-cta">对照今天哪里不一样 →</div>
+            <div class="golden-card-cta" style="display:flex;align-items:center;justify-content:space-between;gap:4px;"><span>对照今天哪里不一样</span>${ico('arrowRight', 'ico-xs')}</div>
           `;
           card.addEventListener('click', () => {
             triggerHaptic();
@@ -16689,8 +17105,8 @@
             monthMarks.push({ col, label: `${lastMonth + 1}月` });
           }
 
-          let level = 0;
-          let tipText = `${curDk}`;
+          let level = 0; // 0 = 未记, -1 = 已记为零/没动, 1..4 = 有效强度阶梯
+          let tipText = `${curDk} · 未记`;
           const rec = state.records[curDk];
           if (rec && !rec.deleted && curDk >= startRaw) {
             if (layer === 'sleep') {
@@ -16699,6 +17115,9 @@
                 activeCount++;
                 level = h >= tSleep + 0.5 ? 4 : (h >= tSleep ? 3 : (h >= tSleep - 1 ? 2 : 1));
                 tipText = `${curDk} · 睡眠 ${h.toFixed(1)}h`;
+              } else if (dayHasData(rec)) {
+                level = -1;
+                tipText = `${curDk} · 当日已打卡（睡眠时长未填）`;
               }
             } else if (layer === 'exercise') {
               const hasAct = (rec.exercise?.types || []).some((t) => t !== '没动');
@@ -16708,7 +17127,8 @@
                 level = Math.max(1, Math.min(4, effV));
                 tipText = `${curDk} · ${rec.exercise.types.join('+')}`;
               } else if ((rec.exercise?.types || []).includes('没动')) {
-                level = 0;
+                level = -1;
+                tipText = `${curDk} · 已记没动（休整日）`;
               }
             } else if (layer === 'status') {
               const sv = valOf(STATUS_TIERS, rec.status?.tier);
@@ -16716,6 +17136,9 @@
                 activeCount++;
                 level = sv >= 5 ? 4 : (sv === 4 ? 3 : (sv === 3 ? 2 : 1));
                 tipText = `${curDk} · ${sv}/5 ${rec.status.tier}`;
+              } else if (dayHasData(rec)) {
+                level = -1;
+                tipText = `${curDk} · 当日已打卡（状态未选）`;
               }
             } else if (layer === 'flight' && !stealthMode) {
               const cnt = getFlightEntries(rec).length;
@@ -16723,6 +17146,9 @@
                 activeCount++;
                 level = cnt >= 2 ? 4 : 2;
                 tipText = `${curDk} · 释放 ${cnt} 笔`;
+              } else if (dayHasData(rec)) {
+                level = -1;
+                tipText = `${curDk} · 已打卡（无释放）`;
               }
             }
           }
@@ -16736,10 +17162,12 @@
         const H = pT + 7 * step + pB;
 
         const pal = layer === 'flight'
-          ? ['var(--tile-track)', 'color-mix(in srgb, var(--flight-border) 55%, var(--bg))', 'var(--flight-border)', 'var(--flight-line-b)', 'var(--flight-active-bg)']
-          : (layer === 'status'
-            ? ['var(--tile-track)', 'var(--bad-border)', 'var(--accent-soft-border)', 'var(--good-border)', 'var(--good-ink)']
-            : ['var(--tile-track)', 'color-mix(in srgb, var(--accent-mid) 26%, var(--bg))', 'color-mix(in srgb, var(--accent-mid) 52%, var(--bg))', 'var(--accent-mid)', 'var(--accent)']);
+          ? ['var(--tile-track)', 'color-mix(in srgb, var(--flight-ink) 22%, var(--bg))', 'color-mix(in srgb, var(--flight-ink) 46%, var(--bg))', 'color-mix(in srgb, var(--flight-ink) 74%, var(--bg))', 'var(--flight-ink)']
+          : (layer === 'sleep'
+            ? ['var(--tile-track)', 'color-mix(in srgb, var(--mod-sleep) 22%, var(--bg))', 'color-mix(in srgb, var(--mod-sleep) 46%, var(--bg))', 'color-mix(in srgb, var(--mod-sleep) 74%, var(--bg))', 'var(--mod-sleep)']
+            : (layer === 'exercise'
+              ? ['var(--tile-track)', 'color-mix(in srgb, var(--mod-exercise) 24%, var(--bg))', 'color-mix(in srgb, var(--mod-exercise) 48%, var(--bg))', 'color-mix(in srgb, var(--mod-exercise) 76%, var(--bg))', 'var(--mod-exercise)']
+              : ['var(--tile-track)', 'var(--warn-border)', 'color-mix(in srgb, var(--accent) 44%, var(--bg))', 'var(--good-border)', 'var(--good-ink)']));
 
         const wkLbls = [
           { r: 0, t: '一' }, { r: 2, t: '三' }, { r: 4, t: '五' }, { r: 6, t: '日' }
@@ -16747,14 +17175,19 @@
 
         const mLbls = monthMarks.map((m) => `<text x="${(pL + m.col * step).toFixed(1)}" y="11" font-size="9.5" fill="var(--muted)">${m.label}</text>`).join('');
 
+        const defsSvg = `<defs><pattern id="mat-zero-pat" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="var(--bg)"/><line x1="0" y1="0" x2="0" y2="4" stroke="var(--border-strong)" stroke-width="1.3"/></pattern></defs>`;
         const rectsSvg = cells.map((c) => {
           if (!c.inRange) return '';
           const x = pL + c.col * step;
           const y = pT + c.row * step;
-          return `<rect class="mat-cell" data-dk="${c.dk}" x="${x}" y="${y}" width="${cell}" height="${cell}" rx="2.6" fill="${pal[c.level]}" style="cursor:pointer;"><title>${escHtml(c.tipText)}</title></rect>`;
+          if (c.level === -1) {
+            return `<rect class="mat-cell" data-dk="${c.dk}" x="${x + 0.4}" y="${y + 0.4}" width="${cell - 0.8}" height="${cell - 0.8}" rx="2.4" fill="url(#mat-zero-pat)" stroke="var(--border-strong)" stroke-width="0.7" style="cursor:pointer;"><title>${escHtml(c.tipText)}</title></rect>`;
+          }
+          const hiEdge = c.level > 0 ? `<line x1="${(x + 1.8).toFixed(1)}" y1="${(y + 0.9).toFixed(1)}" x2="${(x + cell - 1.8).toFixed(1)}" y2="${(y + 0.9).toFixed(1)}" stroke="rgba(255,255,255,0.34)" stroke-width="0.9" stroke-linecap="round" pointer-events="none"/>` : '';
+          return `<rect class="mat-cell" data-dk="${c.dk}" x="${x}" y="${y}" width="${cell}" height="${cell}" rx="2.7" fill="${pal[c.level]}" style="cursor:pointer;"><title>${escHtml(c.tipText)}</title></rect>${hiEdge}`;
         }).join('');
 
-        scrollEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;">${wkLbls}${mLbls}${rectsSvg}</svg>`;
+        scrollEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;">${defsSvg}${wkLbls}${mLbls}${rectsSvg}</svg>`;
         scrollEl.scrollLeft = Math.max(0, W - (scrollEl.clientWidth || 320));
 
         scrollEl.querySelectorAll('.mat-cell').forEach((el) => {
@@ -16765,11 +17198,14 @@
         });
 
         const layerTitle = { sleep: '睡眠已记', exercise: '运动打卡', status: '状态已记', flight: '释放记录' }[layer] || '记录';
+        const zeroLbl = layer === 'exercise' ? '没动' : '已记为零';
         footEl.innerHTML = `
-          <span>近 365 天${layerTitle} <strong>${activeCount}</strong> 天 · 点任意圆点看当日</span>
+          <span>近 365 天${layerTitle} <strong>${activeCount}</strong> 天 · 点任意方块看当日</span>
           <span class="matrix-scale">
+            <span class="matrix-sw" style="background:${pal[0]};" title="未记"></span><span style="margin-right:4px;">未记</span>
+            <span class="matrix-sw is-zero" title="${zeroLbl}"></span><span style="margin-right:6px;">${zeroLbl}</span>
             <span>少</span>
-            ${pal.map((c) => `<span class="matrix-sw" style="background:${c};"></span>`).join('')}
+            ${pal.slice(1).map((c) => `<span class="matrix-sw" style="background:${c};"></span>`).join('')}
             <span>多</span>
           </span>
         `;
@@ -17580,7 +18016,7 @@
         // 底部角标
         ctx.fillStyle = C.muted;
         ctx.font = `600 14px ${fontBase}`;
-        const footTxt = `Generated locally by Loody v1.4.3 · ${todayKey()}`;
+        const footTxt = `Generated locally by Loody v1.4.6 · ${todayKey()}`;
         ctx.fillText(footTxt, (W - ctx.measureText(footTxt).width) / 2, totalH - 28);
 
         const fname = `loody-brief-${a.start.replace(/-/g, '')}-${a.end.replace(/-/g, '')}.png`;
@@ -17728,7 +18164,7 @@
         if (archivedList.length) {
           const pastBox = document.createElement('div');
           pastBox.className = 'meta';
-          pastBox.style.cssText = 'font-size:11px;padding-top:4px;border-top:1px dashed var(--border);';
+          pastBox.style.cssText = 'font-size:11px;padding-top:6px;border-top:1px solid var(--hairline);';
           pastBox.innerHTML = `<div>过去式归档 (${archivedList.length})：</div>` + archivedList.slice(0, 3).map((p) => `<div style="opacity:0.82;">· [${escHtml(p.startDate || '')} ~ ${escHtml(p.endDate || '')}] ${escHtml(p.text)}</div>`).join('');
           sec1.appendChild(pastBox);
         }
@@ -17950,7 +18386,7 @@
         const fw = ws.length >= 2 ? ws[0] : null;
         const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
         const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasEffectiveLog(state.records[k])).length;
-        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.4.3';
+        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.4.6';
         document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
         document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
         const hubBkSub = document.getElementById('hub-backup-sub');
@@ -18156,6 +18592,7 @@
           card.addEventListener('click', () => { state.settings.theme = t.id; touchSettings(); applyTheme(); renderSubTheme(); toast(`已切换主题：${t.name}`); });
           grid.appendChild(card);
         });
+        syncGlassStyleControls();
         renderCustomColorControls('sub');
         renderCustomAssetGrid();
       }
@@ -18422,7 +18859,7 @@
       function exportJsonBackup() {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.4.3-${todayKey().replace(/-/g, '')}.json`;
+        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.4.6-${todayKey().replace(/-/g, '')}.json`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         toast('已导出 JSON 备份');
       }
@@ -18479,6 +18916,7 @@
 
       function renderQuickThemeModal() {
         document.getElementById('chk-qtheme-dark').checked = !!localDark;
+        syncGlassStyleControls();
         const grid = document.getElementById('qtheme-grid');
         grid.innerHTML = '';
         Object.values(THEMES).forEach((t) => {
@@ -18613,8 +19051,13 @@
         document.getElementById('ico-t1-echo-chev').innerHTML = ico('chevRight', 'ico-xs');
         document.getElementById('ico-status-clue-chev').innerHTML = ico('chevRight', 'ico-xs');
         document.getElementById('ico-rev-archive').innerHTML = ico('bookmark');
+        document.getElementById('cal-prev-y').innerHTML = ico('chevDoubleLeft', 'ico-xs');
         document.getElementById('cal-prev-m').innerHTML = ico('chevLeft', 'ico-sm');
         document.getElementById('cal-next-m').innerHTML = ico('chevRight', 'ico-sm');
+        document.getElementById('cal-next-y').innerHTML = ico('chevDoubleRight', 'ico-xs');
+        document.getElementById('btn-kbd-help').innerHTML = ico('help', 'ico-sm');
+        document.getElementById('btn-qsync-more').innerHTML = `<span>导入与清空</span>${ico('chevRight', 'ico-xs')}`;
+        document.getElementById('btn-taste-go-flight').innerHTML = `<span>去释放</span>${ico('arrowRight', 'ico-xs')}`;
         document.getElementById('btn-focus-exit').innerHTML = `${ico('chevLeft', 'ico-sm')}返回`;
         document.getElementById('btn-copy-ai').innerHTML = `${ico('copy', 'ico-sm')}复制给 AI`;
         document.getElementById('hub-ico-body').innerHTML = ico('profile');
@@ -18931,6 +19374,12 @@
           saveLocalDark(e.target.checked);
           applyTheme();
           if (ui.tab === 'profile' && ui.profSub === 'theme') renderSubTheme();
+        });
+        document.querySelectorAll('#sub-glass-seg button, #q-glass-seg button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            triggerHaptic();
+            setGlassStyle(btn.dataset.glass, true);
+          });
         });
 
         // 饮品卡「+ 管理」就地速拍预设管理小弹窗（绝不跳去设置页）
@@ -20852,9 +21301,11 @@
         const assetKeys = Object.keys(customAssets || {});
         const assetBytes = assetKeys.reduce((s, k) => s + String(customAssets[k] || '').length, 0);
         const report = {
-          version: 'v1.4.3',
+          version: 'v1.4.6',
           schemaVersion: state.schemaVersion,
           theme: state.settings.theme,
+          glassStyle: getGlassStyle(),
+          duotoneGlyphCount: Object.keys(GLYPHS).length,
           dark: localDark,
           stealthMode,
           nightSoftGlow: document.body.classList.contains('night-soft-glow'),
@@ -20868,7 +21319,7 @@
           themeTokenAudit: themeReport
         };
         if (console && console.groupCollapsed) {
-          console.groupCollapsed('Loody Doctor v1.4.3');
+          console.groupCollapsed('Loody Doctor v1.4.6');
           console.table(themeReport);
           console.log(report);
           console.groupEnd();
