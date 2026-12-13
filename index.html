@@ -47,7 +47,7 @@
   </script>
   <style>
     /* ==========================================================================
-       Loody v1.4.8 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
+       Loody v1.4.9-fix Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
        ========================================================================== */
     :root {
       color-scheme: light;
@@ -141,8 +141,8 @@
       --chart-ref: #2FB7D6;
 
       /* v1.4.6 微立体小方块、内凹柔槽与发丝分割线变量 */
-      --tile-bevel-top: rgba(255, 255, 255, 0.90);
-      --tile-bevel-btm: rgba(8, 37, 58, 0.06);
+      --tile-bevel-top: rgba(255, 255, 255, 0.48);
+      --tile-bevel-btm: rgba(8, 37, 58, 0.05);
       --tile-lift: 0 1px 2px rgba(8, 37, 58, 0.05), 0 3px 8px rgba(8, 37, 58, 0.03);
       --tile-press: inset 0 1px 2px rgba(8, 37, 58, 0.09);
       --recess-bg: color-mix(in srgb, var(--bg) 76%, var(--surface-soft));
@@ -369,12 +369,15 @@
     .topbar-inner {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 8px 16px;
-      min-height: 46px;
+      padding: 6px 16px;
+      min-height: 42px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+    }
+    @media (min-width: 768px) {
+      .topbar-inner { padding: 8px 16px; min-height: 46px; }
     }
 
     .brand { display: flex; align-items: center; gap: 8px; cursor: pointer; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; padding: 2px 4px; margin: -2px -4px; border-radius: 10px; }
@@ -481,7 +484,7 @@
       max-width: 1120px;
       width: 100%;
       margin: 0 auto;
-      padding: 6px 14px max(106px, calc(86px + env(safe-area-inset-bottom)));
+      padding: 4px 14px max(78px, calc(66px + env(safe-area-inset-bottom)));
       transition: transform 255ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease, border-radius 255ms ease;
     }
     @media (max-width: 767px) {
@@ -513,18 +516,22 @@
         display: flex;
         flex-direction: column;
       }
-      #page-today.tiles-mode:not(.cal-open) {
+      #page-today.tiles-mode:not(.cal-open):not(.bat-open) {
         flex: 1;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
       }
-      #page-today.tiles-mode { gap: 8px; }
+      #page-today.tiles-mode { gap: 9px; }
+      #page-today.tiles-mode.has-battery { gap: 7px; }
       #page-today.tiles-mode .date-card { padding: 8px 11px; }
+      #page-today.tiles-mode.has-battery .date-card { padding: 7px 11px; }
+      #page-today.tiles-mode.has-battery .date-head-today { margin-bottom: 5px; }
       #page-today.tiles-mode .day-cell { padding: 5px 2px 6px; }
       #page-today.tiles-mode .bento-tiles { gap: 9px; }
-      #page-today.tiles-mode .bento-tile { min-height: 100px; padding: 11px 12px; }
-      #page-today.tiles-mode:not(.cal-open) .bento-tiles {
+      #page-today.tiles-mode.has-battery .bento-tiles { gap: 8px; }
+      #page-today.tiles-mode .bento-tile { min-height: 108px; padding: 12px 13px; }
+      #page-today.tiles-mode:not(.cal-open):not(.bat-open) .bento-tiles {
         flex: 1;
         align-content: stretch;
         grid-auto-rows: 1fr;
@@ -786,8 +793,8 @@
     }
 
     .btn {
-      border: 1px solid color-mix(in srgb, var(--border) 92%, transparent);
-      background: linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 86%, var(--surface-soft)) 100%);
+      border: 1px solid color-mix(in srgb, var(--border) 94%, transparent);
+      background: var(--surface);
       color: var(--ink);
       padding: 7px 13px;
       border-radius: var(--radius-sm);
@@ -797,27 +804,29 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      box-shadow: inset 0 1px 0 var(--tile-bevel-top), 0 1px 2px rgba(8, 37, 58, 0.04);
-      transition: all 0.14s ease;
+      box-shadow: 0 1px 2px rgba(8, 37, 58, 0.04);
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease, opacity 0.14s ease;
     }
     @media (hover: hover) and (pointer: fine) { .btn:hover { border-color: var(--border-strong); background: var(--surface-soft); } }
-    .btn:active { transform: scale(0.965); box-shadow: var(--tile-press); }
+    .btn:active { transform: scale(0.965); }
     .btn-sm { padding: 5px 11px; font-size: 12px; min-height: 30px; }
 
     .btn-primary {
       background: var(--accent);
-      border-color: var(--accent);
+      border: 1px solid transparent;
       color: var(--accent-ink);
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 20%, transparent);
     }
-    @media (hover: hover) and (pointer: fine) { .btn-primary:hover { opacity: 0.92; background: var(--accent); } }
+    @media (hover: hover) and (pointer: fine) { .btn-primary:hover { opacity: 0.92; background: var(--accent); border-color: transparent; } }
     .btn-primary.has-pending {
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent), 0 4px 14px color-mix(in srgb, var(--accent) 28%, transparent);
+      box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 30%, transparent);
     }
 
     .btn-danger {
       background: var(--bad-bg);
-      border-color: var(--bad-border);
+      border: 1px solid var(--bad-border);
       color: var(--bad-ink);
+      box-shadow: none;
     }
 
     .input, .select {
@@ -837,8 +846,8 @@
     .pill-row { display: flex; flex-wrap: wrap; gap: 7px; }
 
     .pill {
-      border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
-      background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 76%, var(--bg)) 0%, var(--bg) 100%);
+      border: 1px solid color-mix(in srgb, var(--border) 90%, transparent);
+      background: var(--bg);
       color: var(--ink);
       padding: 6px 12px;
       border-radius: var(--radius-pill);
@@ -848,25 +857,25 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      box-shadow: inset 0 1px 0 var(--tile-bevel-top), 0 1px 1.5px rgba(8, 37, 58, 0.03);
+      box-shadow: 0 1px 1.5px rgba(8, 37, 58, 0.025);
       transition: all 0.14s ease;
     }
     @media (hover: hover) and (pointer: fine) { .pill:hover { border-color: var(--border-strong); background: var(--surface); } }
-    .pill:active { transform: scale(0.96); box-shadow: var(--tile-press); }
+    .pill:active { transform: scale(0.96); }
     .pill-sm { padding: 5px 10.5px; font-size: 12px; }
 
     .pill.active {
       background: var(--accent);
-      border-color: var(--accent);
+      border-color: transparent;
       color: var(--accent-ink);
       font-weight: 600;
-      box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 24%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      box-shadow: 0 2px 7px color-mix(in srgb, var(--accent) 22%, transparent);
     }
-    .pill.good.active { background: var(--good-bg); border-color: var(--good-border); color: var(--good-ink); font-weight: 600; }
-    .pill.bad.active { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-ink); font-weight: 600; }
-    .pill.ep-pill.active { background: var(--ep-bg); border-color: var(--ep-border); color: var(--ep-ink); font-weight: 700; }
-    .pill.flight-pill { border-color: var(--flight-border); background: var(--surface); color: var(--flight-ink); }
-    .pill.flight-pill.active { background: var(--flight-active-bg); border-color: var(--flight-active-bg); color: var(--flight-active-ink); }
+    .pill.good.active { background: var(--good-bg); border-color: var(--good-border); color: var(--good-ink); font-weight: 600; box-shadow: none; }
+    .pill.bad.active { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-ink); font-weight: 600; box-shadow: none; }
+    .pill.ep-pill.active { background: var(--ep-bg); border-color: var(--ep-border); color: var(--ep-ink); font-weight: 700; box-shadow: none; }
+    .pill.flight-pill { border-color: var(--flight-border); background: var(--surface); color: var(--flight-ink); box-shadow: none; }
+    .pill.flight-pill.active { background: var(--flight-active-bg); border-color: transparent; color: var(--flight-active-ink); box-shadow: 0 2px 7px color-mix(in srgb, var(--flight-active-bg) 24%, transparent); }
 
     /* 移动端触控尺寸规范（v1.4.8 严格分层：表单主选项舒适好点，工具条与次级控件绝不虚胖） */
     @media (max-width: 767px) {
@@ -1096,13 +1105,13 @@
     .cal-cell:active { transform: scale(0.95); box-shadow: var(--tile-press); }
     .cal-cell.recorded .day-dot { background: var(--accent-mid); }
     .cal-cell.today { border-color: var(--accent); background: var(--surface); }
-    .cal-cell.in-ep { background: color-mix(in srgb, var(--ep-bg) 55%, var(--bg)); }
+    .cal-cell.in-ep { background: color-mix(in srgb, var(--ep-bg) 55%, var(--bg)); box-shadow: var(--tile-lift); }
     .cal-cell.is-future { opacity: 0.32; box-shadow: none; pointer-events: none; cursor: default; }
     .cal-cell.selected {
       background: var(--accent);
       color: var(--accent-ink);
-      border-color: var(--accent);
-      box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 30%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      border-color: transparent;
+      box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 26%, transparent);
     }
     .cal-cell.recorded.selected .day-dot { background: var(--accent-ink); }
 
@@ -1540,25 +1549,26 @@
       background: linear-gradient(90deg, color-mix(in srgb, var(--flight-ink) 38%, transparent) 0%, color-mix(in srgb, var(--flight-ink) 8%, transparent) 100%);
     }
 
-    /* 展开态顶部快捷切换栏（毛玻璃细分割 + 单一返回入口） */
+    /* 展开态顶部快捷切换栏（v1.4.9 洁净单层：去模糊、去双框、与胶囊等高 34px 齐平） */
     .expanded-nav-bar {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 7px;
-      background: color-mix(in srgb, var(--surface) 90%, transparent);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      gap: 7px;
+      padding: 5px 6px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-card), inset 0 1px 0 var(--card-specular);
+      border-radius: 15px;
+      box-shadow: var(--shadow-card);
     }
     .expanded-back-btn {
       flex-shrink: 0;
-      padding: 6px 11px;
+      height: 34px;
+      min-height: 34px !important;
+      padding: 0 11px !important;
       border-radius: 10px;
       background: var(--surface-soft);
-      border-color: transparent;
+      border: 1px solid transparent;
+      box-shadow: none;
     }
     @media (hover: hover) and (pointer: fine) { .expanded-back-btn:hover { background: var(--accent-soft); color: var(--accent-soft-ink); border-color: var(--accent-soft-border); } }
     .expanded-divider {
@@ -1778,7 +1788,7 @@
       width: 100%;
       min-height: 38px;
       border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
-      background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 62%, var(--surface-soft)) 0%, color-mix(in srgb, var(--bg) 68%, var(--surface-soft)) 100%);
+      background: color-mix(in srgb, var(--bg) 68%, var(--surface-soft));
       color: color-mix(in srgb, var(--ink) 66%, var(--muted));
       border-radius: 12px;
       padding: 8px 12px;
@@ -1789,7 +1799,7 @@
       justify-content: space-between;
       gap: 8px;
       text-align: left;
-      box-shadow: inset 0 1px 0 var(--tile-bevel-top), 0 1px 2px rgba(8, 37, 58, 0.03);
+      box-shadow: 0 1px 2px rgba(8, 37, 58, 0.025);
       transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
     }
     @media (hover: hover) and (pointer: fine) { .fold-toggle:hover { border-color: var(--border-strong); background: var(--surface); color: var(--ink); } }
@@ -1814,7 +1824,7 @@
     .preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
     .preset-btn {
       border: 1px solid color-mix(in srgb, var(--accent-soft-border) 86%, transparent);
-      background: linear-gradient(168deg, color-mix(in srgb, var(--surface) 44%, var(--accent-soft)) 0%, var(--accent-soft) 100%);
+      background: linear-gradient(168deg, color-mix(in srgb, var(--surface) 40%, var(--accent-soft)) 0%, var(--accent-soft) 100%);
       color: var(--accent-soft-ink);
       border-radius: 12px;
       padding: 9px 11px;
@@ -1824,7 +1834,7 @@
       gap: 6px;
       font-size: 12.5px;
       font-weight: 600;
-      box-shadow: inset 0 1px 0 var(--tile-bevel-top), inset 0 -1px 0 var(--tile-bevel-btm), var(--tile-lift);
+      box-shadow: var(--tile-lift);
       transition: all 0.14s ease;
     }
     @media (hover: hover) and (pointer: fine) { .preset-btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); transform: translateY(-1px); } }
@@ -1872,11 +1882,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      padding: 6px 8px;
-      border-radius: 16px;
-      background: linear-gradient(170deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 86%, var(--surface-soft)) 100%);
+      padding: 5px 7px;
+      border-radius: 15px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      box-shadow: var(--shadow-card), inset 0 1px 0 var(--lg-reflect), inset 1px 0 0 var(--lg-edge);
+      box-shadow: var(--shadow-card);
     }
     .cmd-left {
       display: flex;
@@ -1916,10 +1926,10 @@
     }
     .cmd-pill.all-done .cmd-sub { color: var(--good-ink); font-weight: 700; }
     .cmd-pill .cmd-sub { font-size: 11px; color: var(--muted); font-weight: 500; }
-    .cmd-done-btn { height: 36px; padding: 0 13px; border-radius: 11px; font-size: 12.5px; flex-shrink: 0; white-space: nowrap; }
+    .cmd-done-btn { height: 36px; padding: 0 13px; border-radius: 10px; font-size: 12.5px; flex-shrink: 0; white-space: nowrap; }
     @media (max-width: 767px) {
-      .cmd-pill { height: 38px; padding: 0 9px; font-size: 12px; }
-      .cmd-done-btn { height: 38px; padding: 0 12px; font-size: 12px; }
+      .cmd-pill { height: 36px; padding: 0 9px; border-radius: 10px; font-size: 12px; }
+      .cmd-done-btn { height: 36px; padding: 0 12px; border-radius: 10px; font-size: 12px; }
     }
 
     /* 底部玻璃弹层（特殊状态选择） */
@@ -2048,7 +2058,7 @@
       transition: all 0.15s ease;
     }
     @media (hover: hover) and (pointer: fine) { .qtheme-card:hover { border-color: var(--border-strong); } }
-    .qtheme-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .qtheme-card.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: none; }
     .qtheme-ico { width: 38px; height: 38px; border-radius: 10px; overflow: hidden; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.14); }
     .qtheme-ico svg { width: 100%; height: 100%; display: block; }
 
@@ -2480,9 +2490,9 @@
     @media (max-width: 767px) {
       .heat-cell { width: 34px; height: 34px; font-size: 12px; }
     }
-    .heat-cell.t5, .heat-cell.t4 { background: var(--good-bg); border-color: var(--good-border); color: var(--good-ink); }
-    .heat-cell.t3 { background: var(--accent-soft); border-color: var(--accent-soft-border); color: var(--accent-soft-ink); }
-    .heat-cell.t2, .heat-cell.t1 { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-ink); }
+    .heat-cell.t5, .heat-cell.t4 { background: var(--good-bg); border-color: var(--good-border); color: var(--good-ink); box-shadow: 0 1px 2px rgba(8, 37, 58, 0.04); }
+    .heat-cell.t3 { background: var(--accent-soft); border-color: var(--accent-soft-border); color: var(--accent-soft-ink); box-shadow: 0 1px 2px rgba(8, 37, 58, 0.04); }
+    .heat-cell.t2, .heat-cell.t1 { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-ink); box-shadow: 0 1px 2px rgba(8, 37, 58, 0.04); }
 
     .ai-pre {
       margin: 0;
@@ -2574,7 +2584,7 @@
       transition: transform 0.14s ease, border-color 0.14s ease;
     }
     @media (hover: hover) and (pointer: fine) { .theme-card:hover { transform: translateY(-1px); border-color: var(--border-strong); } }
-    .theme-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .theme-card.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: none; }
     .theme-preview { width: 52px; height: 52px; border-radius: 13px; overflow: hidden; flex-shrink: 0; box-shadow: 0 3px 10px rgba(0,0,0,0.14); }
     .theme-preview svg { width: 100%; height: 100%; display: block; }
 
@@ -2592,7 +2602,7 @@
       text-align: center;
       box-shadow: inset 0 1px 0 var(--tile-bevel-top), var(--tile-lift);
     }
-    .asset-slot.has-custom { border-color: var(--accent-soft-border); background: var(--accent-soft); }
+    .asset-slot.has-custom { border-color: var(--accent-soft-border); background: var(--accent-soft); box-shadow: none; }
     .asset-preview { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 5px 10px rgba(10, 28, 36, 0.14)); }
     .asset-preview svg, .asset-preview img, .asset-preview .flight-ink-stage { width: 100%; height: 100%; object-fit: contain; display: block; }
     .asset-actions { display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: wrap; }
@@ -2886,7 +2896,6 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      box-shadow: inset 0 1px 0 var(--tile-bevel-top);
       transition: all 0.14s ease;
     }
     @media (hover: hover) and (pointer: fine) { .same-yest-btn:hover { border-color: var(--accent); color: var(--accent-soft-ink); background: var(--accent-soft); } }
@@ -3004,7 +3013,7 @@
     .seg-cap.active {
       background: var(--accent);
       color: var(--accent-ink);
-      box-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 26%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      box-shadow: 0 1.5px 5px color-mix(in srgb, var(--accent) 24%, transparent);
     }
     .sym-panel {
       background: var(--bg);
@@ -3127,7 +3136,6 @@
     .sleep-smart-btn {
       border: 1px solid color-mix(in srgb, var(--accent-soft-border) 90%, transparent);
       background: color-mix(in srgb, var(--accent-soft) 78%, var(--surface));
-      box-shadow: inset 0 1px 0 var(--tile-bevel-top);
       color: var(--accent-soft-ink);
       border-radius: 999px;
       padding: 4px 11px;
@@ -3700,14 +3708,14 @@
     }
     .taste-lv-btn {
       border: 1px solid color-mix(in srgb, var(--flight-border) 75%, var(--border));
-      background: linear-gradient(175deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 76%, var(--flight-bg)) 100%);
+      background: color-mix(in srgb, var(--surface) 80%, var(--flight-bg));
       color: var(--flight-ink);
       border-radius: 11px;
       padding: 7px 4px;
       font-size: 12px;
       font-weight: 600;
       text-align: center;
-      box-shadow: inset 0 1px 0 var(--tile-bevel-top), var(--tile-lift);
+      box-shadow: 0 1px 2px rgba(8, 37, 58, 0.04);
       transition: all 0.15s ease;
     }
     .taste-lv-btn:active { transform: scale(0.95); }
@@ -4585,27 +4593,27 @@
     .tqp-dot.t2, .tqp-dot.t1 { background: var(--bad-ink); }
     .tqp-btn.hovered .tqp-dot { transform: scale(1.25); box-shadow: 0 0 0 2px var(--surface); }
 
-    /* v1.4.2-fix 方案 1：极简液态电量槽（Body Battery Liquid Gauge） */
+    /* v1.4.9-fix 独立超薄液态续航条（完全独立于日期卡下方，展开月历零穿插、单层无重影） */
     .battery-strip {
       width: 100%;
-      border: 1px solid var(--border);
-      background: linear-gradient(170deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 86%, var(--surface-soft)) 100%);
+      border: 1px solid color-mix(in srgb, var(--border) 92%, transparent);
+      background: var(--surface);
       border-radius: 13px;
-      padding: 6px 11px;
-      min-height: 31px;
+      padding: 5px 11px;
+      min-height: 29px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 9px;
       text-align: left;
-      box-shadow: var(--shadow-card), inset 0 1px 0 var(--lg-reflect), inset 1px 0 0 var(--lg-edge);
-      transition: border-color 0.16s ease, transform 0.14s ease;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.15s ease, transform 0.14s ease;
     }
     @media (hover: hover) and (pointer: fine) { .battery-strip:hover { border-color: var(--accent); } }
     .battery-strip:active { transform: scale(0.99); }
     .battery-strip-left { display: flex; align-items: baseline; gap: 5px; min-width: 0; flex-shrink: 0; }
     .battery-score-num {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 800;
       letter-spacing: -0.03em;
       line-height: 1;
@@ -4624,7 +4632,7 @@
       position: relative;
       flex: 1;
       min-width: 72px;
-      height: 9px;
+      height: 8px;
       border-radius: 999px;
       background: color-mix(in srgb, var(--tile-track) 88%, var(--bg));
       border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
@@ -4661,14 +4669,14 @@
     }
     .battery-strip.open .fold-chev { transform: rotate(180deg); }
     .battery-detail-card {
-      padding: 12px 14px;
-      border-radius: 16px;
+      padding: 12px 13px;
+      border-radius: 15px;
       background: var(--surface);
       border: 1px solid var(--border);
       box-shadow: var(--shadow-card);
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
       animation: tilesEnter 0.22s ease;
     }
     .battery-factors { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -4808,10 +4816,11 @@
     /* v1.4.7 天气与光照因素胶囊 + 选单 + 复盘屏下虚拟渲染加速 */
     .weather-trigger-btn {
       border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
-      background: linear-gradient(180deg, var(--surface) 0%, var(--surface-soft) 100%);
+      background: var(--surface-soft);
       color: var(--muted);
       border-radius: 999px;
-      padding: 4px 10px;
+      padding: 0 9.5px;
+      height: 28px;
       min-height: 28px;
       font-size: 11.5px;
       font-weight: 700;
@@ -4819,7 +4828,7 @@
       align-items: center;
       gap: 4.5px;
       white-space: nowrap;
-      box-shadow: inset 0 1px 0 var(--tile-bevel-top), 0 1px 2px rgba(8, 37, 58, 0.04);
+      box-shadow: none;
       transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease, transform 0.12s ease;
     }
     @media (hover: hover) and (pointer: fine) { .weather-trigger-btn:hover { border-color: var(--accent); color: var(--ink); } }
@@ -4876,9 +4885,9 @@
     .weather-card:active { transform: scale(0.95); box-shadow: var(--tile-press); }
     .weather-card.active {
       background: var(--accent);
-      border-color: var(--accent);
+      border-color: transparent;
       color: var(--accent-ink);
-      box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 26%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 24%, transparent);
     }
     .weather-card-title { font-size: 12px; font-weight: 700; line-height: 1.2; }
     .weather-card-sub { font-size: 9.5px; opacity: 0.72; line-height: 1.15; white-space: nowrap; }
@@ -5122,7 +5131,7 @@
 
         <div id="week-strip" class="week-strip"></div>
 
-        <div id="cal-panel" class="hidden" style="margin-top:11px;padding-top:11px;border-top:1px solid var(--border);">
+        <div id="cal-panel" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--hairline);">
           <div class="date-head" style="margin-bottom:8px;">
             <div class="cal-nav-row">
               <button id="cal-prev-y" type="button" class="btn btn-sm cal-nav-btn" title="上一年" aria-label="上一年"></button>
@@ -5141,8 +5150,8 @@
         </div>
       </div>
 
-      <!-- 1.5 今日实时机体液态续航槽（无睡眠/醒来数据时静默隐藏，绝不硬算） -->
-      <div id="today-battery-wrap" class="stack hidden" style="gap:8px;">
+      <!-- 1.5 独立超薄今日实时液态续航条（位于整张日期卡下方，展开月历零干扰） -->
+      <div id="today-battery-wrap" class="stack hidden" style="gap:7px;">
         <button id="btn-battery-toggle" type="button" class="battery-strip" aria-expanded="false">
           <div class="battery-strip-left">
             <span id="battery-score-pill" class="battery-score-num">--%</span>
@@ -12817,13 +12826,22 @@
       function renderTodayBattery(rec) {
         const wrap = document.getElementById('today-battery-wrap');
         if (!wrap) return;
+        const pageTodayEl = document.getElementById('page-today');
         const isTiles = ui.focusMod === 'tiles';
         const bat = isTiles ? computeBodyBattery(ui.date, rec) : null;
         if (!bat) {
           wrap.classList.add('hidden');
+          if (pageTodayEl) {
+            pageTodayEl.classList.remove('has-battery');
+            pageTodayEl.classList.remove('bat-open');
+          }
           return;
         }
         wrap.classList.remove('hidden');
+        if (pageTodayEl) {
+          pageTodayEl.classList.add('has-battery');
+          pageTodayEl.classList.toggle('bat-open', ui.batteryOpen);
+        }
 
         const pill = document.getElementById('battery-score-pill');
         if (pill) {
@@ -18600,7 +18618,7 @@
         // 底部角标
         ctx.fillStyle = C.muted;
         ctx.font = `600 14px ${fontBase}`;
-        const footTxt = `Generated locally by Loody v1.4.8 · ${todayKey()}`;
+        const footTxt = `Generated locally by Loody v1.4.9-fix · ${todayKey()}`;
         ctx.fillText(footTxt, (W - ctx.measureText(footTxt).width) / 2, totalH - 28);
 
         const fname = `loody-brief-${a.start.replace(/-/g, '')}-${a.end.replace(/-/g, '')}.png`;
@@ -18975,7 +18993,7 @@
         const fw = ws.length >= 2 ? ws[0] : null;
         const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
         const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasEffectiveLog(state.records[k])).length;
-        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.4.8';
+        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.4.9-fix';
         document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
         document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
         const hubBkSub = document.getElementById('hub-backup-sub');
@@ -19469,7 +19487,7 @@
       function exportJsonBackup() {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.4.8-${todayKey().replace(/-/g, '')}.json`;
+        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.4.9-fix-${todayKey().replace(/-/g, '')}.json`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         toast('已导出 JSON 备份');
       }
@@ -20531,6 +20549,8 @@
         if (batToggleBtn) {
           batToggleBtn.addEventListener('click', () => {
             ui.batteryOpen = !ui.batteryOpen;
+            const pt = document.getElementById('page-today');
+            if (pt) pt.classList.toggle('bat-open', ui.batteryOpen);
             triggerDragHaptic();
             renderTodayBattery(getRec(ui.date));
           });
@@ -21897,7 +21917,7 @@
         const assetKeys = Object.keys(customAssets || {});
         const assetBytes = assetKeys.reduce((s, k) => s + String(customAssets[k] || '').length, 0);
         const report = {
-          version: 'v1.4.8',
+          version: 'v1.4.9-fix',
           schemaVersion: state.schemaVersion,
           theme: state.settings.theme,
           glassStyle: getGlassStyle(),
@@ -21918,7 +21938,7 @@
           themeTokenAudit: themeReport
         };
         if (console && console.groupCollapsed) {
-          console.groupCollapsed('Loody Doctor v1.4.8');
+          console.groupCollapsed('Loody Doctor v1.4.9-fix');
           console.table(themeReport);
           console.log(report);
           console.groupEnd();
