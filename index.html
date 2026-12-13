@@ -33,6 +33,17 @@
         var gs = localStorage.getItem('loody_local_glass_style');
         if (gs !== 'mist' && gs !== 'tint') gs = (parsed && parsed.settings && parsed.settings.glassStyle === 'tint') ? 'tint' : 'mist';
         var r = document.documentElement;
+        var isPwa = Boolean((window.navigator && window.navigator.standalone === true) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
+        if (isPwa) {
+          r.dataset.pwaStandalone = '1';
+          if (window.innerWidth < 768) {
+            var ih = window.innerHeight || 0;
+            var ch = r.clientHeight || 0;
+            var sh = (window.screen && window.screen.height) ? window.screen.height : 0;
+            var pwaH = Math.max(ih, ch, (sh > ih && (sh - ih) <= 150) ? sh : 0);
+            if (pwaH > 400) r.style.setProperty('--app-vh', pwaH + 'px');
+          }
+        }
         r.dataset.themeMode = isDark ? 'dark' : 'light';
         r.dataset.themeId = th;
         r.dataset.loodyGlass = gs;
@@ -47,7 +58,7 @@
   </script>
   <style>
     /* ==========================================================================
-       Loody v1.4.9-fix Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
+       Loody v1.5.0 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
        ========================================================================== */
     :root {
       color-scheme: light;
@@ -174,6 +185,7 @@
     html {
       margin: 0;
       padding: 0;
+      height: 100%;
       background-color: var(--bg);
       color: var(--ink);
       -webkit-text-size-adjust: 100%;
@@ -186,6 +198,7 @@
     body {
       margin: 0;
       padding: 0;
+      min-height: 100%;
       min-height: 100dvh;
       background-color: var(--bg);
       color: var(--ink);
@@ -484,7 +497,7 @@
       max-width: 1120px;
       width: 100%;
       margin: 0 auto;
-      padding: 4px 14px max(78px, calc(66px + env(safe-area-inset-bottom)));
+      padding: 4px 14px max(74px, calc(62px + env(safe-area-inset-bottom)));
       transition: transform 255ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease, border-radius 255ms ease;
     }
     @media (max-width: 767px) {
@@ -505,7 +518,13 @@
       body {
         display: flex;
         flex-direction: column;
+        min-height: 100%;
         min-height: 100dvh;
+      }
+      html[data-pwa-standalone="1"] body {
+        min-height: 100vh;
+        min-height: 100lvh;
+        min-height: var(--app-vh, 100lvh);
       }
       .topbar {
         width: 100%;
@@ -523,14 +542,19 @@
         justify-content: space-between;
       }
       #page-today.tiles-mode { gap: 9px; }
-      #page-today.tiles-mode.has-battery { gap: 7px; }
+      #page-today.tiles-mode.has-battery { gap: 6px; }
       #page-today.tiles-mode .date-card { padding: 8px 11px; }
-      #page-today.tiles-mode.has-battery .date-card { padding: 7px 11px; }
-      #page-today.tiles-mode.has-battery .date-head-today { margin-bottom: 5px; }
+      #page-today.tiles-mode.has-battery .date-card { padding: 6px 10px; }
+      #page-today.tiles-mode.has-battery .date-head-today { margin-bottom: 4px; }
       #page-today.tiles-mode .day-cell { padding: 5px 2px 6px; }
+      #page-today.tiles-mode.has-battery .day-cell { padding: 4px 2px 5px; }
+      #page-today.tiles-mode.has-battery .battery-strip { min-height: 26px; padding: 3px 10px; border-radius: 12px; }
       #page-today.tiles-mode .bento-tiles { gap: 9px; }
-      #page-today.tiles-mode.has-battery .bento-tiles { gap: 8px; }
+      #page-today.tiles-mode.has-battery .bento-tiles { gap: 7px; }
       #page-today.tiles-mode .bento-tile { min-height: 108px; padding: 12px 13px; }
+      #page-today.tiles-mode.has-battery .cmd-bar { padding: 4px 6px; }
+      #page-today.tiles-mode.has-battery .cmd-pill,
+      #page-today.tiles-mode.has-battery .cmd-done-btn { height: 34px; }
       #page-today.tiles-mode:not(.cal-open):not(.bat-open) .bento-tiles {
         flex: 1;
         align-content: stretch;
@@ -1001,9 +1025,7 @@
       flex-shrink: 0;
       flex-wrap: nowrap;
     }
-    @media (max-width: 480px) {
-      .date-head-today.has-go-today .m-yr { display: none; }
-    }
+    /* v1.5.0 年份常驻显示：任何日期与历史翻看均完整展示「YYYY年M月」 */
 
     .date-card {
       padding: 10px 12px;
@@ -1016,7 +1038,7 @@
       border: 1px solid transparent;
       background: var(--surface-soft);
       color: var(--ink);
-      padding: 0 10px;
+      padding: 0 9px;
       height: 28px;
       min-height: 28px;
       border-radius: 999px;
@@ -1024,7 +1046,7 @@
       font-size: 12.5px;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3.5px;
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -1549,7 +1571,7 @@
       background: linear-gradient(90deg, color-mix(in srgb, var(--flight-ink) 38%, transparent) 0%, color-mix(in srgb, var(--flight-ink) 8%, transparent) 100%);
     }
 
-    /* 展开态顶部快捷切换栏（v1.4.9 洁净单层：去模糊、去双框、与胶囊等高 34px 齐平） */
+    /* 展开态顶部快捷切换栏（v1.5.0 洁净单层：去模糊、去双框、与胶囊等高 34px 齐平） */
     .expanded-nav-bar {
       display: flex;
       align-items: center;
@@ -1712,8 +1734,8 @@
       width: 38px;
       height: 36px;
       border-radius: 11px;
-      border: 1px solid color-mix(in srgb, var(--border) 90%, transparent);
-      background: linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--bg) 78%, var(--surface-soft)) 100%);
+      border: 1px solid color-mix(in srgb, var(--border) 92%, transparent);
+      background: var(--surface);
       color: var(--ink);
       font-size: 12.5px;
       font-weight: 700;
@@ -1721,7 +1743,7 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: inset 0 1px 0 var(--tile-bevel-top), inset 0 -1px 0 var(--tile-bevel-btm), var(--tile-lift);
+      box-shadow: 0 1px 2px rgba(8, 37, 58, 0.04);
       transition: all 0.14s ease;
     }
     @media (hover: hover) and (pointer: fine) { .sleep-step-btn:hover { border-color: var(--accent); background: var(--surface); transform: translateY(-1px); } }
@@ -1841,8 +1863,8 @@
     .preset-btn:active { transform: scale(0.965); box-shadow: var(--tile-press); }
     .water-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .water-btn {
-      border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
-      background: linear-gradient(175deg, var(--surface) 0%, color-mix(in srgb, var(--bg) 76%, var(--surface-soft)) 100%);
+      border: 1px solid color-mix(in srgb, var(--border) 90%, transparent);
+      background: var(--surface);
       color: var(--ink);
       border-radius: 12px;
       padding: 9px 6px;
@@ -1853,7 +1875,7 @@
       gap: 2px;
       font-size: 12.5px;
       font-weight: 600;
-      box-shadow: inset 0 1px 0 var(--tile-bevel-top), inset 0 -1px 0 var(--tile-bevel-btm), var(--tile-lift);
+      box-shadow: 0 1px 3px rgba(8, 37, 58, 0.04);
       transition: all 0.14s ease;
     }
     @media (hover: hover) and (pointer: fine) { .water-btn:hover { border-color: var(--accent); transform: translateY(-1px); } }
@@ -1985,8 +2007,8 @@
       gap: 8px;
     }
     .qsync-act {
-      border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
-      background: linear-gradient(175deg, var(--surface) 0%, var(--bg) 100%);
+      border: 1px solid color-mix(in srgb, var(--border) 90%, transparent);
+      background: var(--surface);
       color: var(--ink);
       border-radius: 14px;
       padding: 11px 8px;
@@ -1996,7 +2018,7 @@
       justify-content: center;
       gap: 4px;
       text-align: center;
-      box-shadow: inset 0 1px 0 var(--tile-bevel-top), inset 0 -1px 0 var(--tile-bevel-btm), var(--tile-lift);
+      box-shadow: 0 1px 3px rgba(8, 37, 58, 0.04);
       transition: all 0.16s ease;
     }
     @media (hover: hover) and (pointer: fine) { .qsync-act:hover { border-color: var(--accent); background: var(--surface-soft); transform: translateY(-1px); } }
@@ -3103,7 +3125,7 @@
       gap: 10px;
       padding-right: 2px;
     }
-    .taste-body { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+
     .date-sub-btn {
       border: none;
       background: transparent;
@@ -3696,6 +3718,8 @@
       z-index: 2;
       padding: 12px 14px;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -4415,15 +4439,7 @@
       font-weight: 700;
       margin-bottom: 10px;
     }
-    .rev-filter-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 9px;
-      padding-top: 9px;
-      border-top: 1px solid var(--hairline);
-    }
+
     .sym-base-row {
       font-size: 11px;
       color: var(--muted);
@@ -4593,7 +4609,7 @@
     .tqp-dot.t2, .tqp-dot.t1 { background: var(--bad-ink); }
     .tqp-btn.hovered .tqp-dot { transform: scale(1.25); box-shadow: 0 0 0 2px var(--surface); }
 
-    /* v1.4.9-fix 独立超薄液态续航条（完全独立于日期卡下方，展开月历零穿插、单层无重影） */
+    /* v1.5.0 独立超薄液态续航条（完全独立于日期卡下方，展开月历零穿插、单层无重影） */
     .battery-strip {
       width: 100%;
       border: 1px solid color-mix(in srgb, var(--border) 92%, transparent);
@@ -4819,14 +4835,14 @@
       background: var(--surface-soft);
       color: var(--muted);
       border-radius: 999px;
-      padding: 0 9.5px;
+      padding: 0 8.5px;
       height: 28px;
-      min-height: 28px;
+      min-height: 28px !important;
       font-size: 11.5px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 4.5px;
+      gap: 4px;
       white-space: nowrap;
       box-shadow: none;
       transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease, transform 0.12s ease;
@@ -4852,14 +4868,7 @@
       color: var(--accent-soft-ink);
       border-color: var(--accent-soft-border);
       background: var(--accent-soft);
-      padding: 0 9px;
-      height: 28px;
-      min-height: 28px !important;
-    }
-    .weather-trigger-btn {
-      height: 28px;
-      min-height: 28px !important;
-      padding: 0 9.5px;
+      padding: 0 8.5px;
     }
     .weather-grid {
       display: grid;
@@ -9475,6 +9484,12 @@
         if (wasHidden && historyTag) pushNavHistory(historyTag);
       }
 
+      function closeOverlaySheet(maskId) {
+        const mask = document.getElementById(maskId);
+        if (mask) mask.classList.add('hidden');
+        syncSheetDepthState();
+      }
+
       function isAnyOverlayOpen() {
         const ids = ['sync-preview-mask', 'search-sheet-mask', 'manual-sheet-mask', 'taste-atlas-mask', 'taste-space-mask', 'brief-sheet-mask', 'detail-sheet-mask', 'exp-close-mask', 'quick-sync-mask', 'theme-sheet-mask', 'preset-modal-mask', 'weather-sheet-mask', 'phase-sheet-mask'];
         return ids.some((id) => {
@@ -9630,8 +9645,8 @@
         triggerHaptic();
         applyStealthUI();
         if (stealthMode) {
-          document.getElementById('taste-space-mask').classList.add('hidden');
-          document.getElementById('taste-atlas-mask').classList.add('hidden');
+          closeOverlaySheet('taste-space-mask');
+          closeOverlaySheet('taste-atlas-mask');
           closeDetailSheet();
           if (ui.focusMod === 'flight') ui.focusMod = 'tiles';
         }
@@ -10538,7 +10553,7 @@
       }
 
       function closeSyncModal() {
-        document.getElementById('sync-preview-mask').classList.add('hidden');
+        closeOverlaySheet('sync-preview-mask');
       }
 
       async function ghTestConnection() {
@@ -13367,9 +13382,7 @@
         const cur = todayKey();
         const dObj = parseDate(ui.date);
         const isTodayDate = ui.date === cur;
-        document.getElementById('btn-cal-toggle').innerHTML = `<span><span class="m-yr">${dObj.getFullYear()}年</span>${dObj.getMonth() + 1}月</span>${ico('chevDown', 'ico-sm')}`;
-        const dateHeadEl = document.getElementById('today-date-head');
-        if (dateHeadEl) dateHeadEl.classList.toggle('has-go-today', !isTodayDate);
+        document.getElementById('btn-cal-toggle').innerHTML = `<span>${dObj.getFullYear()}年${dObj.getMonth() + 1}月</span>${ico('chevDown', 'ico-sm')}`;
         const subEl = document.getElementById('date-sub-text');
         if (subEl) {
           if (dateBadgeMode) {
@@ -15030,8 +15043,8 @@
         openOverlaySheet('taste-space-mask', 'taste-space');
       }
       function closeTasteSpace() {
-        document.getElementById('taste-space-mask').classList.add('hidden');
         ui.tasteEditImg = false;
+        closeOverlaySheet('taste-space-mask');
       }
 
       function renderTasteAtlas() {
@@ -15188,7 +15201,7 @@
         const phaseChev = document.getElementById('chev-phase-bar');
         if (phaseChev) phaseChev.classList.toggle('hidden', isSuggest);
         if (ui.phasePickerOpen) openOverlaySheet('phase-sheet-mask', 'sheet-phase');
-        else document.getElementById('phase-sheet-mask').classList.add('hidden');
+        else closeOverlaySheet('phase-sheet-mask');
 
         if (ui.phasePickerOpen) {
           const pills = document.getElementById('phase-pills');
@@ -15733,7 +15746,7 @@
       let detailSavedScrollY = null;
 
       function closeDetailSheet() {
-        document.getElementById('detail-sheet-mask').classList.add('hidden');
+        closeOverlaySheet('detail-sheet-mask');
         currentDetailBackFn = null;
         if (detailSavedScrollY !== null) {
           const y = detailSavedScrollY;
@@ -18618,7 +18631,7 @@
         // 底部角标
         ctx.fillStyle = C.muted;
         ctx.font = `600 14px ${fontBase}`;
-        const footTxt = `Generated locally by Loody v1.4.9-fix · ${todayKey()}`;
+        const footTxt = `Generated locally by Loody v1.5.0 · ${todayKey()}`;
         ctx.fillText(footTxt, (W - ctx.measureText(footTxt).width) / 2, totalH - 28);
 
         const fname = `loody-brief-${a.start.replace(/-/g, '')}-${a.end.replace(/-/g, '')}.png`;
@@ -18970,7 +18983,7 @@
           toast('这一天还没到');
           return;
         }
-        document.getElementById('search-sheet-mask').classList.add('hidden');
+        closeOverlaySheet('search-sheet-mask');
         if (m.kind === 'jump' && !dayHasData(state.records[m.dk])) {
           switchTab('today');
           selectDate(m.dk, { closeCal: true });
@@ -18993,7 +19006,7 @@
         const fw = ws.length >= 2 ? ws[0] : null;
         const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
         const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasEffectiveLog(state.records[k])).length;
-        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.4.9-fix';
+        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.5.0';
         document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
         document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
         const hubBkSub = document.getElementById('hub-backup-sub');
@@ -19487,7 +19500,7 @@
       function exportJsonBackup() {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.4.9-fix-${todayKey().replace(/-/g, '')}.json`;
+        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.5.0-${todayKey().replace(/-/g, '')}.json`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         toast('已导出 JSON 备份');
       }
@@ -19895,7 +19908,7 @@
         attachSheetDragDismiss('manual-sheet-mask', '.sheet-box', () => document.getElementById('manual-sheet-mask').classList.add('hidden'));
         attachSheetDragDismiss('search-sheet-mask', '.sheet-box', () => document.getElementById('search-sheet-mask').classList.add('hidden'));
         const openQuickSyncSheet = () => {
-          document.getElementById('theme-sheet-mask').classList.add('hidden');
+          closeOverlaySheet('theme-sheet-mask');
           // 铁律 2 智能避重：已在「我的 → 数据备份」子页时不叠弹窗，直接定位云同步区
           if (ui.tab === 'profile' && ui.profSub === 'backup') {
             const target = document.getElementById('gist-action-row') || document.getElementById('sub-backup');
@@ -19909,8 +19922,8 @@
         };
         document.getElementById('btn-top-undo').addEventListener('click', performUndo);
         document.getElementById('btn-top-cloud').addEventListener('click', openQuickSyncSheet);
-        document.getElementById('btn-qsync-close').addEventListener('click', () => document.getElementById('quick-sync-mask').classList.add('hidden'));
-        document.getElementById('quick-sync-mask').addEventListener('click', (e) => { if (e.target.id === 'quick-sync-mask') e.currentTarget.classList.add('hidden'); });
+        document.getElementById('btn-qsync-close').addEventListener('click', () => closeOverlaySheet('quick-sync-mask'));
+        document.getElementById('quick-sync-mask').addEventListener('click', (e) => { if (e.target.id === 'quick-sync-mask') closeOverlaySheet('quick-sync-mask'); });
         document.getElementById('btn-qsync-toggle-cfg').addEventListener('click', () => {
           ui.qsyncCfgOpen = !ui.qsyncCfgOpen;
           renderQuickSyncModal();
@@ -19982,14 +19995,14 @@
         });
         document.getElementById('btn-qsync-export').addEventListener('click', exportJsonBackup);
         document.getElementById('btn-qsync-more').addEventListener('click', () => {
-          document.getElementById('quick-sync-mask').classList.add('hidden');
+          closeOverlaySheet('quick-sync-mask');
           if (ui.tab !== 'profile') switchTab('profile');
           openProfSub('backup');
         });
 
         // 顶栏调色盘：6 套主题就地快切小弹窗（互斥 + 智能避重）
         document.getElementById('btn-top-theme').addEventListener('click', () => {
-          document.getElementById('quick-sync-mask').classList.add('hidden');
+          closeOverlaySheet('quick-sync-mask');
           if (ui.tab === 'profile' && ui.profSub === 'theme') {
             const target = document.getElementById('theme-grid') || document.getElementById('sub-theme');
             if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -19998,8 +20011,8 @@
           renderQuickThemeModal();
           openOverlaySheet('theme-sheet-mask', 'sheet-qtheme');
         });
-        document.getElementById('btn-qtheme-close').addEventListener('click', () => document.getElementById('theme-sheet-mask').classList.add('hidden'));
-        document.getElementById('theme-sheet-mask').addEventListener('click', (e) => { if (e.target.id === 'theme-sheet-mask') e.currentTarget.classList.add('hidden'); });
+        document.getElementById('btn-qtheme-close').addEventListener('click', () => closeOverlaySheet('theme-sheet-mask'));
+        document.getElementById('theme-sheet-mask').addEventListener('click', (e) => { if (e.target.id === 'theme-sheet-mask') closeOverlaySheet('theme-sheet-mask'); });
         document.getElementById('chk-qtheme-dark').addEventListener('change', (e) => {
           saveLocalDark(e.target.checked);
           applyTheme();
@@ -20019,8 +20032,8 @@
         });
 
         // 饮品卡「+ 管理」就地速拍预设管理小弹窗（绝不跳去设置页）
-        document.getElementById('btn-qpreset-close').addEventListener('click', () => document.getElementById('preset-modal-mask').classList.add('hidden'));
-        document.getElementById('preset-modal-mask').addEventListener('click', (e) => { if (e.target.id === 'preset-modal-mask') e.currentTarget.classList.add('hidden'); });
+        document.getElementById('btn-qpreset-close').addEventListener('click', () => closeOverlaySheet('preset-modal-mask'));
+        document.getElementById('preset-modal-mask').addEventListener('click', (e) => { if (e.target.id === 'preset-modal-mask') closeOverlaySheet('preset-modal-mask'); });
         document.getElementById('btn-qp-add').addEventListener('click', () => {
           const name = document.getElementById('qp-name').value.trim();
           if (!name) return toast('请输入饮品名称');
@@ -20059,8 +20072,8 @@
         });
 
         // 微实验收尾复盘弹层事件
-        document.getElementById('btn-exp-close-cancel').addEventListener('click', () => document.getElementById('exp-close-mask').classList.add('hidden'));
-        document.getElementById('exp-close-mask').addEventListener('click', (e) => { if (e.target.id === 'exp-close-mask') e.currentTarget.classList.add('hidden'); });
+        document.getElementById('btn-exp-close-cancel').addEventListener('click', () => closeOverlaySheet('exp-close-mask'));
+        document.getElementById('exp-close-mask').addEventListener('click', (e) => { if (e.target.id === 'exp-close-mask') closeOverlaySheet('exp-close-mask'); });
         document.getElementById('btn-exp-close-save').addEventListener('click', () => {
           const exp = state.experiment;
           if (!exp) return;
@@ -20080,7 +20093,7 @@
             updatedAt: nowTs
           });
           state.experiment = Object.assign({}, exp, { status: 'done', verdict: expCloseVerdict, note, endedAt: nowTs, updatedAt: nowTs });
-          document.getElementById('exp-close-mask').classList.add('hidden');
+          closeOverlaySheet('exp-close-mask');
           const ok = saveState();
           if (ui.tab === 'today') renderToday();
           if (ui.tab === 'review') renderReview();
@@ -20113,7 +20126,37 @@
           if (ui.tab === 'profile' && ui.profSub === 'theme') renderSubTheme();
           toast(localDark ? '已切换至深色模式' : '已切换至浅色模式');
         });
-        window.addEventListener('resize', () => updateDockSlider(true));
+        function syncPwaViewportHeight(kickWebkit = false) {
+          const root = document.documentElement;
+          const isPwa = Boolean((window.navigator && window.navigator.standalone === true) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
+          if (isPwa) root.dataset.pwaStandalone = '1';
+          else delete root.dataset.pwaStandalone;
+          if (isPwa && window.innerWidth < 768) {
+            const ih = window.innerHeight || 0;
+            const ch = root.clientHeight || 0;
+            const sh = (window.screen && window.screen.height) ? window.screen.height : 0;
+            const targetH = Math.max(ih, ch, (sh > ih && (sh - ih) <= 150) ? sh : 0);
+            if (targetH > 400) root.style.setProperty('--app-vh', `${targetH}px`);
+            if (kickWebkit && ui.tab === 'today' && ui.focusMod === 'tiles' && !ui.calOpen && !ui.batteryOpen && sh > ih && (sh - ih) <= 150) {
+              if ((window.scrollY || 0) === 0) {
+                window.scrollTo(0, 1);
+                requestAnimationFrame(() => {
+                  window.scrollTo(0, 0);
+                  updateDockSlider(true);
+                });
+              }
+            }
+          } else {
+            root.style.removeProperty('--app-vh');
+          }
+          updateDockSlider(true);
+        }
+        window.addEventListener('resize', () => syncPwaViewportHeight(false));
+        window.addEventListener('pageshow', () => syncPwaViewportHeight(true));
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', () => syncPwaViewportHeight(false));
+        }
+        window.__loodySyncViewport = syncPwaViewportHeight;
         window.addEventListener('orientationchange', () => setTimeout(() => updateDockSlider(true), 120));
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => updateDockSlider(true));
 
@@ -21035,8 +21078,8 @@
           renderTasteAtlas();
           openOverlaySheet('taste-atlas-mask', 'sheet-taste-atlas');
         });
-        document.getElementById('btn-atlas-close').addEventListener('click', () => document.getElementById('taste-atlas-mask').classList.add('hidden'));
-        document.getElementById('taste-atlas-mask').addEventListener('click', (e) => { if (e.target.id === 'taste-atlas-mask') e.currentTarget.classList.add('hidden'); });
+        document.getElementById('btn-atlas-close').addEventListener('click', () => closeOverlaySheet('taste-atlas-mask'));
+        document.getElementById('taste-atlas-mask').addEventListener('click', (e) => { if (e.target.id === 'taste-atlas-mask') closeOverlaySheet('taste-atlas-mask'); });
         document.querySelectorAll('#atlas-scope-row button').forEach((b) => {
           b.addEventListener('click', () => {
             ui.atlasScope = b.dataset.ascope;
@@ -21199,8 +21242,8 @@
         document.getElementById('btn-brief-img').addEventListener('click', exportBriefCanvasPNG);
         document.getElementById('btn-open-manual').addEventListener('click', openBodyManual);
         document.getElementById('btn-body-open-manual').addEventListener('click', openBodyManual);
-        document.getElementById('btn-manual-close').addEventListener('click', () => document.getElementById('manual-sheet-mask').classList.add('hidden'));
-        document.getElementById('manual-sheet-mask').addEventListener('click', (e) => { if (e.target.id === 'manual-sheet-mask') e.currentTarget.classList.add('hidden'); });
+        document.getElementById('btn-manual-close').addEventListener('click', () => closeOverlaySheet('manual-sheet-mask'));
+        document.getElementById('manual-sheet-mask').addEventListener('click', (e) => { if (e.target.id === 'manual-sheet-mask') closeOverlaySheet('manual-sheet-mask'); });
 
         // 双轴图睡眠/饮液切换 + MA7 平滑开关
         document.querySelectorAll('#chart-metric-row button').forEach((b) => {
@@ -21218,13 +21261,13 @@
 
         // 桌面端 Cmd/Ctrl+K 全局检索盘事件
         document.getElementById('btn-open-cmdk').addEventListener('click', openCmdKSearch);
-        document.getElementById('btn-search-close').addEventListener('click', () => document.getElementById('search-sheet-mask').classList.add('hidden'));
-        document.getElementById('search-sheet-mask').addEventListener('click', (e) => { if (e.target.id === 'search-sheet-mask') e.currentTarget.classList.add('hidden'); });
+        document.getElementById('btn-search-close').addEventListener('click', () => closeOverlaySheet('search-sheet-mask'));
+        document.getElementById('search-sheet-mask').addEventListener('click', (e) => { if (e.target.id === 'search-sheet-mask') closeOverlaySheet('search-sheet-mask'); });
         const cmdkIn = document.getElementById('cmdk-input');
         cmdkIn.addEventListener('input', () => renderCmdKResults(cmdkIn.value));
         cmdkIn.addEventListener('keydown', (e) => {
           const items = document.querySelectorAll('#cmdk-results .search-res-item');
-          if (e.key === 'Escape') { document.getElementById('search-sheet-mask').classList.add('hidden'); return; }
+          if (e.key === 'Escape') { closeOverlaySheet('search-sheet-mask'); return; }
           if (!items.length) return;
           if (e.key === 'ArrowDown') {
             e.preventDefault();
@@ -21317,8 +21360,8 @@
         document.getElementById('btn-arc-paste-run').addEventListener('click', () => {
           applyParsedArchive(document.getElementById('arc-raw-paste-in').value);
         });
-        document.getElementById('btn-brief-close').addEventListener('click', () => document.getElementById('brief-sheet-mask').classList.add('hidden'));
-        document.getElementById('brief-sheet-mask').addEventListener('click', (e) => { if (e.target.id === 'brief-sheet-mask') e.currentTarget.classList.add('hidden'); });
+        document.getElementById('btn-brief-close').addEventListener('click', () => closeOverlaySheet('brief-sheet-mask'));
+        document.getElementById('brief-sheet-mask').addEventListener('click', (e) => { if (e.target.id === 'brief-sheet-mask') closeOverlaySheet('brief-sheet-mask'); });
         document.getElementById('btn-brief-copy').addEventListener('click', async () => {
           const txt = buildBriefPlainText(buildBriefData());
           try {
@@ -21863,11 +21906,13 @@
               if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
             });
             if (tasteOpen) closeTasteSpace();
+            syncSheetDepthState();
             if (ui.focusMod === 'flight' || ui.focusMod === 'overview') {
               ui.focusMod = 'tiles';
               if (ui.tab === 'today') renderToday();
             }
           }
+          if (typeof window.__loodySyncViewport === 'function') window.__loodySyncViewport(false);
           updateNightGlow();
           const nowToday = todayKey();
           if (nowToday !== lastKnownToday) {
@@ -21917,7 +21962,7 @@
         const assetKeys = Object.keys(customAssets || {});
         const assetBytes = assetKeys.reduce((s, k) => s + String(customAssets[k] || '').length, 0);
         const report = {
-          version: 'v1.4.9-fix',
+          version: 'v1.5.0',
           schemaVersion: state.schemaVersion,
           theme: state.settings.theme,
           glassStyle: getGlassStyle(),
@@ -21938,7 +21983,7 @@
           themeTokenAudit: themeReport
         };
         if (console && console.groupCollapsed) {
-          console.groupCollapsed('Loody Doctor v1.4.9-fix');
+          console.groupCollapsed('Loody Doctor v1.5.0');
           console.table(themeReport);
           console.log(report);
           console.groupEnd();
@@ -21994,7 +22039,15 @@
       bindEvents();
       updateSyncIndicators();
       renderToday();
-      requestAnimationFrame(() => updateDockSlider(true));
+      renderCache.sig.today = getTabRenderSig('today');
+      if (typeof window.__loodySyncViewport === 'function') {
+        window.__loodySyncViewport(true);
+        requestAnimationFrame(() => window.__loodySyncViewport(true));
+        setTimeout(() => window.__loodySyncViewport(false), 140);
+        setTimeout(() => window.__loodySyncViewport(false), 380);
+      } else {
+        requestAnimationFrame(() => updateDockSlider(true));
+      }
       hydrateCustomAssetsFromDB();
       if (isSyncConfigured()) {
         ghCheckRemoteUpdate();
