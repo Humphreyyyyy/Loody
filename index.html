@@ -43,7 +43,7 @@
   </script>
   <style>
     /* ==========================================================================
-       Loody v1.4.2 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
+       Loody v1.4.3 Design Tokens — 6 套独立材质世界观 · 6 层完整色域系统
        ========================================================================== */
     :root {
       color-scheme: light;
@@ -298,7 +298,7 @@
       padding-top: env(safe-area-inset-top);
       background: var(--bg);
       border-bottom: 1px solid transparent;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease, opacity 240ms ease;
     }
     /* v1.3.4 已移除浅色模式顶部暗冠遮罩：iOS 会随浅色 theme-color 自动渲染黑色状态栏文字，顶缘彻底纯净无灰带 */
     body.is-scrolled .topbar {
@@ -432,8 +432,8 @@
         opacity: 0.90;
         border-radius: 18px;
       }
-      body.sheet-depth-on .topbar { opacity: 0.86; transition: opacity 240ms ease; }
-      body.sheet-depth-on .dock-wrap { opacity: 0.70; transition: opacity 240ms ease; }
+      body.sheet-depth-on .topbar { opacity: 0.86; }
+      body.sheet-depth-on .dock-wrap { opacity: 0.70; }
     }
     @media (min-width: 768px) {
       .app-main { padding: 14px 22px 112px; }
@@ -486,6 +486,7 @@
       justify-content: center;
       z-index: 60;
       pointer-events: none;
+      transition: opacity 240ms ease;
     }
 
     .floating-dock {
@@ -2785,9 +2786,6 @@
     } }
     .flight-art-card:active { transform: scale(0.978); }
 
-    /* v1.2.7 零开销柔光覆层（已移除高耗能 feTurbulence 噪声，满帧丝滑） */
-    .flight-art-grain { display: none; }
-
     /* 右侧聚光绯暖暗晕（待选态清淡微醺，选中态浓郁泛红） */
     .flight-art-aura {
       position: absolute;
@@ -4113,7 +4111,7 @@
     .tqp-dot.t2, .tqp-dot.t1 { background: var(--bad-ink); }
     .tqp-btn.hovered .tqp-dot { transform: scale(1.25); box-shadow: 0 0 0 2px var(--surface); }
 
-    /* v1.4.1 今日实时机体电量波（Body Battery） */
+    /* v1.4.2-fix 方案 1：极简液态电量槽（Body Battery Liquid Gauge） */
     .battery-strip {
       width: 100%;
       border: 1px solid var(--border);
@@ -4132,21 +4130,63 @@
     }
     @media (hover: hover) and (pointer: fine) { .battery-strip:hover { border-color: var(--accent); } }
     .battery-strip:active { transform: scale(0.99); }
-    .battery-strip-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex-shrink: 0; }
-    .battery-score-pill {
-      font-size: 13px;
+    .battery-strip-left { display: flex; align-items: baseline; gap: 6px; min-width: 0; flex-shrink: 0; }
+    .battery-score-num {
+      font-size: 16px;
       font-weight: 800;
-      letter-spacing: -0.02em;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent-soft-ink);
-      border: 1px solid var(--accent-soft-border);
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--accent);
       white-space: nowrap;
     }
-    .battery-score-pill.good { background: var(--good-bg); border-color: var(--good-border); color: var(--good-ink); }
-    .battery-score-pill.bad { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-ink); }
-    .battery-mini-wave { flex: 1; min-width: 68px; max-width: 180px; height: 22px; overflow: visible; display: block; }
+    .battery-score-num.good { color: var(--good-ink); }
+    .battery-score-num.bad { color: var(--bad-ink); }
+    .battery-short-lbl {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .battery-liquid-track {
+      position: relative;
+      flex: 1;
+      min-width: 72px;
+      height: 11px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--tile-track) 88%, var(--bg));
+      border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+      overflow: hidden;
+      box-shadow: inset 0 1px 2px rgba(8, 28, 42, 0.08);
+    }
+    .battery-liquid-fill {
+      position: relative;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--accent-mid) 72%, var(--accent-soft)) 0%, var(--accent-mid) 52%, var(--accent) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: width 0.48s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+    }
+    .battery-liquid-fill.good {
+      background: linear-gradient(90deg, color-mix(in srgb, var(--good-ink) 52%, var(--good-bg)) 0%, var(--good-ink) 100%);
+    }
+    .battery-liquid-fill.bad {
+      background: linear-gradient(90deg, color-mix(in srgb, var(--bad-ink) 54%, var(--bad-bg)) 0%, var(--bad-ink) 100%);
+    }
+    .battery-liquid-ticks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-evenly;
+      align-items: stretch;
+    }
+    .battery-liquid-ticks i {
+      width: 1px;
+      background: color-mix(in srgb, var(--surface) 45%, transparent);
+      display: block;
+    }
+    .battery-strip.open .fold-chev { transform: rotate(180deg); }
     .battery-detail-card {
       padding: 12px 14px;
       border-radius: 16px;
@@ -4538,19 +4578,22 @@
         </div>
       </div>
 
-      <!-- 1.5 今日实时机体电量波（无睡眠/醒来数据时静默隐藏，绝不硬算） -->
+      <!-- 1.5 今日实时机体液态续航槽（无睡眠/醒来数据时静默隐藏，绝不硬算） -->
       <div id="today-battery-wrap" class="stack hidden" style="gap:8px;">
         <button id="btn-battery-toggle" type="button" class="battery-strip" aria-expanded="false">
           <div class="battery-strip-left">
-            <span id="battery-score-pill" class="battery-score-pill">续航 --%</span>
-            <span id="battery-short-txt" class="meta" style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+            <span id="battery-score-pill" class="battery-score-num">--%</span>
+            <span id="battery-short-txt" class="battery-short-lbl"></span>
           </div>
-          <svg id="battery-mini-wave" class="battery-mini-wave" viewBox="0 0 140 24" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="battery-liquid-track" aria-hidden="true">
+            <div id="battery-liquid-fill" class="battery-liquid-fill"></div>
+            <div class="battery-liquid-ticks"><i></i><i></i><i></i></div>
+          </div>
           <span class="fold-chev" id="chev-battery"></span>
         </button>
         <div id="today-battery-detail" class="battery-detail-card hidden">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <strong style="font-size:13px;">今日精力节律估算（07:00 → 23:00）</strong>
+            <strong id="battery-detail-title" style="font-size:13px;">今日续航节律估算</strong>
             <span id="battery-detail-meta" class="meta" style="font-size:11px;"></span>
           </div>
           <div id="battery-full-chart" style="width:100%;"></div>
@@ -6756,15 +6799,6 @@
         return `<svg class="g-ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${GLYPHS[name]}</svg>`;
       }
 
-      function getSleepDurationMood(hrs) {
-        if (hrs === null || hrs === undefined || Number.isNaN(Number(hrs))) return null;
-        const h = Number(hrs);
-        if (h < 6) return { glyph: 'sleepLow', label: '睡得偏少', cls: 'bad' };
-        if (h < 7) return { glyph: 'sleepMid', label: '略欠一点', cls: '' };
-        if (h <= 9) return { glyph: 'sleepGood', label: '睡得香', cls: 'good' };
-        return { glyph: 'sleepDeep', label: '睡得很足', cls: 'deep' };
-      }
-
       function resolveTagGlyph(label, cat = '') {
         const t = String(label || '');
         if (!t) return '';
@@ -7530,9 +7564,6 @@
       function maxSelectableDateKey() {
         return todayKey();
       }
-      function isTonightCycleDate(dk) {
-        return false;
-      }
       function isDateWritable(dk, opts = null) {
         if (!isValidDateKey(dk)) return false;
         const cur = todayKey();
@@ -7548,10 +7579,6 @@
         const n = Number(raw);
         if (!Number.isFinite(n) || n <= 0) return fallback;
         return Math.min(2000, Math.max(50, Math.round(n)));
-      }
-      function nowHHMM() {
-        const d = new Date();
-        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
       }
       function calcSleepDuration(bedHHMM, wakeHHMM) {
         if (!/^\d{2}:\d{2}$/.test(bedHHMM || '') || !/^\d{2}:\d{2}$/.test(wakeHHMM || '')) return null;
@@ -7833,7 +7860,7 @@
           phaseCatalog: ['高压冲刺', '出差外食', '生病恢复', '控碳减脂', '假期休整'],
           routines: [
             { id: 'rt_work', name: '标准工作日', lunchCat: '米饭/盖浇', dinnerCat: '现炒/家常', exType: '', waterMl: 500, protein: '正常', veg: '正常够吃' },
-            { id: 'rt_gym', name: '撸铁训练日', lunchCat: '米饭/盖浇', dinnerCat: '清淡/轻食', exType: '力量/器械', exDur: '45m', exEff: '练得很爽', waterMl: 500, protein: '很扎实', veg: '正常够吃' },
+            { id: 'rt_gym', name: '撸铁训练日', lunchCat: '米饭/盖浇', dinnerCat: '清淡/轻食', exType: '力量/器械', exDur: '45m', exEff: '累得很爽', waterMl: 500, protein: '很扎实', veg: '正常够吃' },
             { id: 'rt_chill', name: '彻底躺平日', lunchCat: '粉面/汤面', dinnerCat: '现炒/家常', exType: '没动', waterMl: 350, protein: '', veg: '' }
           ],
           tags: {
@@ -7872,7 +7899,6 @@
       }
 
       function totalMl(items) { return (items || []).reduce((s, x) => s + (Number(x.ml) || 0), 0); }
-      function hasCaffeine(items) { return (items || []).some((x) => isCafDrink(x)); }
       const BREAKFAST_QUICK_OPTS = ['包子/油条', '鸡蛋/牛奶', '面包/三明治', '粉面/粥'];
       function durToMin(d) {
         if (!d) return 0;
@@ -8200,6 +8226,12 @@
         if (!Array.isArray(out.settings.savedThemes)) out.settings.savedThemes = [];
         if (!Array.isArray(out.settings.phaseCatalog)) out.settings.phaseCatalog = def.phaseCatalog;
         if (!Array.isArray(out.settings.routines)) out.settings.routines = def.routines.map((x) => Object.assign({}, x));
+        const effFixMap = { '微汗舒服': '微汗正好', '练得很爽': '累得很爽', '力竭拉满': '累得要死' };
+        out.settings.routines = out.settings.routines.filter((x) => x && x.name).map((x) => {
+          const cp = Object.assign({}, x);
+          if (cp.exEff && effFixMap[cp.exEff]) cp.exEff = effFixMap[cp.exEff];
+          return cp;
+        });
         if (!out.settings.modules) out.settings.modules = def.modules;
         if (!out.settings.waterMl) out.settings.waterMl = def.waterMl;
         out.settings.waterMl = {
@@ -9118,7 +9150,6 @@
         }
       }
       let lastLocalSavedAt = 0;
-      let lastSaveStatus = 'noop'; // 'noop' | 'saved' | 'memory'
       let lastLogoPulseAt = 0;
 
       function triggerLogoSaveRipple() {
@@ -9232,12 +9263,10 @@
 
       function saveState(obj = state, stamp = true) {
         if (isDemoSandbox()) {
-          lastSaveStatus = 'noop';
           toast('当前为只读演示沙盒，修改不会写入本机存档', { duration: 2200 });
           return false;
         }
         if (corruptRawSave) {
-          lastSaveStatus = 'memory';
           toast('当前处于坏档保护态，请先导出原始存档或点顶部「安全重置」', { duration: 3200 });
           return false;
         }
@@ -9248,7 +9277,6 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
           unsavedMemoryDirty = false;
           lastLocalSavedAt = nowTs;
-          lastSaveStatus = 'saved';
           updateUnsavedBanner();
           if (stamp) {
             updateSyncIndicators();
@@ -9257,7 +9285,6 @@
           return true;
         } catch (e) {
           unsavedMemoryDirty = true;
-          lastSaveStatus = 'memory';
           updateUnsavedBanner();
           updateSyncIndicators();
           toast('这笔还没存好（已暂留内存），可点上方「重试保存」或导出副本', { duration: 3800 });
@@ -9291,7 +9318,6 @@
       let syncBusy = false;
       let lastAutoCheckAt = 0;
       let remoteHasUpdate = false;
-      let latestRemoteMeta = null;
 
       // v1.3.9-fix：自动清洗复制带入的不可见字符、引号、Bearer/token 前缀与完整 Gist 链接
       function cleanGhToken(raw) {
@@ -9640,7 +9666,6 @@
         }
         try {
           const remote = await ghFetchRemote();
-          latestRemoteMeta = remote;
           if (remote.exists && remote.data) {
             const baseline = Math.max(syncCfg.lastCloudTs || 0, syncCfg.lastSyncedAt || 0);
             const preview = mergeLoodyData(state, remote.data);
@@ -10614,13 +10639,11 @@
 
       function mutateRec(dk, fn, modHint = null, opts = null) {
         if (isDemoSandbox()) {
-          lastSaveStatus = 'noop';
           toast('演示沙盒仅作只读试看，退出后即可正常记录');
           return false;
         }
         syncMidnightClockIfNeeded();
         if (!isDateWritable(dk, opts)) {
-          lastSaveStatus = 'noop';
           toast('这一天还没到');
           return false;
         }
@@ -10688,7 +10711,6 @@
         const doneAtChanged = (rec.doneAt || 0) !== beforeDoneAt;
         // 无真实字段改动（如滑块拖回原值或空逛）严格早退：不标脏、不亮涟漪
         if (!anyModStamped && !doneAtChanged) {
-          lastSaveStatus = 'noop';
           return false;
         }
 
@@ -10868,12 +10890,19 @@
           const tickPct = Math.min(94, Math.round((tSleep / maxScale) * 100));
           const wakeTone = rec.sleep.wake === '精神很好' ? 'good' : (rec.sleep.wake === '很累/没睡醒' ? 'bad' : '');
           const glowBg = hrs !== null ? `radial-gradient(circle, ${hrs >= tSleep ? 'var(--glow-sleep-ok)' : 'var(--glow-sleep-low)'} 0%, transparent 70%)` : 'none';
+          const isToday = ui.date === todayKey();
+          const tonRec = isToday ? state.records[addDays(ui.date, 1)] : null;
+          const tonBed = (tonRec && !tonRec.deleted && tonRec.sleep && tonRec.sleep.bedtime) ? tonRec.sleep.bedtime : '';
+          const headTimeTxt = (rec.sleep.bedtime || rec.sleep.wakeTime)
+            ? (rec.sleep.bedtime && rec.sleep.wakeTime ? `${rec.sleep.bedtime}~${rec.sleep.wakeTime}` : (rec.sleep.bedtime || `醒 ${rec.sleep.wakeTime}`))
+            : (tonBed ? `今夜 ${tonBed}` : '');
+          const tonInFoot = Boolean(tonBed && (rec.sleep.bedtime || rec.sleep.wakeTime));
           return `
             <div class="tile-ambient-glow" style="background:${glowBg};"></div>
             <div class="tile-content">
               <div class="tile-head">
                 <span class="tile-label">睡眠</span>
-                ${(rec.sleep.bedtime || rec.sleep.wakeTime) ? `<span class="tile-chip">${escHtml(rec.sleep.bedtime && rec.sleep.wakeTime ? `${rec.sleep.bedtime}~${rec.sleep.wakeTime}` : (rec.sleep.bedtime || `醒 ${rec.sleep.wakeTime}`))}</span>` : ''}
+                ${headTimeTxt ? `<span class="tile-chip">${escHtml(headTimeTxt)}</span>` : ''}
               </div>
               <div class="tile-mid">
                 <div class="tile-mid-left">
@@ -10892,12 +10921,13 @@
                 <div class="tile-foot-row">
                   <span class="tile-foot-txt">${(() => {
                     const extras = [];
+                    if (tonInFoot) extras.push(`今夜 ${tonBed}`);
                     if (rec.sleep.nap?.dur) extras.push('午睡' + rec.sleep.nap.dur);
                     if (rec.sleep.unplanned?.slot || rec.sleep.unplanned?.dur) extras.push(rec.sleep.unplanned.slot || ('补觉' + rec.sleep.unplanned.dur));
                     const wakePart = rec.sleep.wake ? `<span class="${wakeTone ? 'tile-chip ' + wakeTone : ''}" style="padding:0 5px;">${escHtml(rec.sleep.wake)}</span>` : '';
-                    if (wakePart && extras.length) return `${wakePart} <span style="opacity:0.8;">· ${escHtml(extras[0])}</span>`;
+                    if (wakePart && extras.length) return `${wakePart} <span style="opacity:0.86;">· ${escHtml(extras[0])}</span>`;
                     if (wakePart) return wakePart;
-                    if (extras.length) return escHtml(extras.join(' · '));
+                    if (extras.length) return `<span class="tile-chip" style="padding:0 5px;">${escHtml(extras[0])}</span>${extras[1] ? ` <span style="opacity:0.8;">· ${escHtml(extras[1])}</span>` : ''}`;
                     return '昨夜 → 今晨';
                   })()}</span>
                   ${(() => {
@@ -11290,8 +11320,16 @@
             ], { duration: 255, delay: 24 });
           }
 
+          const ovBarEl = nextMode === 'overview' ? document.getElementById('overview-mode-bar') : null;
+          if (ovBarEl && !ovBarEl.classList.contains('hidden')) {
+            runMotion(ovBarEl, [
+              { opacity: 0, transform: 'translate3d(0, -6px, 0)' },
+              { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+            ], { duration: 220 });
+          }
+
           const targetEl = nextMode === 'overview'
-            ? document.getElementById('bento-wrap')
+            ? document.getElementById(ui.overviewMode === 'timeline' ? 'today-timeline-wrap' : 'bento-wrap')
             : document.getElementById(`card-${nextMode}`);
 
           if (targetEl) {
@@ -11381,8 +11419,15 @@
         // 4. 单卡互切（上一项 / 下一项 / 顶栏胶囊直切）：带空间景深的方向滑入
         if (switchingCard) {
           centerActiveQuickPill();
+          const ovBarEl = nextMode === 'overview' ? document.getElementById('overview-mode-bar') : null;
+          if (ovBarEl && !ovBarEl.classList.contains('hidden')) {
+            runMotion(ovBarEl, [
+              { opacity: 0, transform: 'translate3d(0, -6px, 0)' },
+              { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+            ], { duration: 220 });
+          }
           const targetEl = nextMode === 'overview'
-            ? document.getElementById('bento-wrap')
+            ? document.getElementById(ui.overviewMode === 'timeline' ? 'today-timeline-wrap' : 'bento-wrap')
             : document.getElementById(`card-${nextMode}`);
           if (targetEl) {
             const dx = resolvedDir ? resolvedDir * 28 : 0;
@@ -11606,14 +11651,15 @@
               label: shortLabels[idx] || t.label,
               active: rec.status.tier === t.label,
               run: () => {
-                const nowStr = new Date().toTimeString().slice(0, 5);
+                const nowTs = Date.now();
+                const nowStr = fmtHM(nowTs);
                 const saved = mutateRec(ui.date, (r) => {
                   r.status.tier = t.label;
                   if (ui.date === todayKey()) {
                     if (!Array.isArray(r.status.timeline)) r.status.timeline = [];
                     const last = r.status.timeline[r.status.timeline.length - 1];
                     if (!last || last.tier !== t.label) {
-                      r.status.timeline.push({ time: nowStr, tier: t.label, val: t.val });
+                      r.status.timeline.push({ at: nowTs, time: nowStr, tier: t.label, val: t.val });
                       if (r.status.timeline.length > 6) r.status.timeline = r.status.timeline.slice(-6);
                     }
                   }
@@ -11625,33 +11671,42 @@
             });
           });
         } else if (modKey === 'sleep') {
-          const targetH = getTargetSleep();
-          actions.push({
-            label: '昨晚睡够',
-            sub: `${targetH.toFixed(1)}h`,
-            run: () => {
-              const saved = mutateRec(ui.date, (r) => { r.sleep.hours = targetH; }, 'sleep', { undoLabel: `睡眠 ${targetH.toFixed(1)}h` });
-              triggerHaptic();
-              renderToday({ skipDateBar: true });
-              if (saved) toast(`已记昨晚睡眠 ${targetH.toFixed(1)}h`);
-            }
-          });
-          actions.push({
-            label: '刚醒一般',
-            sub: '体感',
-            run: () => {
-              const saved = mutateRec(ui.date, (r) => { r.sleep.wake = '一般'; }, 'sleep', { undoLabel: '醒来感受：一般' });
-              triggerHaptic();
-              renderToday({ skipDateBar: true });
-              if (saved) toast('已记醒来感受：一般');
-            }
-          });
-          if (isToday) {
-            const curHm = `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`;
-            const tonDk = addDays(todayKey(), 1);
+          // v1.4.2-fix 睡眠长按极简时间戳状态机：严格空白锁 + 跨零点自动归属，彻底防错写
+          if (!isToday) {
+            triggerHaptic();
+            toast('历史日期请轻点睡眠卡片补录');
+            return false;
+          }
+          const nowObj = new Date();
+          const curHr = nowObj.getHours();
+          const curHm = `${String(curHr).padStart(2, '0')}:${String(nowObj.getMinutes()).padStart(2, '0')}`;
+          const tonDk = addDays(todayKey(), 1);
+          const tonRec = state.records[tonDk];
+          const todayBedEmpty = !(rec.sleep && rec.sleep.bedtime);
+          const todayWakeEmpty = !(rec.sleep && rec.sleep.wakeTime);
+          const tonBedEmpty = !(tonRec && !tonRec.deleted && tonRec.sleep && tonRec.sleep.bedtime);
+
+          // 1. 「准备睡了」：仅在深夜熬夜 (00:00~05:59 且今日入睡为空) 或晚间 (20:00~23:59 且明早入睡为空) 出现
+          if (curHr < 6 && todayBedEmpty) {
             actions.push({
               label: '准备睡了',
-              sub: curHm,
+              sub: `记今日 ${curHm}`,
+              run: () => {
+                let autoCalc = null;
+                const saved = mutateRec(ui.date, (r) => {
+                  r.sleep.bedtime = curHm;
+                  const calc = calcSleepDuration(r.sleep.bedtime, r.sleep.wakeTime);
+                  if (calc) { r.sleep.hours = calc.hours; autoCalc = calc; }
+                }, 'sleep', { undoLabel: `入睡 ${curHm}` });
+                triggerHaptic();
+                renderToday({ skipDateBar: true });
+                if (saved) toast(autoCalc ? `已记入睡 ${curHm} · 自动算得 ${autoCalc.hours.toFixed(1)}h` : `已记入睡时间 ${curHm}`);
+              }
+            });
+          } else if (curHr >= 20 && tonBedEmpty) {
+            actions.push({
+              label: '准备睡了',
+              sub: `连明早 ${curHm}`,
               run: () => {
                 const saved = mutateRec(tonDk, (r) => { r.sleep.bedtime = curHm; }, 'sleep', { allowTonight: true, undoLabel: `今晚入睡 ${curHm}` });
                 triggerHaptic();
@@ -11659,6 +11714,42 @@
                 if (saved) toast(`已记今晚入睡 ${curHm}（连到明早）`);
               }
             });
+          }
+
+          // 2. 「刚醒来」：仅当今日醒来时刻为空，且处于非晚间睡前窗口 (00:00~19:59) 时出现；自动闭环算时长
+          if (todayWakeEmpty && curHr < 20) {
+            actions.push({
+              label: '刚醒来',
+              sub: curHm,
+              run: () => {
+                let autoCalc = null;
+                const saved = mutateRec(ui.date, (r) => {
+                  r.sleep.wakeTime = curHm;
+                  const calc = calcSleepDuration(r.sleep.bedtime, r.sleep.wakeTime);
+                  if (calc) {
+                    r.sleep.hours = calc.hours;
+                    autoCalc = calc;
+                  } else if (r.sleep.bedtime && !/^\d{2}:\d{2}$/.test(r.sleep.bedtime)) {
+                    const midMap = {
+                      '22点前': '21:30', '22~23点': '22:30', '23~0点': '23:30',
+                      '0~1点': '00:30', '1~2点': '01:30', '2~3点': '02:30', '3~4点': '03:30', '4点后': '04:30'
+                    };
+                    const midBed = midMap[r.sleep.bedtime];
+                    const est = midBed ? calcSleepDuration(midBed, curHm) : null;
+                    if (est) { r.sleep.hours = est.hours; autoCalc = est; }
+                  }
+                }, 'sleep', { undoLabel: `醒来 ${curHm}` });
+                triggerHaptic();
+                renderToday({ skipDateBar: true });
+                if (saved) toast(autoCalc ? `已记醒来 ${curHm} · 自动算得 ${autoCalc.hours.toFixed(1)}h` : `已记醒来时间 ${curHm}`);
+              }
+            });
+          }
+
+          if (!actions.length) {
+            triggerHaptic();
+            toast('今日睡眠时刻已记，轻点卡片微调');
+            return false;
           }
         } else {
           return false;
@@ -11715,6 +11806,28 @@
         return m ? Number(m[1]) : 0;
       }
 
+      function resolveWakeAnchorHour(rec) {
+        const s = rec?.sleep || {};
+        if (/^\d{2}:\d{2}$/.test(s.wakeTime || '')) {
+          const [hh, mm] = s.wakeTime.split(':').map(Number);
+          return Math.max(4, Math.min(15, hh + mm / 60));
+        }
+        const hrs = (s.hours !== null && s.hours !== undefined) ? Number(s.hours) : null;
+        if (hrs !== null && s.bedtime) {
+          const band = resolveSleepBandEntry(rec.date || todayKey(), rec);
+          if (band && Number.isFinite(band.wakeOff)) {
+            const wakeMin = ((Math.round(band.wakeOff) + 1080) % 1440 + 1440) % 1440;
+            return Math.max(4, Math.min(15, wakeMin / 60));
+          }
+        }
+        return 8.5; // 未记精确醒来时刻时，按 08:30 开机默认锚点
+      }
+
+      function fmtClockHour(hFloat) {
+        const norm = ((Math.round(hFloat * 60) % 1440) + 1440) % 1440;
+        return `${String(Math.floor(norm / 60)).padStart(2, '0')}:${String(norm % 60).padStart(2, '0')}`;
+      }
+
       function computeBodyBattery(dk, rec) {
         if (!rec || !rec.sleep) return null;
         const hrs = rec.sleep.hours !== null && rec.sleep.hours !== undefined ? Number(rec.sleep.hours) : null;
@@ -11752,14 +11865,26 @@
         const ex = rec.exercise || {};
         const hasEx = (ex.types || []).some((t) => t !== '没动');
         if (hasEx) {
-          const effCostMap = { '没啥感觉': -3, '微汗舒服': -6, '练得很爽': -10, '力竭拉满': -15 };
+          const effCostMap = { '没啥感觉': -3, '微汗正好': -6, '累得很爽': -10, '累得要死': -15 };
           let eCost = effCostMap[ex.effort] !== undefined ? effCostMap[ex.effort] : -7;
           adj += eCost;
           factors.push({ label: `运动负荷${ex.effort ? '·' + ex.effort : ''}`, delta: eCost, tone: 'neg' });
         }
 
+        // 若当日已手动记录主观状态，纳入校准（不和本人真实体感唱反调）
+        const stTier = rec.status?.tier || '';
+        const stCalMap = { '满血巅峰': 8, '状态在线': 4, '有点虚': -9, '彻底崩了': -16 };
+        if (stCalMap[stTier] !== undefined) {
+          const stDelta = stCalMap[stTier];
+          adj += stDelta;
+          factors.push({ label: `体感校准·${stTier}`, delta: stDelta, tone: stDelta > 0 ? 'pos' : 'neg' });
+        }
+
         const isToday = dk === todayKey();
-        const nowH = isToday ? (new Date().getHours() + new Date().getMinutes() / 60) : 15;
+        const wakeH = resolveWakeAnchorHour(rec);
+        const rawNowH = new Date().getHours() + new Date().getMinutes() / 60;
+        // 若过了午夜 00:00~03:59 且当天还未重新醒来，视为清醒日延续（24+h）
+        const nowH = isToday ? (rawNowH < wakeH - 2 ? rawNowH + 24 : rawNowH) : (wakeH + 7);
         const cafItems = (rec.drinks?.items || []).filter((it) => isCafDrink(it) && !it.timePending && it.timeSlot);
         const slotHr = { '14点前': 11.5, '14~18点': 16.0, '18点后': 19.5 };
         let cafBoostNow = 0;
@@ -11786,9 +11911,9 @@
           if (flItems.length) {
             const feels = flItems.map((x) => x.entry.feeling).filter(Boolean);
             let flDelta = 0;
-            if (feels.includes('有点掏空/虚')) flDelta = -10;
-            else if (feels.includes('略累正常')) flDelta = -4;
-            else if (feels.includes('极致解压') || feels.includes('很爽松弛')) flDelta = 3;
+            if (feels.includes('有点掏空/虚') || feels.includes('略感空虚')) flDelta = -10;
+            else if (feels.includes('体力消耗大') || feels.includes('略累正常')) flDelta = -6;
+            else if (feels.includes('极致解压') || feels.includes('很爽松弛') || feels.includes('满足助眠')) flDelta = 3;
             if (flDelta !== 0) {
               adj += flDelta;
               factors.push({ label: flDelta > 0 ? '释放解压' : '释放消耗', delta: flDelta, tone: flDelta > 0 ? 'pos' : 'neg' });
@@ -11796,43 +11921,58 @@
           }
         }
 
-        const anchorBase = Math.max(22, Math.min(96, base + adj - cafDelta));
+        // 以「醒来时刻 wakeH」为 0h 锚点，向后生成 16 小时个人生物钟节律曲线
+        const anchorBase = Math.max(22, Math.min(95, base + adj - cafDelta));
         const curve = [];
-        for (let h = 7; h <= 23; h++) {
+        for (let step = 0; step <= 16; step++) {
+          const h = wakeH + step;
+          // 醒后 0~3h 爬升开机峰值，3~7h 进入自然午后回落，7~10h 二次回暖，11~16h 夜间自然下行准备入睡
           let circ = 0;
-          if (h <= 11) circ = (h - 7) * 1.4;
-          else if (h <= 15) circ = 5.6 - (h - 11) * 3.1;
-          else if (h <= 18) circ = -6.8 + (h - 15) * 2.1;
-          else circ = -0.5 - (h - 18) * 3.4;
+          if (step <= 3) circ = step * 1.8;
+          else if (step <= 7) circ = 5.4 - (step - 3) * 3.0;
+          else if (step <= 10) circ = -6.6 + (step - 7) * 2.0;
+          else circ = -0.6 - (step - 10) * 3.1;
+
           let cAtH = 0;
           cafEvents.forEach((ce) => {
             if (h >= ce.hr) cAtH += ce.w * 6.5 * Math.pow(0.5, (h - ce.hr) / 5.5);
           });
-          if (napMin > 0 && h >= 14 && h <= 17) circ += 3.5;
+          if (napMin > 0 && step >= 6 && step <= 9) circ += 3.5;
           const val = Math.max(15, Math.min(98, Math.round(anchorBase + circ + Math.min(9, cAtH))));
-          curve.push({ h, val });
+          curve.push({ step, h, val });
         }
 
-        const curIdx = Math.max(0, Math.min(curve.length - 1, Math.round(nowH) - 7));
+        const elapsed = isToday ? (nowH - wakeH) : 7;
+        const curIdx = Math.max(0, Math.min(curve.length - 1, Math.round(elapsed)));
         const score = isToday ? curve[curIdx].val : Math.max(18, Math.min(98, base + adj));
         const tone = score >= 72 ? 'good' : (score < 50 ? 'bad' : '');
+        const dipStart = fmtClockHour(wakeH + 6);
+        const dipEnd = fmtClockHour(wakeH + 7.5);
+        const startLbl = fmtClockHour(wakeH);
+        const endLbl = fmtClockHour(wakeH + 16);
+        const endPrefix = (wakeH + 16) >= 24 ? '次日 ' : '';
 
         let forecast = '';
         if (isToday) {
           if (hasLateCaf) {
-            forecast = `当前续航约 ${score}% · 今日已有 18:00 后提神饮品，夜间入睡可能推迟，睡前少刷屏。`;
-          } else if (nowH < 14) {
-            forecast = `当前续航约 ${score}% · 预计 14:30~15:30 进入自然午后低谷${napMin > 0 ? '（午睡已补血）' : '，可小憩 15~20m 或轻度走动'}。`;
-          } else if (nowH < 18) {
-            forecast = `当前续航约 ${score}% · ${score >= 65 ? '下午余量尚足，适合推进核心事务或适度运动' : '电量偏低，18:00 后不宜再靠提神饮品硬撑'}。`;
+            forecast = `当前估算余量约 ${score}% · 今日已有 18:00 后提神饮品，夜间入睡可能推迟，睡前少刷屏。`;
+          } else if (elapsed < 6) {
+            forecast = `当前估算余量约 ${score}% · 按你 ${startLbl} 醒来推算，预计 ${dipStart}~${dipEnd} 进入自然午后低谷${napMin > 0 ? '（午睡已补血）' : '，可小憩 15~20m'}。`;
+          } else if (elapsed < 11) {
+            forecast = `当前估算余量约 ${score}% · ${score >= 65 ? '下午余量尚足，适合推进核心事务或适度运动' : '电量偏低，18:00 后不宜再靠提神饮品硬撑'}。`;
           } else {
-            forecast = `当前续航约 ${score}% · 已进入晚间回落段，${score < 52 ? '建议今晚早点收尾回血' : '按平时节奏放松准备入睡即可'}。`;
+            forecast = `当前估算余量约 ${score}% · 已醒来约 ${Math.min(16, Math.round(elapsed))} 小时进入收尾段，${score < 52 ? '建议今晚早点收工回血' : '按平时节奏放松准备入睡即可'}。`;
           }
         } else {
-          forecast = `当日估算续航峰值约 ${Math.max(...curve.map((p) => p.val))}%，低谷约 ${Math.min(...curve.map((p) => p.val))}%（基于当日睡眠、午睡与负荷推算）。`;
+          forecast = `当日估算续航峰值约 ${Math.max(...curve.map((p) => p.val))}%，低谷约 ${Math.min(...curve.map((p) => p.val))}%（按醒来 ${startLbl} 起 16h 推算）。`;
         }
 
-        return { score, tone, curve, factors, forecast, nowH: isToday ? nowH : null };
+        return {
+          score, tone, curve, factors, forecast,
+          wakeH, nowH: isToday ? nowH : null,
+          curIdx,
+          windowLabel: `${startLbl} → ${endPrefix}${endLbl}`
+        };
       }
 
       function renderTodayBattery(rec) {
@@ -11848,30 +11988,18 @@
 
         const pill = document.getElementById('battery-score-pill');
         if (pill) {
-          pill.textContent = `续航 ${bat.score}%`;
-          pill.className = 'battery-score-pill' + (bat.tone ? ' ' + bat.tone : '');
+          pill.textContent = `${bat.score}%`;
+          pill.className = 'battery-score-num' + (bat.tone ? ' ' + bat.tone : '');
         }
         const shortTxt = document.getElementById('battery-short-txt');
         if (shortTxt) {
-          const label = bat.score >= 75 ? '精力充沛' : (bat.score >= 55 ? '节律平稳' : '偏低宜省电');
+          const label = bat.score >= 72 ? '余量充足' : (bat.score >= 52 ? '节律平稳' : '偏低省电');
           shortTxt.textContent = label;
         }
-
-        const miniSvg = document.getElementById('battery-mini-wave');
-        if (miniSvg) {
-          const pts = bat.curve.map((p, idx) => {
-            const x = (idx / (bat.curve.length - 1)) * 136 + 2;
-            const y = 21 - ((p.val - 15) / 85) * 18;
-            return `${x.toFixed(1)},${y.toFixed(1)}`;
-          });
-          const curPtIdx = bat.nowH !== null ? Math.max(0, Math.min(bat.curve.length - 1, Math.round(bat.nowH) - 7)) : Math.floor(bat.curve.length / 2);
-          const cx = (curPtIdx / (bat.curve.length - 1)) * 136 + 2;
-          const cy = 21 - ((bat.curve[curPtIdx].val - 15) / 85) * 18;
-          const strokeCol = bat.tone === 'good' ? 'var(--good-ink)' : (bat.tone === 'bad' ? 'var(--bad-ink)' : 'var(--accent-mid)');
-          miniSvg.innerHTML = `
-            <polyline fill="none" stroke="${strokeCol}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.82" points="${pts.join(' ')}" />
-            <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.2" fill="${strokeCol}" stroke="var(--surface)" stroke-width="1.4" />
-          `;
+        const fillEl = document.getElementById('battery-liquid-fill');
+        if (fillEl) {
+          fillEl.style.width = `${Math.max(8, Math.min(100, bat.score))}%`;
+          fillEl.className = 'battery-liquid-fill' + (bat.tone ? ' ' + bat.tone : '');
         }
 
         const btn = document.getElementById('btn-battery-toggle');
@@ -11883,11 +12011,13 @@
         if (detail) {
           detail.classList.toggle('hidden', !ui.batteryOpen);
           if (ui.batteryOpen) {
+            const titleEl = document.getElementById('battery-detail-title');
+            if (titleEl) titleEl.textContent = `今日续航节律估算（${bat.windowLabel}）`;
             const metaEl = document.getElementById('battery-detail-meta');
-            if (metaEl) metaEl.textContent = bat.nowH !== null ? `当前约 ${String(Math.floor(bat.nowH)).padStart(2, '0')}:${String(Math.floor((bat.nowH % 1) * 60)).padStart(2, '0')}` : ui.date.slice(5);
+            if (metaEl) metaEl.textContent = bat.nowH !== null ? `当前 ${fmtClockHour(bat.nowH)}` : ui.date.slice(5);
             const fullBox = document.getElementById('battery-full-chart');
             if (fullBox) {
-              const W = 320, H = 76, pL = 12, pR = 12, pT = 10, pB = 18;
+              const W = 320, H = 76, pL = 14, pR = 14, pT = 10, pB = 18;
               const cw = W - pL - pR, ch = H - pT - pB;
               const coords = bat.curve.map((p, idx) => ({
                 x: pL + (idx / (bat.curve.length - 1)) * cw,
@@ -11900,13 +12030,12 @@
               const strokeCol = bat.tone === 'good' ? 'var(--good-ink)' : (bat.tone === 'bad' ? 'var(--bad-ink)' : 'var(--accent)');
               let nowDot = '';
               if (bat.nowH !== null) {
-                const idx = Math.max(0, Math.min(coords.length - 1, Math.round(bat.nowH) - 7));
-                const c = coords[idx];
+                const c = coords[bat.curIdx];
                 nowDot = `<line x1="${c.x.toFixed(1)}" y1="${pT}" x2="${c.x.toFixed(1)}" y2="${pT + ch}" stroke="${strokeCol}" stroke-dasharray="2 2" opacity="0.45"/><circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="${strokeCol}" stroke="var(--surface)" stroke-width="1.6"/>`;
               }
-              const ticks = [7, 11, 15, 19, 23].map((hr) => {
-                const x = pL + ((hr - 7) / 16) * cw;
-                return `<text x="${x.toFixed(1)}" y="${H - 3}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${String(hr).padStart(2, '0')}:00</text>`;
+              const ticks = [0, 4, 8, 12, 16].map((st) => {
+                const x = pL + (st / 16) * cw;
+                return `<text x="${x.toFixed(1)}" y="${H - 3}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${fmtClockHour(bat.wakeH + st)}</text>`;
               }).join('');
               fullBox.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="76" style="display:block;overflow:visible;" aria-hidden="true">
                 <line x1="${pL}" y1="${(pT + ch * 0.5).toFixed(1)}" x2="${W - pR}" y2="${(pT + ch * 0.5).toFixed(1)}" stroke="var(--border)" stroke-dasharray="3 3"/>
@@ -12096,24 +12225,26 @@
         const tlList = Array.isArray(st.timeline) ? st.timeline : [];
         if (tlList.length > 0) {
           tlList.forEach((pt, idx) => {
-            const m = String(pt.time || '').match(/^(\d{2}):(\d{2})$/);
+            const ptTime = /^\d{2}:\d{2}$/.test(pt.time || '') ? pt.time : fmtHM(pt.at);
+            const m = String(ptTime || '').match(/^(\d{2}):(\d{2})$/);
             const sMin = m ? (Number(m[1]) * 60 + Number(m[2])) : (1200 + idx * 20);
+            const ptVal = Number.isFinite(Number(pt.val)) ? Number(pt.val) : valOf(STATUS_TIERS, pt.tier);
             const isLast = idx === tlList.length - 1;
             const tags = isLast ? [...(st.goodTags || []), ...(st.badTags || [])] : [];
             const subParts = [];
             if (tags.length) subParts.push(tags.join('、'));
-            if (isLast && st.note) subParts.push(st.note);
+            if (isLast && !stealthMode && st.note) subParts.push(st.note);
             nodes.push({
               sortMin: sMin,
-              badge: m ? pt.time : '状态',
+              badge: m ? ptTime : '状态',
               exact: Boolean(m),
               modKey: 'status',
               title: `状态 · ${pt.tier}`,
               sub: subParts.join(' · ') || '体感节点记录',
-              tone: pt.val >= 4 ? 'is-good' : (pt.val <= 2 ? 'is-bad' : '')
+              tone: ptVal !== null ? (ptVal >= 4 ? 'is-good' : (ptVal <= 2 ? 'is-bad' : '')) : ''
             });
           });
-        } else if (st.tier || (st.goodTags || []).length || (st.badTags || []).length || st.note) {
+        } else if (st.tier || (st.goodTags || []).length || (st.badTags || []).length || (!stealthMode && st.note)) {
           const tObj = STATUS_TIERS.find((x) => x.label === st.tier);
           const tags = [...(st.goodTags || []), ...(st.badTags || [])];
           nodes.push({
@@ -12122,14 +12253,13 @@
             exact: false,
             modKey: 'status',
             title: st.tier ? `综合状态 · ${st.tier}` : '体感体征记录',
-            sub: [...tags, st.note].filter(Boolean).join(' · ') || '点击可补充正负体征',
+            sub: [...tags, !stealthMode ? st.note : ''].filter(Boolean).join(' · ') || '点击可补充正负体征',
             tone: tObj ? (tObj.val >= 4 ? 'is-good' : (tObj.val <= 2 ? 'is-bad' : '')) : ''
           });
         }
 
         if (!stealthMode) {
           const flSlotMin = { '晨起': 510, '白天': 870, '傍晚': 1110, '睡前': 1365 };
-          const modeMap = { solo: '独处释放', mutual: '双人缠绵', dominant: '强势主导', serviced: '被宠享受' };
           getFlightViewItems(dk).forEach((wrap) => {
             const e = wrap.entry;
             const tsInfo = formatHmFromTs(e.createdAt, dk);
@@ -12140,7 +12270,7 @@
               badge: tsInfo ? tsInfo.hm : (e.slot || '释放'),
               exact: Boolean(tsInfo),
               modKey: 'flight',
-              title: getEntryModes(e).map((mk) => modeMap[mk] || '释放').join(' + ') || '释放记录',
+              title: formatEntryModesLabel(e, ' + ') || '释放记录',
               sub: sub || '私密节律',
               tone: 'is-flight'
             });
@@ -12391,7 +12521,7 @@
               phTag = ` · ${ph.name}第${dayNo}天`;
             }
             subEl.textContent = `${Number(ui.date.slice(5, 7))}月${Number(ui.date.slice(8))}日 ${wkStr(ui.date)}${suffix}${phTag}`;
-            subEl.classList.toggle('rhythm-on', isTonightCycleDate(ui.date));
+            subEl.classList.remove('rhythm-on');
           }
         }
         document.getElementById('btn-go-today').classList.toggle('hidden', ui.date === cur);
@@ -12406,12 +12536,11 @@
         for (let i = 0; i < 7; i++) {
           const dk = addDays(start7, i);
           const inEp = getPhasesForDate(dk).length > 0;
-          const isTon = isTonightCycleDate(dk);
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.dataset.dk = dk;
-          btn.className = 'day-cell' + (dayHasData(state.records[dk]) ? ' recorded' : '') + (dk === cur ? ' today' : '') + (isTon ? ' is-tonight' : '') + (dk === ui.date ? ' selected' : '');
-          btn.innerHTML = `<span class="wk">${isTon ? '今夜' : wkStr(dk).slice(1)}</span><span class="dn">${Number(dk.slice(8))}</span><span class="day-dot"></span>${inEp ? '<span class="ep-line"></span>' : ''}`;
+          btn.className = 'day-cell' + (dayHasData(state.records[dk]) ? ' recorded' : '') + (dk === cur ? ' today' : '') + (dk === ui.date ? ' selected' : '');
+          btn.innerHTML = `<span class="wk">${wkStr(dk).slice(1)}</span><span class="dn">${Number(dk.slice(8))}</span><span class="day-dot"></span>${inEp ? '<span class="ep-line"></span>' : ''}`;
           btn.addEventListener('click', () => selectDate(dk));
           strip.appendChild(btn);
         }
@@ -13472,10 +13601,11 @@
             swBar.querySelector('#btn-st-swing-skip').addEventListener('click', () => { ui.statusSwingPrompt = null; renderStatus(getRec(ui.date)); });
             swBar.querySelector('#btn-st-swing-keep').addEventListener('click', () => {
               const nowTs = Date.now();
+              const mkPt = (tierLbl, ts) => ({ at: ts, time: fmtHM(ts), tier: tierLbl, val: valOf(STATUS_TIERS, tierLbl) });
               mutateRec(ui.date, (r) => {
-                const tl = Array.isArray(r.status.timeline) && r.status.timeline.length ? [...r.status.timeline] : [{ tier: prm.from, at: nowTs - 60000 }];
-                tl.push({ tier: prm.to, at: nowTs });
-                r.status.timeline = tl.slice(-4);
+                const tl = Array.isArray(r.status.timeline) && r.status.timeline.length ? [...r.status.timeline] : [mkPt(prm.from, nowTs - 60000)];
+                tl.push(mkPt(prm.to, nowTs));
+                r.status.timeline = tl.slice(-6);
               }, 'status');
               ui.statusSwingPrompt = null;
               refreshAfterCardEdit('status');
@@ -13488,7 +13618,7 @@
           const tl = Array.isArray(st.timeline) ? st.timeline : [];
           tlBar.classList.toggle('hidden', tl.length < 2);
           if (tl.length >= 2) {
-            tlBar.textContent = `今日波动：${tl.map((x) => `${x.tier}(${fmtHM(x.at)})`).join(' → ')}（复盘取最终值）`;
+            tlBar.textContent = `今日波动：${tl.map((x) => `${x.tier}(${x.time || fmtHM(x.at) || '--:--'})`).join(' → ')}（复盘取最终值）`;
           }
         }
 
@@ -14271,7 +14401,7 @@
         const recs = all.filter((dk) => dayHasEffectiveLog(state.records[dk])).map((dk) => ({ dk, rec: state.records[dk] }));
         let sSum = 0, sN = 0, wSum = 0, wN = 0, vSum = 0, vN = 0, vPass = 0, pSum = 0, pN = 0;
         let scSum = 0, scN = 0, stLoggedN = 0, mlSum = 0, drN = 0, exDays = 0, exRestDays = 0, exMins = 0, exHas90Plus = false, exMissingDurN = 0;
-        let soloN = 0, mutualN = 0, dominantN = 0, servicedN = 0, napDays = 0, unpDays = 0;
+        let soloN = 0, mutualN = 0, dominantN = 0, servicedN = 0, flightEntryCount = 0, napDays = 0, unpDays = 0;
         const lows = [], highs = [];
 
         recs.forEach(({ dk, rec }) => {
@@ -14300,7 +14430,10 @@
           if (rec.sleep.nap && rec.sleep.nap.dur) napDays++;
           if (rec.sleep.unplanned && (rec.sleep.unplanned.slot || rec.sleep.unplanned.dur)) unpDays++;
           getFlightEntries(rec).forEach((en) => {
-            getEntryModes(en).forEach((fm) => {
+            const ms = getEntryModes(en);
+            if (!ms.length) return;
+            flightEntryCount += 1;
+            ms.forEach((fm) => {
               if (fm === 'solo') soloN += 1;
               else if (fm === 'mutual') mutualN += 1;
               else if (fm === 'dominant') dominantN += 1;
@@ -14322,7 +14455,7 @@
           mlAvg: drN ? Math.round(mlSum / drN) : null,
           drN,
           exDays, exRestDays, exMins, exHas90Plus, exMissingDurN,
-          soloN, mutualN, dominantN, servicedN, duoN: mutualN + dominantN + servicedN, napDays, unpDays, lows, highs
+          soloN, mutualN, dominantN, servicedN, flightEntryCount, duoN: mutualN + dominantN + servicedN, napDays, unpDays, lows, highs
         };
       }
 
@@ -14701,13 +14834,11 @@
       // =========================================================================
       // 8.5 就地抽屉引擎：习惯对照 / 症状反查 / 阶段明细穿透 & 单日快照 + 微实验收尾复盘卡
       // =========================================================================
-      let currentDetailAttr = null;
       let currentDetailBackFn = null;
       let detailSavedScrollY = null;
 
       function closeDetailSheet() {
         document.getElementById('detail-sheet-mask').classList.add('hidden');
-        currentDetailAttr = null;
         currentDetailBackFn = null;
         if (detailSavedScrollY !== null) {
           const y = detailSavedScrollY;
@@ -14717,7 +14848,6 @@
       }
 
       function openSymptomDetailSheet(symItem) {
-        currentDetailAttr = null;
         currentDetailBackFn = () => openSymptomDetailSheet(symItem);
         document.getElementById('btn-detail-back').classList.add('hidden');
         document.getElementById('btn-detail-edit-day').classList.add('hidden');
@@ -14752,7 +14882,6 @@
       }
 
       function openPhaseDetailSheet(phaseItem) {
-        currentDetailAttr = null;
         currentDetailBackFn = () => openPhaseDetailSheet(phaseItem);
         document.getElementById('btn-detail-back').classList.add('hidden');
         document.getElementById('btn-detail-edit-day').classList.add('hidden');
@@ -14786,7 +14915,6 @@
       }
 
       function openAttrDetailSheet(attrItem) {
-        currentDetailAttr = attrItem;
         currentDetailBackFn = () => openAttrDetailSheet(attrItem);
         document.getElementById('btn-detail-back').classList.add('hidden');
         document.getElementById('btn-detail-edit-day').classList.add('hidden');
@@ -14830,7 +14958,7 @@
 
       function openDayDetailSheet(dk, fromList = false) {
         if (!fromList) detailSavedScrollY = window.scrollY || 0;
-        if (!fromList) { currentDetailAttr = null; currentDetailBackFn = null; }
+        if (!fromList) currentDetailBackFn = null;
         const backBtn = document.getElementById('btn-detail-back');
         backBtn.classList.toggle('hidden', !fromList || !currentDetailBackFn);
         const editBtn = document.getElementById('btn-detail-edit-day');
@@ -15244,7 +15372,7 @@
               html += `<div>饮液：${dItems.length ? totalMl(dItems) + ' ml' : '未记'} · 运动：${escHtml(rec.exercise.types.join('+') || '-')}</div>`;
               const flEns = getFlightEntries(rec);
               if (!stealthMode && flEns.length) {
-                const flDesc = flEns.map((e) => `${e.slot ? e.slot + '·' : ''}${flightModeInfo(e.mode)?.label || '释放'}`).join('+');
+                const flDesc = flEns.map((e) => `${e.slot ? e.slot + '·' : ''}${formatEntryModesLabel(e, '+')}`).join(' / ');
                 html += `<div style="color:var(--flight-ink);">释放：${escHtml(flDesc)}</div>`;
               }
               if (t1.text !== '-' && t1.text !== '无明显诱因') html += `<div class="meta" style="margin-top:3px;">前夜 T-1：${escHtml(t1.text)}</div>`;
@@ -15378,7 +15506,7 @@
             const st = [rec.status.tier ? tr(STATUS_TIERS, rec.status.tier) : '', rec.status.goodTags.length ? `正向体征[${rec.status.goodTags.join(',')}]` : '', rec.status.badTags.length ? `异常体征[${rec.status.badTags.join(',')}]` : ''].filter(Boolean).join(' ') || '-';
             const flEntries = !stealthMode ? getFlightEntries(rec) : [];
             const fl = flEntries.length
-              ? flEntries.map((e) => `${e.slot ? e.slot + '·' : ''}${flightModeInfo(e.mode)?.label || '释放'}${e.feeling ? '(' + e.feeling + ')' : ''}`).join('+')
+              ? flEntries.map((e) => `${e.slot ? e.slot + '·' : ''}${formatEntryModesLabel(e, '+')}${e.feeling ? '(' + e.feeling + ')' : ''}`).join(' / ')
               : '-';
             if (ui.t1Align) lines.push(`| ${dk.slice(5)} | ${getT1Factors(dk).text} | ${sl} | ${fp.join('；') || '-'} | ${dr} | ${ex} | ${st} | ${fl} |`);
             else lines.push(`| ${dk.slice(5)} | ${sl} | ${fp.join('；') || '-'} | ${dr} | ${ex} | ${st} | ${fl} |`);
@@ -15502,7 +15630,6 @@
       }
 
       function openNoFlightPickerSheet(dateKeys) {
-        currentDetailAttr = null;
         currentDetailBackFn = null;
         document.getElementById('btn-detail-back').classList.add('hidden');
         document.getElementById('btn-detail-edit-day').classList.add('hidden');
@@ -15548,7 +15675,6 @@
           toast('两组各需至少 1 天有效记录才能对读');
           return;
         }
-        currentDetailAttr = null;
         currentDetailBackFn = null;
         document.getElementById('btn-detail-back').classList.add('hidden');
         document.getElementById('btn-detail-edit-day').classList.add('hidden');
@@ -16101,7 +16227,8 @@
         const exactN = valid.filter((x) => x.exact).length;
 
         const metaEl = document.getElementById('sleep-band-meta');
-        if (metaEl) metaEl.textContent = `${valid.length} 晚有效（精确 ${exactN} 晚）· 点击胶囊看当日`;
+        const rangePrefix = a.all.length > 45 ? '最近 45 天 · ' : '';
+        if (metaEl) metaEl.textContent = `${rangePrefix}${valid.length} 晚有效（精确 ${exactN} 晚）· 点击胶囊看当日`;
 
         const statsEl = document.getElementById('sleep-band-stats');
         if (statsEl) {
@@ -16386,13 +16513,17 @@
           const prevRec = state.records[addDays(dk, -1)];
           const prevEx = prevRec && !prevRec.deleted && (prevRec.exercise?.types || []).some((x) => x !== '没动');
           const lateCaf = hasConfirmedLateCaf(rec);
+          const knownLate = isDrinksKnownForLateCaf(rec);
           const ml = totalMl(dItems);
+          const cafNote = lateCaf
+            ? ' · <span style="color:var(--bad-ink);font-weight:700;">18点后提神</span>'
+            : (knownLate ? ' · 无晚间提神' : (dItems.length ? ' · 提神时段待确认' : ''));
           return `
             <div class="compare-day-col ${isGolden ? 'is-exp' : ''}">
               <div style="font-weight:800;font-size:12.5px;color:${isGolden ? 'var(--good-ink)' : 'var(--ink)'};">${isGolden ? '满血标本 ' : '今天 '}${dk.slice(5)}</div>
               <div><span class="meta">睡眠：</span><strong>${s.hours !== null && s.hours !== undefined ? Number(s.hours).toFixed(1) + 'h' : '未记'}</strong>${s.bedtime ? ' · ' + escHtml(s.bedtime) : ''}</div>
               <div><span class="meta">醒来：</span>${escHtml(s.wake || '未记')}</div>
-              <div><span class="meta">饮液：</span>${ml > 0 ? ml + 'ml' : '未记'}${lateCaf ? ' · <span style="color:var(--bad-ink);font-weight:700;">18点后提神</span>' : (dItems.length ? ' · 无晚间提神' : '')}</div>
+              <div><span class="meta">饮液：</span>${ml > 0 ? ml + 'ml' : '未记'}${cafNote}</div>
               <div><span class="meta">运动：</span>${(ex.types || []).length ? escHtml(ex.types.join('+')) : '未记'}${prevEx ? ' (前日动过)' : ''}</div>
               <div><span class="meta">晚饭：</span>${(f.dinner?.cats || []).length ? escHtml(f.dinner.cats.join('+')) + (f.dinner.lateDinner ? ' [晚食]' : '') : '未记'}</div>
               <div><span class="meta">状态：</span><strong>${escHtml(st.tier || '未记')}</strong>${(st.goodTags || []).length ? ' · ' + escHtml(st.goodTags.slice(0, 2).join('、')) : ''}</div>
@@ -16407,7 +16538,7 @@
         if (gH !== null && tH !== null && Math.abs(gH - tH) >= 0.5) {
           diffs.push(`睡眠时长差 ${(tH - gH >= 0 ? '+' : '')}${(tH - gH).toFixed(1)}h（标本 ${gH.toFixed(1)}h vs 今天 ${tH.toFixed(1)}h）`);
         }
-        if (!hasConfirmedLateCaf(gRec) && hasConfirmedLateCaf(tRec)) {
+        if (isDrinksKnownForLateCaf(gRec) && !hasConfirmedLateCaf(gRec) && hasConfirmedLateCaf(tRec)) {
           diffs.push('满血那天 18:00 后无提神饮品，今天已有晚间提神');
         }
         const gHasEx = (gRec.exercise?.types || []).some((x) => x !== '没动');
@@ -16471,7 +16602,7 @@
             const actToday = (rec.exercise?.types || []).some((x) => x !== '没动');
             const actPrev = prev && !prev.deleted && (prev.exercise?.types || []).some((x) => x !== '没动');
             if (actToday || actPrev) exHit++;
-            if ((rec.drinks?.items || []).length > 0) {
+            if (isDrinksKnownForLateCaf(rec)) {
               drN++;
               if (!hasConfirmedLateCaf(rec)) noLateCaf++;
             }
@@ -16954,7 +17085,7 @@
           });
         }
         const topTastes = Array.from(tasteCounter.entries()).sort((x, y) => y[1] - x[1]).slice(0, 3);
-        const totalRelease = hidePrivate ? 0 : (a.soloN + a.mutualN + a.dominantN + a.servicedN);
+        const totalRelease = hidePrivate ? 0 : (a.flightEntryCount || 0);
         const expHist = Array.isArray(state.experimentHistory) ? state.experimentHistory : [];
         const activeExpTitle = (state.experiment && state.experiment.status === 'active' && state.experiment.title) ? state.experiment.title : '';
         const allowRawExpText = Boolean(!hidePrivate || (!stealthMode && ui.briefIncludeExpText));
@@ -17449,7 +17580,7 @@
         // 底部角标
         ctx.fillStyle = C.muted;
         ctx.font = `600 14px ${fontBase}`;
-        const footTxt = `Generated locally by Loody v1.4.2 · ${todayKey()}`;
+        const footTxt = `Generated locally by Loody v1.4.3 · ${todayKey()}`;
         ctx.fillText(footTxt, (W - ctx.measureText(footTxt).width) / 2, totalH - 28);
 
         const fname = `loody-brief-${a.start.replace(/-/g, '')}-${a.end.replace(/-/g, '')}.png`;
@@ -17717,7 +17848,7 @@
           if (!stealthMode) {
             if (r.status.note) chunks.push(r.status.note);
             getFlightEntries(r).forEach((e) => {
-              chunks.push(flightModeInfo(e.mode)?.label || '', e.slot || '', e.feeling || '', ...(e.details || []));
+              chunks.push(...getEntryModes(e).map((mk) => flightModeInfo(mk)?.label || ''), e.slot || '', e.feeling || '', ...(e.details || []));
             });
             if (hasTasteData(r.taste)) {
               chunks.push(...(r.taste.parts || []), ...(r.taste.poses || []), ...(r.taste.senses || []), r.taste.target || '', r.taste.note || '');
@@ -17819,7 +17950,7 @@
         const fw = ws.length >= 2 ? ws[0] : null;
         const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
         const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasEffectiveLog(state.records[k])).length;
-        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.4.2';
+        document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.4.3';
         document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
         document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
         const hubBkSub = document.getElementById('hub-backup-sub');
@@ -18291,7 +18422,7 @@
       function exportJsonBackup() {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.4.2-${todayKey().replace(/-/g, '')}.json`;
+        const a = document.createElement('a'); a.href = url; a.download = `loody-v1.4.3-${todayKey().replace(/-/g, '')}.json`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         toast('已导出 JSON 备份');
       }
@@ -19075,6 +19206,9 @@
                 lpActive = true;
                 suppressNextTileClick = true;
                 triggerHaptic();
+              } else if (lpMod === 'sleep') {
+                suppressNextTileClick = true;
+                setTimeout(() => { suppressNextTileClick = false; }, 220);
               }
             }, 320);
           }, { passive: true });
@@ -20526,6 +20660,8 @@
             const oldRec = state.records[dk];
             const delDrinks = Object.assign({}, oldRec?.drinks?.deletedDrinkIds || {});
             (oldRec?.drinks?.items || []).forEach((it) => { if (it && it.id) delDrinks[it.id] = nowTs; });
+            const delFlights = Object.assign({}, oldRec?.flight?.deletedEntryIds || {});
+            getFlightEntries(oldRec).forEach((en) => { if (en && en.id) delFlights[en.id] = nowTs; });
             const allModTs = emptyModTimestamps();
             REC_MOD_KEYS.forEach((k) => { allModTs[k] = nowTs; });
             tombstones[dk] = {
@@ -20533,7 +20669,8 @@
               updatedAt: nowTs,
               deleted: true,
               modUpdatedAt: allModTs,
-              drinks: { items: [], caffeineTime: '', deletedDrinkIds: delDrinks }
+              drinks: { items: [], caffeineTime: '', deletedDrinkIds: delDrinks },
+              flight: { mode: 'none', count: 1, feeling: '', details: [], entries: [], deletedEntryIds: delFlights }
             };
           });
           const delW = Object.assign({}, state.deletedIds?.weights || {});
@@ -20542,12 +20679,14 @@
           (state.reviews || []).forEach((r) => { delR[r.id] = nowTs; });
           const delE = Object.assign({}, state.deletedIds?.experimentHistory || {});
           (state.experimentHistory || []).forEach((eh) => { if (eh && eh.id) delE[eh.id] = nowTs; });
+          const delQ = Object.assign({}, state.deletedIds?.attrQuestions || {});
+          Object.keys(state.attrQuestions || {}).forEach((rk) => { delQ[rk] = nowTs; });
 
           state = normalizeData({
             settings: state.settings,
             profile: Object.assign({}, state.profile, { weights: [], updatedAt: nowTs }),
             phases: [],
-            deletedIds: { weights: delW, reviews: delR, experimentHistory: delE },
+            deletedIds: { weights: delW, reviews: delR, experimentHistory: delE, attrQuestions: delQ },
             reviews: [],
             experiment: state.experiment ? Object.assign({}, state.experiment, { status: 'done', updatedAt: nowTs }) : null,
             experimentHistory: [],
@@ -20713,7 +20852,7 @@
         const assetKeys = Object.keys(customAssets || {});
         const assetBytes = assetKeys.reduce((s, k) => s + String(customAssets[k] || '').length, 0);
         const report = {
-          version: 'v1.4.2',
+          version: 'v1.4.3',
           schemaVersion: state.schemaVersion,
           theme: state.settings.theme,
           dark: localDark,
@@ -20729,7 +20868,7 @@
           themeTokenAudit: themeReport
         };
         if (console && console.groupCollapsed) {
-          console.groupCollapsed('Loody Doctor v1.4.2');
+          console.groupCollapsed('Loody Doctor v1.4.3');
           console.table(themeReport);
           console.log(report);
           console.groupEnd();
