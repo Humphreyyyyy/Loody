@@ -389,7 +389,7 @@ html[data-loody-glass="tint"] .bento-tile.recorded .tile-label{color:var(--tile-
 .tile-chip.flight{background:color-mix(in srgb, var(--surface) 68%, transparent); color:var(--flight-ink);}
 .tile-hero{display:flex; align-items:baseline; gap:3px; line-height:1.05; margin:2px 0;}
 .tile-num{font-size:26px; font-weight:800; letter-spacing:-0.04em; color:var(--ink);}
-.tile-num.empty{color:var(--border-strong); font-weight:600;}
+.tile-num.empty{color:color-mix(in srgb, var(--muted) 72%, var(--border-strong));font-weight:600;}
 .tile-unit{font-size:12px; font-weight:600; color:var(--muted);}
 .tile-headline{font-size:16px;font-weight:800;letter-spacing:-0.02em;color:var(--ink);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .tile-headline.empty{font-size:14px; font-weight:500; color:var(--muted); opacity:0.65;}
@@ -431,6 +431,7 @@ html[data-loody-glass="tint"] .bento-tile.recorded .tile-label{color:var(--tile-
 }
 .expanded-divider{width:1px;height:20px;background:var(--border);flex-shrink:0;}
 .expanded-pills{position:relative;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;flex:1;min-width:0;padding:2px 12px 2px 3px;scroll-padding-inline:10px;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 5px, #000 calc(100% - 14px), transparent 100%);mask-image:linear-gradient(90deg, transparent 0, #000 5px, #000 calc(100% - 14px), transparent 100%);}
+.expanded-pills.at-left{-webkit-mask-image:linear-gradient(90deg, #000 0, #000 calc(100% - 14px), transparent 100%);mask-image:linear-gradient(90deg, #000 0, #000 calc(100% - 14px), transparent 100%);}
 .expanded-pills::-webkit-scrollbar{display:none;}
 .q-pill{border:1px solid var(--border);background:var(--surface);color:var(--muted);padding:7px 11px;min-height:34px;border-radius:10px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;flex-shrink:0;transition:all 0.15s ease;}
 @media (hover:hover) and (pointer:fine){.q-pill:hover{border-color:var(--border-strong); color:var(--ink);}
@@ -1045,6 +1046,14 @@ html[data-theme-mode="dark"] .chart-bar-cap{opacity:0.42;}
 .sleep-compare-strip .cmp-bad{color:var(--bad-ink); font-weight:700;}
 .sleep-tonight-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;margin-bottom:10px;border-radius:11px;background:color-mix(in srgb, var(--accent-soft) 76%, var(--surface));border:1px solid color-mix(in srgb, var(--accent-soft-border) 88%, transparent);border-left:3px solid var(--accent-mid);color:var(--accent-soft-ink);font-size:12px;font-weight:600;}
 .sleep-tonight-banner.is-flight{background:color-mix(in srgb, var(--flight-bg) 78%, var(--surface));border-color:var(--flight-border);color:var(--flight-ink);}
+.sleep-scope-bar{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));width:100%;margin-bottom:10px;padding:3px;border-radius:12px;background:var(--recess-bg);border:1px solid color-mix(in srgb, var(--border) 86%, transparent);box-shadow:var(--recess-shadow);gap:3px;}
+.sleep-scope-bar .seg-cap{border-radius:9px;padding:6px 10px;font-size:12.5px;text-align:center;min-height:32px;}
+.sleep-tonight-cta{width:100%;margin-bottom:10px;min-height:42px;border-radius:13px;font-size:13px;font-weight:700;gap:7px;}
+@media (max-width:390px){.weather-trigger-btn{height:30px;min-height:30px !important;padding:0 9px;font-size:11.5px;}
+.cmd-bar{padding:6px 7px;gap:5px;}
+.cmd-pill,.cmd-done-btn{height:38px;padding:0 10px;font-size:12px;}
+#page-today.tiles-mode.has-battery .battery-strip{min-height:33px;padding:6px 11px;}
+}
 .drink-slot-editor{margin-top:7px;padding:9px 10px;border-radius:11px;background:var(--recess-bg);border:1px solid color-mix(in srgb, var(--accent-soft-border) 86%, transparent);box-shadow:var(--recess-shadow);display:flex;flex-direction:column;gap:6px;}
 .attr-copy-preview{margin-top:4px;padding:8px 10px;border-radius:11px;background:color-mix(in srgb, var(--flight-bg) 42%, var(--surface));border:1px solid color-mix(in srgb, var(--flight-border) 82%, transparent);display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:var(--ink);}
 .search-res-item.is-blocked{opacity:0.56;cursor:not-allowed;background:var(--recess-bg);}
@@ -1320,15 +1329,16 @@ html[data-theme-mode="dark"] .chart-bar-cap{opacity:0.42;}
 <div class="card-head" style="flex-wrap:wrap;row-gap:8px;">
 <div class="card-title-wrap"><span id="ico-sleep" class="card-hero-mini"></span><h2 class="card-title">睡眠</h2></div>
 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
-<div id="sleep-scope-seg" class="seg-caps hidden" role="tablist" aria-label="睡眠归属">
-<button type="button" class="seg-cap active" data-sscope="morning">昨晚醒来</button>
-<button type="button" class="seg-cap" data-sscope="tonight">今晚准备睡</button>
-</div>
 <span id="sleep-hours-val" class="sleep-val">未记录</span>
 <button id="btn-sleep-clear" type="button" class="btn btn-sm hidden" style="min-height:26px;padding:2px 9px;font-size:11.5px;">清除</button>
 </div>
 </div>
+<div id="sleep-scope-seg" class="sleep-scope-bar hidden" role="tablist" aria-label="睡眠归属">
+<button type="button" class="seg-cap active" data-sscope="morning">昨晚醒来</button>
+<button type="button" class="seg-cap" data-sscope="tonight">今晚准备睡</button>
+</div>
 <div id="sleep-tonight-banner" class="sleep-tonight-banner hidden"></div>
+<button id="btn-sleep-now-tonight" type="button" class="btn btn-primary sleep-tonight-cta hidden"></button>
 <div id="sleep-compare-strip" class="sleep-compare-strip hidden"></div>
 <button id="sleep-t1-echo" type="button" class="t1-echo-btn hidden" title="点击跳转查看昨日记录">
 <span id="sleep-t1-echo-text" class="t1-echo-text"></span>
@@ -2123,6 +2133,21 @@ html[data-theme-mode="dark"] .chart-bar-cap{opacity:0.42;}
 </div>
 <div id="schema-health" class="kpi-grid" style="grid-template-columns:repeat(2,1fr);"></div>
 <div class="card stack">
+<div class="card-head" style="margin-bottom:0;"><h3 class="card-title">本地 JSON 备份与分模块智能合并</h3></div>
+<div class="pill-row">
+<button type="button" class="pill active" data-imp="merge">分模块时间戳智能合并（推荐）</button>
+<button type="button" class="pill" data-imp="overwrite">整包覆盖导入</button>
+</div>
+<div class="pill-row">
+<button id="btn-export-json" type="button" class="btn">导出 JSON</button>
+<label class="btn btn-primary" style="cursor:pointer;">选择 JSON 导入<input id="in-import-json" type="file" accept="application/json,.json" class="hidden" /></label>
+</div>
+<div id="merge-result-box" class="sub-box hidden"></div>
+<div class="pill-row" style="padding-top:10px;border-top:1px solid var(--hairline);">
+<button id="btn-reset-demo" type="button" class="btn btn-sm">试看 42 天演示沙盒（只读）</button>
+<button id="btn-clear-all" type="button" class="btn btn-sm btn-danger">清空全部数据</button>
+</div>
+<div class="card stack">
 <div class="card-head" style="margin-bottom:0;flex-wrap:wrap;">
 <h3 class="card-title">GitHub 秘密链接备份（Secret Gist）</h3>
 <span id="gh-status-badge" class="badge">未配置</span>
@@ -2169,21 +2194,6 @@ html[data-theme-mode="dark"] .chart-bar-cap{opacity:0.42;}
 <div class="pill-row">
 <button id="btn-rollback-restore" type="button" class="btn btn-sm">恢复上次同步/导入前</button>
 </div>
-</div>
-<div class="card stack">
-<div class="card-head" style="margin-bottom:0;"><h3 class="card-title">本地 JSON 备份与分模块智能合并</h3></div>
-<div class="pill-row">
-<button type="button" class="pill active" data-imp="merge">分模块时间戳智能合并（推荐）</button>
-<button type="button" class="pill" data-imp="overwrite">整包覆盖导入</button>
-</div>
-<div class="pill-row">
-<button id="btn-export-json" type="button" class="btn">导出 JSON</button>
-<label class="btn btn-primary" style="cursor:pointer;">选择 JSON 导入<input id="in-import-json" type="file" accept="application/json,.json" class="hidden" /></label>
-</div>
-<div id="merge-result-box" class="sub-box hidden"></div>
-<div class="pill-row" style="padding-top:10px;border-top:1px solid var(--hairline);">
-<button id="btn-reset-demo" type="button" class="btn btn-sm">试看 42 天演示沙盒（只读）</button>
-<button id="btn-clear-all" type="button" class="btn btn-sm btn-danger">清空全部数据</button>
 </div>
 </div>
 </div>
@@ -2580,7 +2590,8 @@ flight_dominant: '',
 flight_serviced: ''
 };
 const TASTE_FILM_KEY = 'loody_taste_warm_film';
-let tasteWarmFilm = localStorage.getItem(TASTE_FILM_KEY) !== '0';
+let tasteWarmFilm = true;
+try { tasteWarmFilm = localStorage.getItem(TASTE_FILM_KEY) !== '0'; } catch (e) { tasteWarmFilm = true; }
 function saveTasteWarmFilm(v) {
 tasteWarmFilm = !!v;
 try { localStorage.setItem(TASTE_FILM_KEY, tasteWarmFilm ? '1' : '0'); } catch (e) {}
@@ -4046,17 +4057,37 @@ const n = Number(raw);
 if (!Number.isFinite(n) || n <= 0) return fallback;
 return Math.min(2000, Math.max(50, Math.round(n)));
 }
-function calcSleepDuration(bedHHMM, wakeHHMM) {
-if (!/^\d{2}:\d{2}$/.test(bedHHMM || '') || !/^\d{2}:\d{2}$/.test(wakeHHMM || '')) return null;
-const [bh, bm] = bedHHMM.split(':').map(Number);
+const BEDTIME_BUCKET_MID_HHMM = {
+'22点前': '21:30', '22~23点': '22:30', '23~0点': '23:30',
+'0~1点': '00:30', '1~2点': '01:30', '2~3点': '02:30', '3~4点': '03:30', '4点后': '04:30'
+};
+function resolveBedtimeHHMM(bedVal) {
+if (/^\d{2}:\d{2}$/.test(bedVal || '')) return { hhmm: bedVal, exact: true };
+if (bedVal && BEDTIME_BUCKET_MID_HHMM[bedVal]) return { hhmm: BEDTIME_BUCKET_MID_HHMM[bedVal], exact: false };
+return null;
+}
+function calcSleepDuration(bedRaw, wakeHHMM) {
+const bedInfo = resolveBedtimeHHMM(bedRaw);
+if (!bedInfo || !/^\d{2}:\d{2}$/.test(wakeHHMM || '')) return null;
+const [bh, bm] = bedInfo.hhmm.split(':').map(Number);
 const [wh, wm] = wakeHHMM.split(':').map(Number);
 let diff = (wh * 60 + wm) - (bh * 60 + bm);
 if (diff <= 0) diff += 1440;
 if (diff < 30 || diff > 960) return null;
-const hrs = Math.min(12, Math.max(3, Math.round((diff / 60) * 10) / 10));
+const hrs = Math.round((diff / 60) * 10) / 10;
 const hh = Math.floor(diff / 60);
 const mm = diff % 60;
-return { mins: diff, hours: hrs, label: mm ? `${hh}h ${mm}m` : `${hh}h` };
+return { mins: diff, hours: hrs, exact: bedInfo.exact, label: mm ? `${hh}h ${mm}m` : `${hh}h` };
+}
+function autoSyncSleepHoursFromTimes(r) {
+if (!r || !r.sleep) return null;
+const calc = calcSleepDuration(r.sleep.bedtime, r.sleep.wakeTime);
+if (!calc) return null;
+if (!r.sleep.manualHours) {
+r.sleep.hours = calc.hours;
+return { applied: true, calc };
+}
+return { applied: false, calc };
 }
 const FLIGHT_SLOTS = ['睡前', '晨起', '白天', '傍晚'];
 function inferFlightSlot(dk) {
@@ -4665,7 +4696,8 @@ deletedIds: {
 weights: Object.assign({}, raw?.deletedIds?.weights || {}),
 reviews: Object.assign({}, raw?.deletedIds?.reviews || {}),
 experimentHistory: Object.assign({}, raw?.deletedIds?.experimentHistory || {}),
-attrQuestions: Object.assign({}, raw?.deletedIds?.attrQuestions || {})
+attrQuestions: Object.assign({}, raw?.deletedIds?.attrQuestions || {}),
+confirmedNoFlightDates: Object.assign({}, raw?.deletedIds?.confirmedNoFlightDates || {})
 },
 reviews: Array.isArray(raw?.reviews) ? raw.reviews : [],
 experiment: raw?.experiment && typeof raw.experiment === 'object' ? raw.experiment : null,
@@ -4749,6 +4781,12 @@ const normSleep = Object.assign(base.sleep, src.sleep || {}, {
 nap: Object.assign({ dur: '', feel: '' }, src.sleep?.nap || {}),
 unplanned: Object.assign({ slot: '', dur: '' }, src.sleep?.unplanned || {})
 });
+if (normSleep.hours !== null && normSleep.hours !== undefined && normSleep.hours !== '') {
+const sh = Number(normSleep.hours);
+normSleep.hours = (Number.isFinite(sh) && sh >= 0.5 && sh <= 24) ? Math.round(sh * 10) / 10 : null;
+} else {
+normSleep.hours = null;
+}
 if (normSleep.bedtime === '23点前') normSleep.bedtime = '22~23点';
 else if (normSleep.bedtime === '1点后') normSleep.bedtime = '1~2点';
 const normTaste = Object.assign(base.taste, src.taste || {}, {
@@ -4784,6 +4822,8 @@ muscles: Array.isArray(src.exercise?.muscles) ? src.exercise.muscles : [],
 entries: Array.isArray(src.exercise?.entries) ? src.exercise.entries : []
 }),
 status: Object.assign(base.status, src.status || {}, {
+goodTags: Array.isArray(src.status?.goodTags) ? src.status.goodTags : [],
+badTags: Array.isArray(src.status?.badTags) ? src.status.badTags : [],
 timeline: Array.isArray(src.status?.timeline) ? src.status.timeline : []
 }),
 flight: normFlight,
@@ -4964,11 +5004,12 @@ return { rec: merged, anyFromInc, anyFromLoc };
 function mergeLoodyData(local, incomingRaw) {
 const inc = normalizeData(incomingRaw);
 const merged = JSON.parse(JSON.stringify(local));
-if (!merged.deletedIds) merged.deletedIds = { weights: {}, reviews: {}, experimentHistory: {}, attrQuestions: {} };
+if (!merged.deletedIds) merged.deletedIds = { weights: {}, reviews: {}, experimentHistory: {}, attrQuestions: {}, confirmedNoFlightDates: {} };
 if (!merged.deletedIds.weights) merged.deletedIds.weights = {};
 if (!merged.deletedIds.reviews) merged.deletedIds.reviews = {};
 if (!merged.deletedIds.experimentHistory) merged.deletedIds.experimentHistory = {};
 if (!merged.deletedIds.attrQuestions) merged.deletedIds.attrQuestions = {};
+if (!merged.deletedIds.confirmedNoFlightDates) merged.deletedIds.confirmedNoFlightDates = {};
 if (!Array.isArray(merged.experimentHistory)) merged.experimentHistory = [];
 let added = 0, updated = 0, keptLocal = 0, metaChanged = 0;
 Object.keys(inc.records).forEach((dk) => {
@@ -5070,28 +5111,65 @@ const qTs = Number(merged.attrQuestions[rk]?.updatedAt) || 0;
 if (delTs > qTs) delete merged.attrQuestions[rk];
 });
 if (JSON.stringify(merged.attrQuestions) !== beforeQ || JSON.stringify(merged.deletedIds.attrQuestions) !== beforeDelQ) metaChanged++;
+const beforeCnf = JSON.stringify(merged.confirmedNoFlightDates || {});
+const beforeDelCnf = JSON.stringify(merged.deletedIds.confirmedNoFlightDates || {});
+Object.entries(inc.deletedIds?.confirmedNoFlightDates || {}).forEach(([dk, ts]) => {
+if (ts > (merged.deletedIds.confirmedNoFlightDates[dk] || 0)) merged.deletedIds.confirmedNoFlightDates[dk] = ts;
+});
 if (!merged.confirmedNoFlightDates) merged.confirmedNoFlightDates = {};
 Object.entries(inc.confirmedNoFlightDates || {}).forEach(([dk, ts]) => {
 if (ts > (merged.confirmedNoFlightDates[dk] || 0)) merged.confirmedNoFlightDates[dk] = ts;
 });
+Object.keys(merged.confirmedNoFlightDates).forEach((dk) => {
+const delTs = Number(merged.deletedIds.confirmedNoFlightDates[dk]) || 0;
+const curTs = Number(merged.confirmedNoFlightDates[dk]) || 0;
+if (delTs > curTs) delete merged.confirmedNoFlightDates[dk];
+});
+if (JSON.stringify(merged.confirmedNoFlightDates) !== beforeCnf || JSON.stringify(merged.deletedIds.confirmedNoFlightDates) !== beforeDelCnf) metaChanged++;
+const beforeCe = JSON.stringify(merged.counterexampleNotes || {});
 if (!merged.counterexampleNotes) merged.counterexampleNotes = {};
 Object.entries(inc.counterexampleNotes || {}).forEach(([k, v]) => {
 if (v && (!merged.counterexampleNotes[k] || (v.updatedAt || 0) > (merged.counterexampleNotes[k].updatedAt || 0))) {
 merged.counterexampleNotes[k] = Object.assign({}, v);
 }
 });
+if (JSON.stringify(merged.counterexampleNotes) !== beforeCe) metaChanged++;
+const beforeUnl = JSON.stringify(merged.unlikePairs || {});
 if (!merged.unlikePairs) merged.unlikePairs = {};
-Object.assign(merged.unlikePairs, inc.unlikePairs || {});
-if (Array.isArray(inc.manualConfirmed) && inc.manualConfirmed.length) {
-const mcMap = new Map((merged.manualConfirmed || []).map((x) => [x.id, x]));
-inc.manualConfirmed.forEach((x) => { if (x && x.id && (!mcMap.has(x.id) || (x.updatedAt || 0) > (mcMap.get(x.id).updatedAt || 0))) mcMap.set(x.id, x); });
-merged.manualConfirmed = Array.from(mcMap.values());
+Object.entries(inc.unlikePairs || {}).forEach(([k, v]) => {
+const incTs = Number(v) || 0;
+const locTs = Number(merged.unlikePairs[k]) || 0;
+if (incTs > locTs) merged.unlikePairs[k] = v;
+else if (!(k in merged.unlikePairs)) merged.unlikePairs[k] = v;
+});
+if (JSON.stringify(merged.unlikePairs) !== beforeUnl) metaChanged++;
+const beforeMc = JSON.stringify(merged.manualConfirmed || []);
+const beforeMa = JSON.stringify(merged.manualArchived || []);
+const getManualRuleKey = (x) => (x && (x.baseId || String(x.id || '').replace(/_\d{13}$/, ''))) || '';
+const getManualTs = (x) => Number(x?.updatedAt || x?.archivedAt || x?.confirmedAt || 0);
+const manualWinner = new Map();
+const considerManual = (item, kind) => {
+const rk = getManualRuleKey(item);
+if (!rk) return;
+const ts = getManualTs(item);
+const prev = manualWinner.get(rk);
+if (!prev || ts > prev.ts || (ts === prev.ts && kind === 'archived' && prev.kind !== 'archived')) {
+manualWinner.set(rk, { kind, ts, item: Object.assign({}, item, { baseId: rk, updatedAt: ts }) });
 }
-if (Array.isArray(inc.manualArchived) && inc.manualArchived.length) {
-const maMap = new Map((merged.manualArchived || []).map((x) => [x.id, x]));
-inc.manualArchived.forEach((x) => { if (x && x.id && !maMap.has(x.id)) maMap.set(x.id, x); });
-merged.manualArchived = Array.from(maMap.values());
-}
+};
+(merged.manualConfirmed || []).forEach((x) => considerManual(x, 'confirmed'));
+(inc.manualConfirmed || []).forEach((x) => considerManual(x, 'confirmed'));
+(merged.manualArchived || []).forEach((x) => considerManual(x, 'archived'));
+(inc.manualArchived || []).forEach((x) => considerManual(x, 'archived'));
+merged.manualConfirmed = [];
+merged.manualArchived = [];
+manualWinner.forEach((w) => {
+if (w.kind === 'confirmed') merged.manualConfirmed.push(w.item);
+else merged.manualArchived.push(w.item);
+});
+merged.manualConfirmed.sort((a, b) => getManualTs(b) - getManualTs(a));
+merged.manualArchived.sort((a, b) => getManualTs(b) - getManualTs(a));
+if (JSON.stringify(merged.manualConfirmed) !== beforeMc || JSON.stringify(merged.manualArchived) !== beforeMa) metaChanged++;
 updated += metaChanged;
 merged.updatedAt = Math.max(Number(local.updatedAt) || 0, Number(inc.updatedAt) || 0, (added > 0 || updated > 0) ? Date.now() : 0);
 return { merged, added, updated, keptLocal, metaChanged };
@@ -5240,6 +5318,7 @@ runMotion(hubEl, [
 }
 function selectDate(dk, opts = null) {
 if (!dk) return;
+if (typeof flushPendingNotes === 'function') flushPendingNotes();
 if (!isValidDateKey(dk) || dk > todayKey()) {
 toast('这一天还没到');
 return;
@@ -5300,8 +5379,12 @@ try { sessionStorage.setItem(STEALTH_SESSION_KEY, stealthMode ? '1' : '0'); } ca
 triggerHaptic();
 applyStealthUI();
 if (stealthMode) {
+if (typeof flushPendingNotes === 'function') flushPendingNotes();
 closeOverlaySheet('taste-space-mask');
 closeOverlaySheet('taste-atlas-mask');
+closeOverlaySheet('search-sheet-mask');
+closeOverlaySheet('manual-sheet-mask');
+closeOverlaySheet('brief-sheet-mask');
 closeDetailSheet();
 if (ui.focusMod === 'flight') ui.focusMod = 'tiles';
 }
@@ -5324,6 +5407,7 @@ brandEl.classList.add('silent-ack');
 }
 let state = null;
 let lastKnownToday = todayKey();
+let flushPendingNotes = () => {};
 let lastEditedMod = null;
 let lastDrinksWaveByDate = {};
 let lastDrinksMlByDate = {};
@@ -5585,7 +5669,6 @@ gistEditOpen: false,
 qsyncCfgOpen: false,
 confirmRollbackSub: false,
 confirmRollbackQuick: false,
-confirmReset: false,
 confirmClear: false,
 confirmAssetsReset: false,
 confirmTasteAssetsReset: false,
@@ -5687,10 +5770,20 @@ btn.classList.add('undo-enter');
 }
 }
 }
+function captureUndoSlice() {
+return JSON.stringify({
+records: state?.records || {},
+weights: state?.profile?.weights || []
+});
+}
+function clearUndoStack() {
+undoStack.length = 0;
+updateUndoButtonUI(false);
+}
 function pushUndoSnapshot(label = '上一步修改') {
 if (isDemoSandbox() || corruptRawSave) return;
 try {
-const snap = JSON.stringify(state);
+const snap = captureUndoSlice();
 if (undoStack.length && undoStack[undoStack.length - 1].snap === snap) return;
 undoStack.push({ snap, label, ts: Date.now() });
 if (undoStack.length > MAX_UNDO_STEPS) undoStack.shift();
@@ -5699,12 +5792,26 @@ updateUndoButtonUI(true);
 }
 function performUndo() {
 if (isDemoSandbox()) return toast('演示沙盒仅作只读试看');
+if (corruptRawSave) return toast('当前处于坏档保护态，暂不可撤回');
+if (typeof flushPendingNotes === 'function') flushPendingNotes();
 if (!undoStack.length) return toast('没有可撤回的操作');
-const item = undoStack.pop();
+const item = undoStack[undoStack.length - 1];
+const prevRecords = state.records;
+const prevWeights = state.profile?.weights || [];
 try {
-state = normalizeData(JSON.parse(item.snap));
-saveState(state, true);
-applyTheme();
+const parsed = JSON.parse(item.snap);
+const nextRecords = (parsed && parsed.records && typeof parsed.records === 'object') ? parsed.records : {};
+const nextWeights = Array.isArray(parsed?.weights) ? parsed.weights : (Array.isArray(parsed?.profile?.weights) ? parsed.profile.weights : prevWeights);
+state.records = nextRecords;
+if (state.profile) state.profile.weights = nextWeights;
+const ok = saveState(state, true);
+if (!ok) {
+state.records = prevRecords;
+if (state.profile) state.profile.weights = prevWeights;
+updateUndoButtonUI(undoStack.length > 0);
+return;
+}
+undoStack.pop();
 if (ui.tab === 'today') renderToday();
 else if (ui.tab === 'review') renderReview();
 else if (ui.tab === 'profile') renderProfile();
@@ -5712,7 +5819,9 @@ updateUndoButtonUI(undoStack.length > 0);
 triggerHaptic();
 toast(`已撤回：${item.label}`);
 } catch (e) {
-updateUndoButtonUI(false);
+state.records = prevRecords;
+if (state.profile) state.profile.weights = prevWeights;
+updateUndoButtonUI(undoStack.length > 0);
 toast('撤回失败');
 }
 }
@@ -5735,11 +5844,11 @@ try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { raw = null; }
 if (raw !== null && raw !== '') {
 try {
 const parsed = JSON.parse(raw);
-if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.app === 'Loody' && parsed.records && typeof parsed.records === 'object' && !Array.isArray(parsed.records)) {
 corruptRawSave = null;
 return normalizeData(parsed);
 }
-throw new Error('存档结构非合法对象');
+throw new Error('存档缺少 Loody 标识或 records 结构异常');
 } catch (e) {
 corruptRawSave = raw;
 return buildEmptyState();
@@ -5940,6 +6049,7 @@ updatedAt: Number(dataObj?.updatedAt) || 0
 };
 }
 function createRollbackSnapshot(reason) {
+if (isDemoSandbox() || corruptRawSave) return false;
 try {
 const snap = {
 savedAt: Date.now(),
@@ -5965,10 +6075,17 @@ if (parsed && parsed.data && parsed.data.app === 'Loody') return parsed;
 return null;
 }
 function restoreRollbackSnapshot() {
+if (isDemoSandbox()) return toast('演示沙盒仅作只读试看，退出后即可还原快照');
+if (corruptRawSave) return toast('当前处于坏档保护态，请先导出原始坏档或点顶部「安全重置」');
 const snap = getRollbackSnapshot();
 if (!snap) return toast('没有可恢复的回滚快照');
+const prevState = state;
 state = normalizeData(snap.data);
-saveState(state, true);
+if (!saveState(state, true)) {
+state = prevState;
+return;
+}
+clearUndoStack();
 applyTheme();
 if (ui.tab === 'today') renderToday();
 if (ui.tab === 'review') renderReview();
@@ -6174,8 +6291,17 @@ const dataUpdatedMs = Number(parsed.updatedAt) || 0;
 const cloudTs = Math.max(gistUpdatedMs, dataUpdatedMs);
 return { exists: true, gistId: gist.id, cloudTs, data: parsed, tokenExpiry: tokenExpiry || '' };
 }
+function hasRemoteMergeDiff(dry) {
+return Boolean(dry && (dry.added > 0 || dry.updated > 0 || dry.metaChanged > 0));
+}
 async function ghCheckRemoteUpdate(interactive = false) {
+if (isDemoSandbox() || corruptRawSave) {
+if (interactive) toast(isDemoSandbox() ? '演示沙盒仅作只读试看，退出后即可检查云端' : '当前处于坏档保护态，已锁定云同步');
+return;
+}
 if (!isSyncConfigured() || syncBusy) return;
+const sandboxAtStart = isDemoSandbox();
+const corruptAtStart = Boolean(corruptRawSave);
 lastAutoCheckAt = Date.now();
 if (interactive) {
 syncBusy = true;
@@ -6184,14 +6310,15 @@ setSyncLog('正在检查云端私有 Gist 最新状态...');
 }
 try {
 const remote = await ghFetchRemote();
+if (isDemoSandbox() !== sandboxAtStart || Boolean(corruptRawSave) !== corruptAtStart) return;
 if (remote.exists && remote.data) {
-const baseline = Math.max(syncCfg.lastCloudTs || 0, syncCfg.lastSyncedAt || 0);
 const preview = mergeLoodyData(state, remote.data);
-remoteHasUpdate = (remote.cloudTs > baseline && (preview.added > 0 || preview.updated > 0));
+const hasDiff = hasRemoteMergeDiff(preview);
+remoteHasUpdate = hasDiff;
 if (interactive) {
 const rDays = getDataStats(remote.data).days;
-if (preview.added > 0 || preview.updated > 0) {
-setSyncLog(`检测到云端有新改动（云端 ${rDays} 天，可新增 ${preview.added} 天 / 更新 ${preview.updated} 天），点击上方「拉取云端」预览合并。`, 'ok');
+if (hasDiff) {
+setSyncLog(`检测到云端有新改动（云端 ${rDays} 天，可新增 ${preview.added} 天 / 更新 ${preview.updated} 处），点击上方「拉取云端」预览合并。`, 'ok');
 toast('发现云端有新改动');
 } else {
 setSyncLog(`云端与本机已同步一致（云端 ${rDays} 天 · 最后更新 ${fmtFullTime(remote.cloudTs)}）。`, 'ok');
@@ -6206,7 +6333,7 @@ toast('云端尚无存档，可直接推送');
 }
 }
 } catch (err) {
-if (interactive) {
+if (interactive && isDemoSandbox() === sandboxAtStart) {
 setSyncLog(err.message, 'err');
 toast('检查失败，请查看提示');
 }
@@ -6284,12 +6411,18 @@ syncBusy = false; updateSyncIndicators();
 }
 }
 async function ghPullWithPreview() {
+if (isDemoSandbox()) return toast('演示沙盒仅作只读试看，退出后即可拉取云端');
+if (corruptRawSave) return toast('当前处于坏档保护态，请先导出原始坏档或点顶部「安全重置」');
 if (!isSyncConfigured()) return toast('请先配置 GitHub Token');
 if (syncBusy) return;
+if (typeof flushPendingNotes === 'function') flushPendingNotes();
+const sandboxAtStart = isDemoSandbox();
+const corruptAtStart = Boolean(corruptRawSave);
 syncBusy = true; updateSyncIndicators();
 setSyncLog('正在读取私有 Gist 并比对差异...');
 try {
 const remote = await ghFetchRemote();
+if (isDemoSandbox() !== sandboxAtStart || Boolean(corruptRawSave) !== corruptAtStart) return;
 lastAutoCheckAt = Date.now();
 if (!remote.exists || !remote.data) {
 setSyncLog('云端尚无数据文件，可先点击「推送至私有 Gist」创建私有云端副本。');
@@ -6299,9 +6432,10 @@ return;
 const rStat = getDataStats(remote.data);
 const lStat = getDataStats(state);
 const dry = mergeLoodyData(state, remote.data);
-const summaryHtml = (dry.added === 0 && dry.updated === 0)
+const hasDiff = hasRemoteMergeDiff(dry);
+const summaryHtml = !hasDiff
 ? '<strong>分模块预演：</strong>云端与本机内容已基本一致，无需改动本机较新记录。'
-: `<strong>分模块合并预演：</strong>将新增 <strong>${dry.added}</strong> 天 · 按模块更新 <strong>${dry.updated}</strong> 天 · 保留本机较新 <strong>${dry.keptLocal}</strong> 天（操作前会自动生成回滚快照）。`;
+: `<strong>分模块合并预演：</strong>将新增 <strong>${dry.added}</strong> 天 · 按模块更新 <strong>${dry.updated}</strong> 处 · 保留本机较新 <strong>${dry.keptLocal}</strong> 天（操作前会自动生成回滚快照）。`;
 openSyncModal({
 title: '云端差异预览（拉取前确认）',
 desc: '已安全校验目标为私有 Secret Gist。请核对两侧记录概况后选择执行方式：',
@@ -6317,15 +6451,19 @@ actions: [
 label: '云端覆盖本机',
 cls: 'btn-danger',
 onClick: () => {
+if (isDemoSandbox() || corruptRawSave) return toast('当前保护态不允许覆盖档案');
 if (!createRollbackSnapshot('云端覆盖本机前')) return;
+const prevState = state;
 state = normalizeData(remote.data);
+if (!saveState(state, false)) { state = prevState; return; }
+clearUndoStack();
 const nowTs = Date.now();
 syncCfg.gistId = remote.gistId;
-syncCfg.lastSyncedAt = nowTs;
+syncCfg.lastSyncedAt = Math.max(nowTs, state.updatedAt || 0);
 syncCfg.lastCloudTs = Math.max(remote.cloudTs, state.updatedAt || 0);
 remoteHasUpdate = false;
 saveSyncCfg();
-localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+updateSyncIndicators();
 applyTheme();
 if (ui.tab === 'today') renderToday();
 if (ui.tab === 'review') renderReview();
@@ -6338,10 +6476,14 @@ toast('已覆盖本机数据（支持一键回滚）');
 label: '按模块智能合并（推荐）',
 cls: 'btn-primary',
 onClick: () => {
+if (isDemoSandbox() || corruptRawSave) return toast('当前保护态不允许合并写入');
 if (!createRollbackSnapshot('云端分模块合并前')) return;
+const prevState = state;
 const res = mergeLoodyData(state, remote.data);
 const prevLocalUpdated = state.updatedAt || 0;
 state = res.merged;
+if (!saveState(state, false)) { state = prevState; return; }
+clearUndoStack();
 syncCfg.gistId = remote.gistId;
 syncCfg.lastCloudTs = remote.cloudTs;
 if (prevLocalUpdated <= (syncCfg.lastSyncedAt || 0)) {
@@ -6349,12 +6491,12 @@ syncCfg.lastSyncedAt = state.updatedAt || Date.now();
 }
 remoteHasUpdate = false;
 saveSyncCfg();
-localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+updateSyncIndicators();
 applyTheme();
 if (ui.tab === 'today') renderToday();
 if (ui.tab === 'review') renderReview();
 if (ui.tab === 'profile') renderProfile();
-const msg = `分模块合并完成：新增 ${res.added} 天 · 更新 ${res.updated} 天 · 保留本地较新 ${res.keptLocal} 天`;
+const msg = `分模块合并完成：新增 ${res.added} 天 · 更新 ${res.updated} 处 · 保留本地较新 ${res.keptLocal} 天`;
 setSyncLog(msg, 'ok');
 toast('云端分模块合并完成');
 }
@@ -6362,13 +6504,19 @@ toast('云端分模块合并完成');
 ]
 });
 } catch (err) {
+if (isDemoSandbox() === sandboxAtStart) {
 setSyncLog(err.message, 'err');
 toast('拉取失败，请查看提示');
+}
 } finally {
 syncBusy = false; updateSyncIndicators();
 }
 }
 async function executeGistWrite(payloadObj, gistIdToUse, mergeNote = '') {
+if (isDemoSandbox()) return toast('演示沙盒仅作只读试看，严禁推送至云端');
+if (corruptRawSave) return toast('当前处于坏档保护态，严禁推送损坏档案');
+const sandboxAtStart = isDemoSandbox();
+const corruptAtStart = Boolean(corruptRawSave);
 syncBusy = true; updateSyncIndicators();
 try {
 const fileName = (syncCfg.fileName || GIST_DEFAULT_FILE).trim() || GIST_DEFAULT_FILE;
@@ -6404,6 +6552,7 @@ const errObj = await resp.json().catch(() => ({}));
 throw new Error(translateGhError(resp.status, errObj.message));
 }
 const savedGist = await resp.json();
+if (isDemoSandbox() !== sandboxAtStart || Boolean(corruptRawSave) !== corruptAtStart) return false;
 const cloudUpdatedMs = Math.max(Date.parse(savedGist.updated_at || '') || 0, uploadStartTs);
 const hadMidFlightEdit = (state?.updatedAt || 0) > uploadStartTs;
 syncCfg.gistId = savedGist.id || gistIdToUse;
@@ -6427,39 +6576,46 @@ if (ui.tab === 'review') renderReview();
 if (ui.tab === 'profile') renderProfile();
 return true;
 } catch (err) {
+if (isDemoSandbox() === sandboxAtStart) {
 setSyncLog(`推送失败：${err.message}`, 'err');
 toast('推送失败，本机数据不受影响');
+}
 return false;
 } finally {
 syncBusy = false; updateSyncIndicators();
 }
 }
 async function ghPushWithCheck() {
+if (isDemoSandbox()) return toast('演示沙盒仅作只读试看，退出后即可推送云端');
+if (corruptRawSave) return toast('当前处于坏档保护态，请先导出原始坏档或点顶部「安全重置」');
 if (!isSyncConfigured()) return toast('请先配置 GitHub Token');
 if (syncBusy) return;
+if (typeof flushPendingNotes === 'function') flushPendingNotes();
+const sandboxAtStart = isDemoSandbox();
+const corruptAtStart = Boolean(corruptRawSave);
 syncBusy = true; updateSyncIndicators();
 setSyncLog('正在检查云端基线与隐私权限...');
 try {
 const remote = await ghFetchRemote();
 syncBusy = false; updateSyncIndicators();
+if (isDemoSandbox() !== sandboxAtStart || Boolean(corruptRawSave) !== corruptAtStart) return;
 if (!remote.exists || !remote.data) {
 return await executeGistWrite(state, remote.gistId || '');
 }
-const hasRemoteNewer = remote.cloudTs > (syncCfg.lastCloudTs || 0);
 const dry = mergeLoodyData(state, remote.data);
-if (hasRemoteNewer && (dry.added > 0 || dry.updated > 0)) {
+if (hasRemoteMergeDiff(dry)) {
 const rStat = getDataStats(remote.data);
 const lStat = getDataStats(state);
 openSyncModal({
 title: '检测到云端有其他设备的新改动',
-desc: '在您上次同步之后，其他设备已向该私有 Gist 推送过新记录。直接强制覆盖可能丢失另一端的打卡，建议先合并再推送。',
+desc: '云端私有 Gist 中存在本机尚未合并的内容。直接强制覆盖可能丢失另一端的打卡或备注，建议先合并再推送。',
 leftTitle: '云端最新数据',
 leftMain: `${rStat.days} 天记录`,
 leftSub: `推送于 ${fmtFullTime(remote.cloudTs)}`,
 rightTitle: '本机待推数据',
 rightMain: `${lStat.days} 天记录`,
 rightSub: `修改于 ${fmtFullTime(lStat.updatedAt)}`,
-summaryHtml: `<strong>先合并再推送：</strong>将吸收云端新增 <strong>${dry.added}</strong> 天、按模块更新 <strong>${dry.updated}</strong> 天，同时保留本机较新 <strong>${dry.keptLocal}</strong> 天后一并上传（本地自动保留回滚快照）。`,
+summaryHtml: `<strong>先合并再推送：</strong>将吸收云端新增 <strong>${dry.added}</strong> 天、按模块更新 <strong>${dry.updated}</strong> 处，同时保留本机较新 <strong>${dry.keptLocal}</strong> 天后一并上传（本地自动保留回滚快照）。`,
 actions: [
 {
 label: '强制覆盖云端',
@@ -6470,12 +6626,15 @@ onClick: () => { executeGistWrite(state, remote.gistId, '（已强制覆盖云�
 label: '先合并再推送（推荐）',
 cls: 'btn-primary',
 onClick: () => {
+if (isDemoSandbox() || corruptRawSave) return toast('当前保护态不允许推送');
 if (!createRollbackSnapshot('推送前分模块合并')) return;
+const prevState = state;
 const res = mergeLoodyData(state, remote.data);
 state = res.merged;
-if (!saveState()) return;
+if (!saveState()) { state = prevState; return; }
+clearUndoStack();
 applyTheme();
-const note = `（已合并云端 +${res.added}/更新${res.updated} 天）`;
+const note = `（已合并云端 +${res.added}/更新${res.updated} 处）`;
 executeGistWrite(state, remote.gistId, note);
 }
 }
@@ -6486,8 +6645,10 @@ return;
 await executeGistWrite(state, remote.gistId);
 } catch (err) {
 syncBusy = false; updateSyncIndicators();
+if (isDemoSandbox() === sandboxAtStart) {
 setSyncLog(err.message, 'err');
 toast('云端检查失败');
+}
 }
 }
 const SEMANTIC_TOKENS = {
@@ -7086,14 +7247,109 @@ const nowToday = todayKey();
 if (nowToday !== lastKnownToday) {
 const oldToday = lastKnownToday;
 lastKnownToday = nowToday;
-if (ui.date === oldToday && ui.focusMod === 'tiles') {
+if (ui.date === oldToday) {
 const d = parseDate(nowToday);
 ui.date = nowToday;
 ui.calY = d.getFullYear();
 ui.calM = d.getMonth();
 ui.sleepTonightMode = false;
+return { rolled: true, oldToday, newToday: nowToday };
+}
+return { rolled: true, oldToday, newToday: nowToday };
+}
+return { rolled: false, oldToday: nowToday, newToday: nowToday };
+}
+function mutateRecPair(dkA, fnA, dkB, fnB, modHint = 'flight', opts = null) {
+if (isDemoSandbox()) {
+toast('演示沙盒仅作只读试看，退出后即可正常记录');
+return false;
+}
+syncMidnightClockIfNeeded();
+const optA = Object.assign({}, opts || {}, { allowTonight: Boolean(opts && opts.allowTonightA) });
+const optB = Object.assign({}, opts || {}, { allowTonight: Boolean(opts && opts.allowTonightB) });
+if (!isDateWritable(dkA, optA) || !isDateWritable(dkB, optB)) {
+toast('这一天还没到');
+return false;
+}
+const now = Date.now();
+const preUndoSlice = !(opts && opts.skipUndo) ? captureUndoSlice() : null;
+const applySingleInMem = (dk, fn) => {
+const cur = state.records[dk];
+const rec = (cur && !cur.deleted) ? JSON.parse(JSON.stringify(cur)) : emptyRecord(dk);
+if (cur && cur.modUpdatedAt) rec.modUpdatedAt = Object.assign(emptyModTimestamps(), cur.modUpdatedAt);
+else if (cur) rec.modUpdatedAt = ensureModUpdatedAt(cur, cur.updatedAt || now);
+if (cur && cur.drinks && cur.drinks.deletedDrinkIds) rec.drinks.deletedDrinkIds = Object.assign({}, cur.drinks.deletedDrinkIds);
+if (cur && cur.flight && cur.flight.deletedEntryIds) rec.flight.deletedEntryIds = Object.assign({}, cur.flight.deletedEntryIds);
+const beforeSnap = {};
+REC_MOD_KEYS.forEach((k) => { beforeSnap[k] = JSON.stringify(rec[k]); });
+const beforeFlightIds = new Set((rec.flight?.entries || []).map((x) => x && x.id).filter(Boolean));
+fn(rec);
+if (rec.flight) {
+const afterFlightIds = new Set();
+(rec.flight.entries || []).forEach((en) => {
+if (!en || !en.id) return;
+afterFlightIds.add(en.id);
+if (!beforeFlightIds.has(en.id) && !en.createdAt) en.createdAt = now;
+if (!en.updatedAt) en.updatedAt = en.createdAt || now;
+if (rec.flight.deletedEntryIds && rec.flight.deletedEntryIds[en.id]) delete rec.flight.deletedEntryIds[en.id];
+});
+if (!rec.flight.deletedEntryIds) rec.flight.deletedEntryIds = {};
+beforeFlightIds.forEach((id) => {
+if (!afterFlightIds.has(id)) rec.flight.deletedEntryIds[id] = now;
+});
+syncFlightLegacyFields(rec.flight);
+}
+let changed = false;
+REC_MOD_KEYS.forEach((k) => {
+if (JSON.stringify(rec[k]) !== beforeSnap[k]) {
+rec.modUpdatedAt[k] = now;
+changed = true;
+}
+});
+if (!changed) return false;
+if (dayHasData(rec)) {
+delete rec.deleted;
+rec.updatedAt = now;
+state.records[dk] = rec;
+} else {
+state.records[dk] = {
+date: dk, updatedAt: now, deleted: true, modUpdatedAt: rec.modUpdatedAt,
+drinks: { items: [], caffeineTime: '', deletedDrinkIds: rec.drinks?.deletedDrinkIds || {} },
+flight: { mode: 'none', count: 1, feeling: '', details: [], entries: [], deletedEntryIds: rec.flight?.deletedEntryIds || {} }
+};
+}
+return true;
+};
+const prevA = state.records[dkA];
+const prevB = state.records[dkB];
+const cA = applySingleInMem(dkA, fnA);
+const cB = applySingleInMem(dkB, fnB);
+if (!cA && !cB) return false;
+if (opts && opts.movedEntryId) {
+const id = opts.movedEntryId;
+const aHas = (state.records[dkA]?.flight?.entries || []).some((x) => x.id === id);
+const bHas = (state.records[dkB]?.flight?.entries || []).some((x) => x.id === id);
+if (aHas && bHas) {
+state.records[dkA].flight.entries = state.records[dkA].flight.entries.filter((x) => x.id !== id);
+syncFlightLegacyFields(state.records[dkA].flight);
 }
 }
+const saved = saveState(state, true);
+if (!saved) {
+if (prevA === undefined) delete state.records[dkA]; else state.records[dkA] = prevA;
+if (prevB === undefined) delete state.records[dkB]; else state.records[dkB] = prevB;
+return false;
+}
+if (preUndoSlice) {
+const uLabel = (opts && opts.undoLabel) || '跨日释放调整';
+if (!undoStack.length || undoStack[undoStack.length - 1].snap !== preUndoSlice) {
+undoStack.push({ snap: preUndoSlice, label: uLabel, ts: now });
+if (undoStack.length > MAX_UNDO_STEPS) undoStack.shift();
+}
+updateUndoButtonUI(true);
+}
+lastEditedMod = modHint || 'flight';
+return true;
 }
 function mutateRec(dk, fn, modHint = null, opts = null) {
 if (isDemoSandbox()) {
@@ -7106,7 +7362,7 @@ toast('这一天还没到');
 return false;
 }
 const now = Date.now();
-const preStateJson = !(opts && opts.skipUndo) ? JSON.stringify(state) : null;
+const preStateJson = !(opts && opts.skipUndo) ? captureUndoSlice() : null;
 const cur = state.records[dk];
 const rec = (cur && !cur.deleted) ? JSON.parse(JSON.stringify(cur)) : emptyRecord(dk);
 if (cur && cur.modUpdatedAt) {
@@ -7435,12 +7691,12 @@ const maxMlScale = Math.round(tMl * 1.25);
 const waveScale = ml > 0 ? Math.max(0.2, Math.min(1, Number((ml / Math.max(2000, maxMlScale)).toFixed(3)))) : 0;
 const prevScale = lastDrinksWaveByDate[ui.date];
 const initScale = (prevScale !== undefined && prevScale !== waveScale) ? prevScale : waveScale;
-const numStr = ml >= 1000 ? (ml / 1000).toFixed(2) : String(ml);
+const numStr = ml === 0 ? '—' : (ml >= 1000 ? (ml / 1000).toFixed(2) : String(ml));
 const unitStr = ml >= 1000 ? 'L' : 'ml';
 const lastIt = items.length ? items[items.length - 1] : null;
 const cafLate = rec.drinks.caffeineTime === '18点后';
 const isToday = ui.date === todayKey();
-const pctMl = ml > 0 ? Math.min(999, Math.round((ml / Math.max(600, tMl)) * 100)) : 0;
+const pctMl = ml > 0 ? Math.min(999, Math.round((ml / Math.max(1, tMl)) * 100)) : 0;
 const recentMin = (isToday && lastIt && lastIt.createdAt) ? Math.floor((Date.now() - Number(lastIt.createdAt)) / 60000) : null;
 const recentStr = (recentMin !== null && recentMin >= 0 && recentMin <= 20)
 ? `${recentMin < 1 ? '刚刚' : recentMin + ' 分钟前'}记了 ${lastIt.ml} ml`
@@ -7581,7 +7837,7 @@ const tasteTags = tasteOn ? [...(rec.taste.parts || []), ...(rec.taste.poses || 
 const flArtKey = flightArtKeyForMode(primary ? primary.mode : 'none');
 const flArtHtml = `<div class="tile-art-stage">${renderHeroObject(flArtKey, 'tile-' + flArtKey)}</div>`;
 const uniqLabels = [...new Set(entries.flatMap((e) => getEntryModes(e).map((mk) => flightModeInfo(mk)?.label)).filter(Boolean))];
-const titleTxt = active ? (uniqLabels.length > 1 ? uniqLabels.slice(0, 2).join('·') : (mInfo ? mInfo.label : '已记')) : '无';
+const titleTxt = active ? (uniqLabels.length > 1 ? uniqLabels.slice(0, 2).join('·') : (mInfo ? mInfo.label : '已记')) : '—';
 const dispFeel = primary ? (primary.feeling || entries.find((x) => x.feeling)?.feeling || '') : '';
 const dispSlot = primary ? (primary.slot || '') : '';
 const feelTone = (dispFeel === '极致解压' || dispFeel === '满足助眠' || dispFeel === '很解压') ? 'good' : ((dispFeel === '略感空虚' || dispFeel === '有点掏空') ? 'bad' : 'flight');
@@ -7646,6 +7902,11 @@ el.style.transformOrigin = '';
 el.style.willChange = '';
 });
 }
+function syncExpandedPillsMask() {
+const nav = document.getElementById('expanded-pills');
+if (!nav) return;
+nav.classList.toggle('at-left', nav.scrollLeft <= 2);
+}
 function centerActiveQuickPill(instant = false) {
 const nav = document.getElementById('expanded-pills');
 const pill = nav && nav.querySelector('.q-pill.active');
@@ -7654,6 +7915,7 @@ const maxScroll = Math.max(0, nav.scrollWidth - nav.clientWidth);
 const targetLeft = Math.max(0, Math.min(maxScroll, pill.offsetLeft - (nav.clientWidth - pill.offsetWidth) / 2));
 if (instant) {
 nav.scrollLeft = targetLeft;
+syncExpandedPillsMask();
 return;
 }
 try {
@@ -7661,6 +7923,8 @@ nav.scrollTo({ left: targetLeft, behavior: 'smooth' });
 } catch (e) {
 nav.scrollLeft = targetLeft;
 }
+syncExpandedPillsMask();
+setTimeout(syncExpandedPillsMask, 260);
 }
 function setFocusModule(nextMode, sourceEl = null, slideDir = 0, customFirstRect = null) {
 closeTileQuickPop();
@@ -7696,6 +7960,15 @@ prevCard.style.opacity = '';
 }
 }
 ui.focusMod = nextMode;
+if (typeof flushPendingNotes === 'function') flushPendingNotes();
+if (nextMode === 'sleep') {
+const curToday = todayKey();
+if (ui.date === curToday && new Date().getHours() >= 20) {
+const todaySl = getRec(curToday).sleep || {};
+const morningLogged = todaySl.hours !== null || Boolean(todaySl.wake) || Boolean(todaySl.wakeTime);
+if (morningLogged) ui.sleepTonightMode = true;
+}
+}
 if (nextMode === 'food') ui.foodLedgerOpen = true;
 else if (nextMode === 'status') {
 ui.statusDetailOpen = false;
@@ -7845,17 +8118,23 @@ flipAnimTimer = setTimeout(clearPendingFlipStyles, 340);
 }
 let rapidDrinkTrack = { dk: '', key: '', ids: [], ts: 0, label: '' };
 function quickLogDrinkItem(p, dkSnap, fromTile = false) {
+const mid = syncMidnightClockIfNeeded();
+if (mid.rolled && dkSnap === mid.oldToday) dkSnap = mid.newToday;
 const nowTs = Date.now();
+const curToday = todayKey();
+const isTodayWrite = dkSnap === curToday;
 const newId = 'd_' + nowTs + '_' + Math.random().toString(36).slice(2, 5);
 const caf = isCafDrink(p);
-const slot = caf ? (dkSnap === todayKey() ? inferCurrentTimeSlot() : '14~18点') : '';
+const slot = caf ? (isTodayWrite ? inferCurrentTimeSlot() : '') : '';
+const pending = Boolean(caf && !isTodayWrite);
 const mlVal = sanitizeDrinkMl(p.ml, 350);
 const saved = mutateRec(dkSnap, (r) => {
-r.drinks.items.push({ id: newId, name: p.name, cat: p.cat, ml: mlVal, sugar: p.sugar || '', caf, timeSlot: slot, createdAt: nowTs, updatedAt: nowTs });
+r.drinks.items.push({ id: newId, name: p.name, cat: p.cat, ml: mlVal, sugar: p.sugar || '', caf, timeSlot: slot, ...(pending ? { timePending: true } : {}), createdAt: nowTs, updatedAt: nowTs });
 recomputeLatestCaffeineTime(r.drinks);
 }, 'drinks');
 triggerHaptic();
-if (fromTile) renderToday({ skipDateBar: true });
+if (mid.rolled) renderToday();
+else if (fromTile) renderToday({ skipDateBar: true });
 else refreshAfterCardEdit('drinks');
 if (!saved) return;
 const key = `${p.name}|${mlVal}`;
@@ -7867,7 +8146,9 @@ rapidDrinkTrack = { dk: dkSnap, key, ids: [newId], ts: nowTs, label: p.name };
 }
 const cnt = rapidDrinkTrack.ids.length;
 const lastIdSnap = newId;
-const msg = cnt >= 2 ? `刚记 ${cnt} 次 ${p.name} (${mlVal}ml)` : `已记 ${p.name} ${mlVal}ml`;
+const dayPrefix = mid.rolled ? `已记到 ${Number(dkSnap.slice(8))} 日 · ` : '';
+const pendSuffix = pending ? '（时段待确认）' : '';
+const msg = cnt >= 2 ? `${dayPrefix}刚记 ${cnt} 次 ${p.name} (${mlVal}ml)${pendSuffix}` : `${dayPrefix || '已记 '}${p.name} ${mlVal}ml${pendSuffix}`;
 toast(msg, {
 actionLabel: cnt >= 2 ? '撤回最后一次' : '撤销',
 duration: 3200,
@@ -8003,6 +8284,8 @@ tileQuickLiftedEl = null;
 return wasOpen;
 }
 function openTileQuickPop(modKey, tileEl) {
+const midPop = syncMidnightClockIfNeeded();
+if (midPop.rolled) renderToday();
 if (!tileEl || isDemoSandbox() || ui.date > todayKey()) return false;
 const pop = document.getElementById('tile-quick-pop');
 const mask = document.getElementById('tile-quick-mask');
@@ -8094,7 +8377,7 @@ run: () => {
 const saved = mutateRec(tonDk, (r) => { r.sleep.bedtime = curHm; }, 'sleep', { allowTonight: true, undoLabel: `今晚入睡 ${curHm}` });
 triggerHaptic();
 renderToday({ skipDateBar: true });
-if (saved) toast(`已记今晚入睡 ${curHm}（连到明早）`);
+if (saved) toast(`${curHm} 已记，明早接着填就好`);
 }
 });
 }
@@ -8106,19 +8389,8 @@ run: () => {
 let autoCalc = null;
 const saved = mutateRec(ui.date, (r) => {
 r.sleep.wakeTime = curHm;
-const calc = calcSleepDuration(r.sleep.bedtime, r.sleep.wakeTime);
-if (calc) {
-r.sleep.hours = calc.hours;
-autoCalc = calc;
-} else if (r.sleep.bedtime && !/^\d{2}:\d{2}$/.test(r.sleep.bedtime)) {
-const midMap = {
-'22点前': '21:30', '22~23点': '22:30', '23~0点': '23:30',
-'0~1点': '00:30', '1~2点': '01:30', '2~3点': '02:30', '3~4点': '03:30', '4点后': '04:30'
-};
-const midBed = midMap[r.sleep.bedtime];
-const est = midBed ? calcSleepDuration(midBed, curHm) : null;
-if (est) { r.sleep.hours = est.hours; autoCalc = est; }
-}
+const res = autoSyncSleepHoursFromTimes(r);
+if (res && res.applied) autoCalc = res.calc;
 }, 'sleep', { undoLabel: `醒来 ${curHm}` });
 triggerHaptic();
 renderToday({ skipDateBar: true });
@@ -8468,9 +8740,16 @@ const ex = rec.exercise || {};
 const st = rec.status || {};
 if (s.bedtime) {
 const exact = /^\d{2}:\d{2}$/.test(s.bedtime);
+let bedBadge = '昨晚';
+if (exact) {
+const bh = Number(s.bedtime.split(':')[0]);
+bedBadge = bh < 8 ? `凌晨 ${s.bedtime}` : `昨晚 ${s.bedtime}`;
+} else if (['0~1点', '1~2点', '2~3点', '3~4点', '4点后'].includes(s.bedtime)) {
+bedBadge = '凌晨';
+}
 nodes.push({
 sortMin: -120,
-badge: exact ? s.bedtime : '昨夜',
+badge: bedBadge,
 exact,
 modKey: 'sleep',
 title: `上床入睡 · ${s.bedtime}`,
@@ -8828,7 +9107,9 @@ const loggedRegular = regularMods.filter((m) => isModLogged(rec, m.key)).length;
 const ovBtn = document.getElementById('btn-cmd-overview');
 ovBtn.classList.toggle('hidden', isOverview);
 ovBtn.classList.toggle('all-done', regularMods.length > 0 && loggedRegular === regularMods.length);
-document.getElementById('cmd-ov-count').textContent = `${loggedRegular}/${regularMods.length}`;
+const ovCntEl = document.getElementById('cmd-ov-count');
+ovCntEl.classList.toggle('hidden', regularMods.length === 0);
+ovCntEl.textContent = `${loggedRegular}/${regularMods.length}`;
 const doneBtn = document.getElementById('btn-day-done');
 const dayLbl = ui.date === todayKey() ? '今日' : '当日';
 doneBtn.disabled = false;
@@ -8969,6 +9250,7 @@ ovBtn.innerHTML = `${ico('all', 'ico-sm')}<span>总览</span>`;
 ovBtn.addEventListener('click', () => setFocusModule('overview'));
 nav.appendChild(ovBtn);
 nav.scrollLeft = prevScroll;
+syncExpandedPillsMask();
 }
 function renderSleep(rec) {
 const curToday = todayKey();
@@ -8988,11 +9270,37 @@ const targetRec = getRec(targetDk);
 const hrs = targetRec.sleep.hours;
 const tSleep = getTargetSleep();
 const tonBanner = document.getElementById('sleep-tonight-banner');
+const tonCtaBtn = document.getElementById('btn-sleep-now-tonight');
 const tonRec = isToday ? getRec(tonDk) : null;
+const nowHmLive = fmtHM(Date.now());
+if (tonCtaBtn) {
+tonCtaBtn.classList.toggle('hidden', !inTonight);
+if (inTonight) {
+tonCtaBtn.innerHTML = `${ico('moon', 'ico-sm')}<span>${targetRec.sleep.bedtime ? `更新为此刻入睡（${nowHmLive}）` : `此刻准备睡（${nowHmLive}）`}</span>`;
+}
+}
 if (tonBanner) {
 if (inTonight) {
 tonBanner.classList.remove('hidden');
 tonBanner.innerHTML = `<span>正在记录今晚入睡（关联明早 ${tonDk.slice(5)} · 喝水与晚饭仍留在今天）</span>`;
+} else if (isToday && targetRec.sleep.bedtime && !targetRec.sleep.wakeTime && hrs === null) {
+tonBanner.classList.remove('hidden');
+tonBanner.innerHTML = `<span>昨晚 <strong>${escHtml(targetRec.sleep.bedtime)}</strong> 已记 · 刚醒吗？</span><button type="button" class="btn btn-primary btn-sm" id="btn-sleep-wake-now" style="min-height:26px;padding:2px 10px;font-size:11.5px;">刚醒 (${nowHmLive})</button>`;
+const wnBtn = document.getElementById('btn-sleep-wake-now');
+if (wnBtn) {
+wnBtn.addEventListener('click', () => {
+triggerHaptic();
+const hm = fmtHM(Date.now());
+let syncRes = null;
+const ok = mutateRec(ui.date, (r) => {
+r.sleep.wakeTime = hm;
+r.sleep.manualHours = false;
+syncRes = autoSyncSleepHoursFromTimes(r);
+}, 'sleep', { undoLabel: `今晨醒来 ${hm}` });
+refreshAfterCardEdit('sleep');
+if (ok) toast(syncRes && syncRes.applied ? `已记醒来 ${hm} · 睡眠 ${syncRes.calc.hours.toFixed(1)}h` : `已记醒来 ${hm}`);
+});
+}
 } else if (isToday && tonRec && tonRec.sleep && tonRec.sleep.bedtime) {
 tonBanner.classList.remove('hidden');
 tonBanner.innerHTML = `<span>今晚已记入睡 <strong>${escHtml(tonRec.sleep.bedtime)}</strong>（连到明早 ${tonDk.slice(5)}）</span><button type="button" class="btn btn-sm" id="btn-sleep-peek-tonight" style="min-height:24px;padding:1px 8px;font-size:11px;">查看/修改</button>`;
@@ -9028,7 +9336,11 @@ cmpEl.classList.add('hidden');
 } else {
 const parts = [];
 if (calcInfo) {
-parts.push(`<span><strong>${escHtml(targetRec.sleep.bedtime)}→${escHtml(targetRec.sleep.wakeTime)}</strong> (${calcInfo.label})</span>`);
+const bedDisp = calcInfo.exact ? targetRec.sleep.bedtime : `${targetRec.sleep.bedtime}(约)`;
+parts.push(`<span><strong>${escHtml(bedDisp)}→${escHtml(targetRec.sleep.wakeTime)}</strong> (${calcInfo.label})</span>`);
+if (hrs !== null && Math.abs(Number(hrs) - calcInfo.hours) >= 0.1) {
+parts.push(`<button type="button" class="btn btn-sm" id="btn-sleep-recalc-time" style="min-height:22px;padding:1px 8px;font-size:11px;">按时间重算 ${calcInfo.hours.toFixed(1)}h</button>`);
+}
 }
 parts.push(`<span>目标 <strong>${tSleep.toFixed(1)}h</strong></span>`);
 const base = getRecentSleepBaseline(ui.date);
@@ -9043,6 +9355,18 @@ parts.push(`<span class="${cls}">${escHtml(debtInfo.label)}</span>`);
 }
 cmpEl.innerHTML = parts.join('<span class="cmp-sep">·</span>');
 cmpEl.classList.remove('hidden');
+const rcBtn = document.getElementById('btn-sleep-recalc-time');
+if (rcBtn && calcInfo) {
+rcBtn.addEventListener('click', () => {
+triggerHaptic();
+const ok = mutateRec(ui.date, (r) => {
+r.sleep.hours = calcInfo.hours;
+r.sleep.manualHours = false;
+}, 'sleep', { undoLabel: `按时间重算 ${calcInfo.hours.toFixed(1)}h` });
+refreshAfterCardEdit('sleep');
+if (ok) toast(`已按入睡与醒来重算为 ${calcInfo.hours.toFixed(1)}h`);
+});
+}
 }
 }
 const t1 = getT1Factors(ui.date);
@@ -9053,7 +9377,7 @@ if (hasEcho) {
 document.getElementById('sleep-t1-echo-text').textContent = `昨夜线索：${t1.text}`;
 }
 const sliderEl = document.getElementById('sleep-slider');
-sliderEl.value = hrs !== null ? hrs : tSleep;
+sliderEl.value = hrs !== null ? Math.min(12, Math.max(3, Number(hrs))) : tSleep;
 const ticks = document.getElementById('sleep-ticks');
 ticks.innerHTML = '';
 for (let idx = 0; idx <= 18; idx++) {
@@ -9068,7 +9392,7 @@ b.className = 'tick-btn' + (isMajor ? ' major' : '') + (isOddMajor ? ' odd-major
 b.innerHTML = `<span class="tick-line"></span><span class="tick-lbl">${isMajor ? v : ''}</span>`;
 b.addEventListener('click', () => {
 triggerHaptic();
-mutateRec(ui.date, (r) => { r.sleep.hours = v; }, 'sleep', { undoLabel: `睡眠设为 ${v.toFixed(1)}h` });
+mutateRec(ui.date, (r) => { r.sleep.hours = v; r.sleep.manualHours = true; }, 'sleep', { undoLabel: `睡眠设为 ${v.toFixed(1)}h` });
 refreshAfterCardEdit('sleep');
 });
 ticks.appendChild(b);
@@ -9079,9 +9403,15 @@ const isExactBed = /^\d{2}:\d{2}$/.test(bedVal);
 const isExactWake = /^\d{2}:\d{2}$/.test(wakeVal);
 const bedOptsShow = (bedVal && !isExactBed && !BEDTIME_OPTS.includes(bedVal)) ? [...BEDTIME_OPTS, bedVal] : BEDTIME_OPTS;
 renderSinglePills('sleep-bedtime', bedOptsShow, bedVal, (val) => {
-const ok = mutateRec(targetDk, (r) => { r.sleep.bedtime = r.sleep.bedtime === val ? '' : val; }, 'sleep', { allowTonight: inTonight, undoLabel: '入睡时段' });
+let syncRes = null;
+const ok = mutateRec(targetDk, (r) => {
+r.sleep.bedtime = r.sleep.bedtime === val ? '' : val;
+if (!inTonight && r.sleep.bedtime && r.sleep.wakeTime) syncRes = autoSyncSleepHoursFromTimes(r);
+}, 'sleep', { allowTonight: inTonight, undoLabel: '入睡时段' });
 refreshAfterCardEdit('sleep');
-if (ok && inTonight && val) toast(`已记今晚入睡 ${val}（连到明早）`);
+if (!ok) return;
+if (inTonight && val) toast(`${val} 已记，明早接着填就好`);
+else if (syncRes && syncRes.applied) toast(`已按时段推算睡眠 ${syncRes.calc.hours.toFixed(1)}h`);
 }, 'pill-sm', 'bedtime');
 const exactBedIn = document.getElementById('sleep-bedtime-exact');
 const exactClearBtn = document.getElementById('btn-sleep-exact-clear');
@@ -9101,24 +9431,15 @@ const smartBox = document.getElementById('sleep-smart-hint');
 if (smartBox) {
 let sugHours = null;
 if (!inTonight && hrs === null && !isExactWake && bedVal && isToday) {
-let bedMin = null;
-if (isExactBed) {
-const [bh, bm] = bedVal.split(':').map(Number);
-bedMin = bh * 60 + bm;
-} else {
-const midMap = {
-'22点前': 21 * 60 + 30, '22~23点': 22 * 60 + 30, '23~0点': 23 * 60 + 30,
-'0~1点': 30, '1~2点': 90, '2~3点': 150, '3~4点': 210, '4点后': 270
-};
-if (midMap[bedVal] !== undefined) bedMin = midMap[bedVal];
-}
-if (bedMin !== null) {
+const bedResolved = resolveBedtimeHHMM(bedVal);
+if (bedResolved) {
+const [bh, bm] = bedResolved.hhmm.split(':').map(Number);
+const bedMin = bh * 60 + bm;
 const nowD = new Date();
 const nowMin = nowD.getHours() * 60 + nowD.getMinutes();
 let diffMin = nowMin - bedMin;
 if (diffMin < 0) diffMin += 1440;
-const roundedH = Math.round((diffMin / 60) * 2) / 2;
-if (roundedH >= 3 && roundedH <= 12) sugHours = roundedH;
+if (diffMin >= 30 && diffMin <= 960) sugHours = Math.round((diffMin / 60) * 10) / 10;
 }
 }
 if (sugHours !== null) {
@@ -9128,9 +9449,9 @@ const adoptBtn = document.getElementById('btn-sleep-adopt-sug');
 if (adoptBtn) {
 adoptBtn.addEventListener('click', () => {
 triggerHaptic();
-mutateRec(ui.date, (r) => { r.sleep.hours = sugHours; }, 'sleep', { undoLabel: `采用睡眠 ${sugHours.toFixed(1)}h` });
+const ok = mutateRec(ui.date, (r) => { r.sleep.hours = sugHours; r.sleep.manualHours = false; }, 'sleep', { undoLabel: `采用睡眠 ${sugHours.toFixed(1)}h` });
 refreshAfterCardEdit('sleep');
-toast(`已采用推算时长 ${sugHours.toFixed(1)}h`);
+if (ok) toast(`已采用推算时长 ${sugHours.toFixed(1)}h`);
 });
 }
 } else {
@@ -9493,13 +9814,14 @@ refreshAfterCardEdit('drinks');
 const ml = totalMl(items);
 document.getElementById('drinks-total').textContent = ml >= 1000 ? `${(ml / 1000).toFixed(2)} L` : `${ml} ml`;
 const tMl = getTargetMl();
-const tPct = Math.min(100, Math.round((ml / Math.max(1, tMl)) * 100));
+const realPct = ml > 0 ? Math.min(999, Math.round((ml / Math.max(1, tMl)) * 100)) : 0;
+const barPct = Math.min(100, realPct);
 const tTxt = document.getElementById('drinks-target-txt');
 const tPctEl = document.getElementById('drinks-target-pct');
 const tFill = document.getElementById('drinks-target-fill');
 if (tTxt) tTxt.textContent = `今日目标 ${tMl} ml${ml >= tMl ? ' · 已达标' : ` · 还差 ${tMl - ml} ml`}`;
-if (tPctEl) tPctEl.textContent = `${tPct}%`;
-if (tFill) tFill.style.width = `${tPct}%`;
+if (tPctEl) tPctEl.textContent = `${realPct}%`;
+if (tFill) tFill.style.width = `${barPct}%`;
 const pBox = document.getElementById('drink-presets');
 pBox.innerHTML = '';
 (state.settings.drinkPresets || []).forEach((p) => {
@@ -9558,11 +9880,16 @@ DRINK_SIZES.forEach((sz) => {
 const b = document.createElement('button'); b.type = 'button'; b.className = 'pill pill-sm';
 b.textContent = `${sz.label} ${sz.ml}ml`;
 b.addEventListener('click', () => {
-const slot = def.caf ? (ui.date === todayKey() ? inferCurrentTimeSlot() : '14~18点') : '';
-mutateRec(ui.date, (r) => {
-r.drinks.items.push({ id: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: `${sz.label}${def.name}`, cat: def.name, ml: sz.ml, sugar: def.hasSugar ? (ui.drinkSugar || '无糖') : '', caf: def.caf, timeSlot: slot });
+const mid = syncMidnightClockIfNeeded();
+const isTodayWrite = ui.date === todayKey();
+const slot = def.caf ? (isTodayWrite ? inferCurrentTimeSlot() : '') : '';
+const pending = Boolean(def.caf && !isTodayWrite);
+const ok = mutateRec(ui.date, (r) => {
+r.drinks.items.push({ id: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: `${sz.label}${def.name}`, cat: def.name, ml: sz.ml, sugar: def.hasSugar ? (ui.drinkSugar || '无糖') : '', caf: def.caf, timeSlot: slot, ...(pending ? { timePending: true } : {}) });
 recomputeLatestCaffeineTime(r.drinks);
 }, 'drinks');
+if (ok && pending) toast(`已补记 ${sz.label}${def.name}（提神时段待确认）`);
+else if (ok && mid.rolled) toast(`已记到 ${Number(ui.date.slice(8))} 日 · ${sz.label}${def.name}`);
 ui.openDrink = null; ui.otherDrinksOpen = false; refreshAfterCardEdit('drinks');
 });
 szRow.appendChild(b);
@@ -9750,10 +10077,20 @@ ui.exUndoRest = null;
 mutateRec(ui.date, (r) => {
 if (t === '没动') { r.exercise.types = active ? [] : ['没动']; r.exercise.duration = ''; r.exercise.effort = ''; r.exercise.muscles = []; r.exercise.entries = []; }
 else {
+const hadSplitMins = (r.exercise.entries || []).some((x) => Number(x && x.mins) > 0);
 r.exercise.types = r.exercise.types.filter((x) => x !== '没动');
 r.exercise.types = active ? r.exercise.types.filter((x) => x !== t) : [...r.exercise.types, t];
 if (!r.exercise.types.length) { r.exercise.duration = ''; r.exercise.effort = ''; r.exercise.muscles = []; r.exercise.entries = []; }
-else if (!isStrengthTypeList(r.exercise.types)) { r.exercise.muscles = []; }
+else {
+if (Array.isArray(r.exercise.entries) && r.exercise.entries.length) {
+r.exercise.entries = r.exercise.entries.filter((x) => x && r.exercise.types.includes(x.type));
+if (hadSplitMins) {
+const sumM = r.exercise.entries.reduce((s, x) => s + (Number(x.mins) || 0), 0);
+r.exercise.duration = sumM > 0 ? `${sumM}m` : '';
+}
+}
+if (!isStrengthTypeList(r.exercise.types)) { r.exercise.muscles = []; }
+}
 }
 }, 'exercise');
 refreshAfterCardEdit('exercise');
@@ -9998,14 +10335,19 @@ const fromDk = curOwnerDk;
 const toDk = curIsLinked ? curToday : tonDk;
 const movedCopy = JSON.parse(JSON.stringify(curEntry));
 movedCopy.updatedAt = Date.now();
-mutateRec(fromDk, (r) => {
-r.flight.entries = (r.flight.entries || []).filter((x) => x.id !== curEntry.id);
-}, 'flight', { allowTonight: fromDk === tonDk });
-const ok = mutateRec(toDk, (r) => {
+const ok = mutateRecPair(
+fromDk,
+(r) => { r.flight.entries = (r.flight.entries || []).filter((x) => x.id !== curEntry.id); },
+toDk,
+(r) => {
 if (!Array.isArray(r.flight.entries)) r.flight = normalizeFlightObj(r.flight, Date.now());
+r.flight.entries = r.flight.entries.filter((x) => x.id !== movedCopy.id);
 r.flight.entries.push(movedCopy);
-}, 'flight', { allowTonight: toDk === tonDk });
-ui.activeFlightEntryId = movedCopy.id;
+},
+'flight',
+{ allowTonightA: fromDk === tonDk, allowTonightB: toDk === tonDk, movedEntryId: movedCopy.id, undoLabel: toDk === tonDk ? '释放连到明早' : '释放改记今日' }
+);
+if (ok) ui.activeFlightEntryId = movedCopy.id;
 refreshAfterCardEdit('flight');
 if (ok) toast(toDk === tonDk ? `已连到明早 (${tonDk.slice(5)})` : '已改记到今日');
 });
@@ -10198,12 +10540,19 @@ triggerHaptic();
 if (isToday && !curIsLinked && sl === '睡前' && new Date().getHours() >= 18) {
 const moved = JSON.parse(JSON.stringify(curEntry));
 moved.slot = '睡前'; moved.updatedAt = Date.now();
-mutateRec(curToday, (r) => { r.flight.entries = (r.flight.entries || []).filter((x) => x.id !== curEntry.id); }, 'flight');
-const ok = mutateRec(tonDk, (r) => {
+const ok = mutateRecPair(
+curToday,
+(r) => { r.flight.entries = (r.flight.entries || []).filter((x) => x.id !== curEntry.id); },
+tonDk,
+(r) => {
 if (!Array.isArray(r.flight.entries)) r.flight = normalizeFlightObj(r.flight, Date.now());
+r.flight.entries = r.flight.entries.filter((x) => x.id !== moved.id);
 r.flight.entries.push(moved);
-}, 'flight', { allowTonight: true });
-ui.activeFlightEntryId = moved.id;
+},
+'flight',
+{ allowTonightB: true, movedEntryId: moved.id, undoLabel: '睡前释放连到明早' }
+);
+if (ok) ui.activeFlightEntryId = moved.id;
 refreshAfterCardEdit('flight');
 if (ok) toast(`已自动连到明早 (${tonDk.slice(5)})`);
 return;
@@ -10211,12 +10560,19 @@ return;
 if (isToday && curIsLinked && sl !== '睡前') {
 const moved = JSON.parse(JSON.stringify(curEntry));
 moved.slot = sl; moved.updatedAt = Date.now();
-mutateRec(tonDk, (r) => { r.flight.entries = (r.flight.entries || []).filter((x) => x.id !== curEntry.id); }, 'flight', { allowTonight: true });
-mutateRec(curToday, (r) => {
+const ok = mutateRecPair(
+tonDk,
+(r) => { r.flight.entries = (r.flight.entries || []).filter((x) => x.id !== curEntry.id); },
+curToday,
+(r) => {
 if (!Array.isArray(r.flight.entries)) r.flight = normalizeFlightObj(r.flight, Date.now());
+r.flight.entries = r.flight.entries.filter((x) => x.id !== moved.id);
 r.flight.entries.push(moved);
-}, 'flight');
-ui.activeFlightEntryId = moved.id;
+},
+'flight',
+{ allowTonightA: true, movedEntryId: moved.id, undoLabel: '释放改回今日' }
+);
+if (ok) ui.activeFlightEntryId = moved.id;
 refreshAfterCardEdit('flight');
 return;
 }
@@ -10407,6 +10763,7 @@ renderTasteSpace();
 openOverlaySheet('taste-space-mask', 'taste-space');
 }
 function closeTasteSpace() {
+if (typeof flushPendingNotes === 'function') flushPendingNotes();
 ui.tasteEditImg = false;
 closeOverlaySheet('taste-space-mask');
 }
@@ -10644,14 +11001,14 @@ const recs = all.filter((dk) => dayHasEffectiveLog(state.records[dk])).map((dk) 
 let sSum = 0, sN = 0, wSum = 0, wN = 0, vSum = 0, vN = 0, vPass = 0, pSum = 0, pN = 0;
 let scSum = 0, scN = 0, stLoggedN = 0, mlSum = 0, drN = 0, exDays = 0, exRestDays = 0, exMins = 0, exHas90Plus = false, exMissingDurN = 0;
 let soloN = 0, mutualN = 0, dominantN = 0, servicedN = 0, flightEntryCount = 0, napDays = 0, unpDays = 0;
-const lows = [], highs = [];
+const lows = [];
 recs.forEach(({ dk, rec }) => {
 if (rec.sleep.hours !== null) { sSum += Number(rec.sleep.hours); sN++; }
 const wv = valOf(WAKE_OPTS, rec.sleep.wake); if (wv !== null) { wSum += wv; wN++; }
 const vv = valOf(VEG_OPTS, rec.food.veg); if (vv !== null) { vSum += vv; vN++; if (vv >= 3) vPass++; }
 const pv = valOf(PROTEIN_OPTS, rec.food.protein); if (pv !== null) { pSum += pv; pN++; }
 const sv = valOf(STATUS_TIERS, rec.status.tier);
-if (sv !== null) { scSum += sv; scN++; if (sv <= 2) lows.push({ dk, rec }); if (sv === 5) highs.push({ dk, rec }); }
+if (sv !== null) { scSum += sv; scN++; if (sv <= 2) lows.push({ dk, rec }); }
 if (hasStatusSignCheck(rec)) stLoggedN++;
 if ((rec.drinks.items || []).length > 0) {
 mlSum += totalMl(rec.drinks.items);
@@ -10695,7 +11052,7 @@ scoreAvg: scN ? scSum / scN : null,
 mlAvg: drN ? Math.round(mlSum / drN) : null,
 drN,
 exDays, exRestDays, exMins, exHas90Plus, exMissingDurN,
-soloN, mutualN, dominantN, servicedN, flightEntryCount, duoN: mutualN + dominantN + servicedN, napDays, unpDays, lows, highs
+soloN, mutualN, dominantN, servicedN, flightEntryCount, napDays, unpDays, lows
 };
 }
 function computeAttributions(dateKeys, opts = null) {
@@ -11818,8 +12175,16 @@ row.style.borderColor = on ? 'var(--accent)' : '';
 row.style.background = on ? 'var(--accent-soft)' : '';
 row.innerHTML = `<div><strong>${dk}</strong> <span class="meta">${wkStr(dk)} · 睡${r.sleep.hours ?? '-'}h · ${r.status.tier || '未记状态'}</span></div><span class="badge">${on ? '✓ 确定无' : '未确认'}</span>`;
 row.addEventListener('click', () => {
-if (on) delete state.confirmedNoFlightDates[dk];
-else state.confirmedNoFlightDates[dk] = Date.now();
+const nowTs = Date.now();
+if (!state.deletedIds) state.deletedIds = { weights: {}, reviews: {}, experimentHistory: {}, attrQuestions: {}, confirmedNoFlightDates: {} };
+if (!state.deletedIds.confirmedNoFlightDates) state.deletedIds.confirmedNoFlightDates = {};
+if (on) {
+delete state.confirmedNoFlightDates[dk];
+state.deletedIds.confirmedNoFlightDates[dk] = nowTs;
+} else {
+state.confirmedNoFlightDates[dk] = nowTs;
+delete state.deletedIds.confirmedNoFlightDates[dk];
+}
 saveState();
 renderList();
 renderAttrSection();
@@ -12298,10 +12663,7 @@ if (!rec || rec.deleted || !rec.sleep) return null;
 const bedRaw = rec.sleep.bedtime || '';
 const wakeRaw = rec.sleep.wakeTime || '';
 const hrs = rec.sleep.hours !== null && rec.sleep.hours !== undefined ? Number(rec.sleep.hours) : null;
-const bucketMid = {
-'22点前': '21:30', '22~23点': '22:30', '23~0点': '23:30',
-'0~1点': '00:30', '1~2点': '01:30', '2~3点': '02:30', '3~4点': '03:30', '4点后': '04:30'
-};
+const bucketMid = BEDTIME_BUCKET_MID_HHMM;
 const isExactBed = /^\d{2}:\d{2}$/.test(bedRaw);
 const isExactWake = /^\d{2}:\d{2}$/.test(wakeRaw);
 let bedOff = isExactBed ? timeStrToBandOffset(bedRaw, false) : (bucketMid[bedRaw] ? timeStrToBandOffset(bucketMid[bedRaw], false) : null);
@@ -12483,24 +12845,27 @@ return null;
 function saveSavedGeo(geo) {
 try { localStorage.setItem(LOCAL_GEO_KEY, JSON.stringify(geo)); } catch (e) {}
 }
-function loadWeatherCache(dk) {
+function weatherCacheKey(dk, cityName = '') {
+return `${dk}|${String(cityName || 'default').trim() || 'default'}`;
+}
+function loadWeatherCache(dk, cityName = '') {
 try {
 const raw = localStorage.getItem(LOCAL_WX_CACHE_KEY);
 if (!raw) return null;
 const map = JSON.parse(raw);
-const item = map && map[dk];
+const item = map && map[weatherCacheKey(dk, cityName)];
 if (item && Date.now() - (item.ts || 0) < 4 * 3600000) return item;
 } catch (e) {}
 return null;
 }
-function saveWeatherCache(dk, payload) {
+function saveWeatherCache(dk, cityName, payload) {
 try {
 const raw = localStorage.getItem(LOCAL_WX_CACHE_KEY);
 const map = raw ? JSON.parse(raw) : {};
-const keys = Object.keys(map).sort().slice(-10);
+const keys = Object.keys(map).sort().slice(-12);
 const next = {};
 keys.forEach((k) => { next[k] = map[k]; });
-next[dk] = Object.assign({ ts: Date.now() }, payload);
+next[weatherCacheKey(dk, cityName)] = Object.assign({ ts: Date.now() }, payload);
 localStorage.setItem(LOCAL_WX_CACHE_KEY, JSON.stringify(next));
 } catch (e) {}
 }
@@ -12600,25 +12965,28 @@ renderWeatherSheet();
 openOverlaySheet('weather-sheet-mask', 'sheet-weather');
 }
 async function fetchAutoWeatherToday(force = false) {
-const dk = todayKey();
-if (ui.date !== dk) return toast('自动获取仅支持今日，历史日期请直接手点 5 档');
+if (isDemoSandbox()) return toast('演示沙盒仅作只读试看');
+const reqDk = todayKey();
+if (ui.date !== reqDk) return toast('自动获取仅支持今日，历史日期请直接手点 5 档');
 const btn = document.getElementById('btn-weather-auto');
-if (!force) {
-const cached = loadWeatherCache(dk);
+const preWxModTs = getEffectiveModTs(state.records[reqDk], 'weather');
+const sandboxAtStart = isDemoSandbox();
+let geo = loadSavedGeo();
+if (!force && geo) {
+const cached = loadWeatherCache(reqDk, geo.name);
 if (cached && cached.type) {
-mutateRec(dk, (r) => {
+const ok = mutateRec(reqDk, (r) => {
 r.weather = { type: cached.type, feel: r.weather?.feel || cached.feel || '', temp: cached.temp || '', auto: true };
 }, 'weather');
 renderWeatherSheet();
 renderDateBar();
-renderTodayBattery(getRec(dk));
-toast(`已同步今日天候：${cached.type}${cached.temp ? ' ' + cached.temp : ''}`);
+renderTodayBattery(getRec(reqDk));
+if (ok) toast(`已同步今日天候（${geo.name}）：${cached.type}${cached.temp ? ' ' + cached.temp : ''}`);
 return;
 }
 }
 if (btn) { btn.disabled = true; btn.textContent = '获取中...'; }
 try {
-let geo = loadSavedGeo();
 if (!geo) {
 if (!navigator.geolocation) throw new Error('浏览器不支持定位，请点左侧「常驻城市」选择');
 geo = await new Promise((resolve, reject) => {
@@ -12630,12 +12998,14 @@ navigator.geolocation.getCurrentPosition(
 });
 saveSavedGeo(geo);
 }
+const reqCity = geo.name;
 const url = `https://api.open-meteo.com/v1/forecast?latitude=${geo.lat}&longitude=${geo.lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`;
 const res = await fetch(url);
 if (!res.ok) throw new Error('天气服务暂不可用，可先 1 秒手点');
 const data = await res.json();
 const cur = data && data.current;
 if (!cur) throw new Error('返回数据为空，请手动点选');
+if (isDemoSandbox() !== sandboxAtStart || corruptRawSave) return;
 const mappedType = mapWmoToWeatherType(cur.weather_code);
 const tempNum = Number(cur.temperature_2m);
 const humNum = Number(cur.relative_humidity_2m);
@@ -12648,14 +13018,22 @@ else if (tempNum <= 8) autoFeel = '阴冷刺骨';
 else if (windNum >= 24) autoFeel = '风大';
 else if (tempNum >= 14 && tempNum <= 25 && humNum < 72) autoFeel = '清爽舒适';
 }
-saveWeatherCache(dk, { type: mappedType, temp: tempStr, feel: autoFeel });
-mutateRec(dk, (r) => {
+saveWeatherCache(reqDk, reqCity, { type: mappedType, temp: tempStr, feel: autoFeel });
+const curWxModTs = getEffectiveModTs(state.records[reqDk], 'weather');
+const curGeo = loadSavedGeo();
+const userChangedCity = Boolean(curGeo && curGeo.name !== reqCity);
+const userPickedManual = curWxModTs > preWxModTs && !state.records[reqDk]?.weather?.auto;
+if (ui.date !== reqDk || userPickedManual || userChangedCity) {
+toast('已拉取到最新天气，当前保留你的手选');
+return;
+}
+const ok = mutateRec(reqDk, (r) => {
 r.weather = { type: mappedType, feel: r.weather?.feel || autoFeel, temp: tempStr, auto: true };
 }, 'weather');
 renderWeatherSheet();
 renderDateBar();
-renderTodayBattery(getRec(dk));
-toast(`已获取（${geo.name}）：${mappedType}${tempStr ? ' ' + tempStr : ''}`);
+renderTodayBattery(getRec(reqDk));
+if (ok) toast(`已获取（${reqCity}）：${mappedType}${tempStr ? ' ' + tempStr : ''}`);
 } catch (err) {
 toast(err && err.message ? err.message : '自动获取失败，请直接手点 5 档', { duration: 3000 });
 if (!loadSavedGeo()) { ui.weatherCityOpen = true; renderWeatherSheet(); }
@@ -12764,7 +13142,8 @@ if (h >= tSleep) sHit++;
 const bt = rec.sleep?.bedtime || '';
 if (bt) {
 bedN++;
-const off = /^\d{2}:\d{2}$/.test(bt) ? timeStrToBandOffset(bt, false) : ({ '22点前': 210, '22~23点': 270, '23~0点': 330 }[bt] ?? 420);
+const bedInfoG = resolveBedtimeHHMM(bt);
+const off = bedInfoG ? timeStrToBandOffset(bedInfoG.hhmm, false) : null;
 if (off !== null && off <= 360) earlyBed++;
 }
 const prev = state.records[addDays(dk, -1)];
@@ -13501,15 +13880,15 @@ const tmpCanvas = document.createElement('canvas');
 const tctx = tmpCanvas.getContext('2d');
 const wrapText = (ctx, text, maxW, font) => {
 ctx.font = font;
-const chars = Array.from(String(text || ''));
+const tokens = String(text || '').match(/[A-Za-z0-9]+(?:[.\-/:][A-Za-z0-9]+)*(?:%|kg|ml|h|m|L)?|[\s\S]/g) || [];
 const out = [];
 let cur = '';
-chars.forEach((ch) => {
-if (ctx.measureText(cur + ch).width > maxW && cur) {
-out.push(cur);
-cur = ch;
+tokens.forEach((tk) => {
+if (ctx.measureText(cur + tk).width > maxW && cur) {
+out.push(cur.trimEnd());
+cur = tk.trimStart ? tk.trimStart() : tk;
 } else {
-cur += ch;
+cur += tk;
 }
 });
 if (cur) out.push(cur);
@@ -13722,7 +14101,7 @@ y += card3H + 22;
 }
 ctx.fillStyle = C.muted;
 ctx.font = `600 14px ${fontBase}`;
-const footTxt = `Generated locally by Loody v1.5.2 · ${todayKey()}`;
+const footTxt = `Generated locally by Loody v1.5.3 · ${todayKey()}`;
 ctx.fillText(footTxt, (W - ctx.measureText(footTxt).width) / 2, totalH - 28);
 const fname = `loody-brief-${a.start.replace(/-/g, '')}-${a.end.replace(/-/g, '')}.png`;
 canvas.toBlob(async (blob) => {
@@ -13842,12 +14221,17 @@ row.innerHTML = `
             `;
 row.querySelector('.btn-man-past').addEventListener('click', () => {
 if (!Array.isArray(state.manualArchived)) state.manualArchived = [];
+const nowArchTs = Date.now();
+const baseKey = item.baseId || String(item.id || '').replace(/_\d{13}$/, '');
+state.manualArchived = state.manualArchived.filter((x) => (x.baseId || String(x.id || '').replace(/_\d{13}$/, '')) !== baseKey);
 state.manualArchived.unshift({
-id: item.id + '_' + Date.now(),
+id: baseKey + '_' + nowArchTs,
+baseId: baseKey,
 text: item.text,
 startDate: item.confirmedAt ? fmtDate(new Date(item.confirmedAt)) : allDks[0],
 endDate: todayKey(),
-archivedAt: Date.now()
+archivedAt: nowArchTs,
+updatedAt: nowArchTs
 });
 state.manualConfirmed = (state.manualConfirmed || []).filter((x) => x.id !== item.id);
 const ok = saveState();
@@ -13884,7 +14268,9 @@ d.style.cssText = 'display:flex;align-items:center;justify-content:space-between
 d.innerHTML = `<span style="flex:1;">${escHtml(cand.text)}</span><button type="button" class="btn btn-sm btn-man-like" style="min-height:24px;padding:1px 9px;font-size:11px;flex-shrink:0;">像我</button>`;
 d.querySelector('.btn-man-like').addEventListener('click', () => {
 if (!Array.isArray(state.manualConfirmed)) state.manualConfirmed = [];
-state.manualConfirmed.unshift({ id: cand.id, text: cand.text, confirmedAt: Date.now(), updatedAt: Date.now() });
+const nowLikeTs = Date.now();
+state.manualArchived = (state.manualArchived || []).filter((x) => (x.baseId || String(x.id || '').replace(/_\d{13}$/, '')) !== cand.id);
+state.manualConfirmed.unshift({ id: cand.id, baseId: cand.id, text: cand.text, confirmedAt: nowLikeTs, updatedAt: nowLikeTs });
 const ok = saveState();
 renderBodyManual();
 if (ok) toast('已收入「我自己认同的」');
@@ -14062,7 +14448,7 @@ const lw = ws.length ? ws[ws.length - 1] : null;
 const fw = ws.length >= 2 ? ws[0] : null;
 const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
 const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasEffectiveLog(state.records[k])).length;
-document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.5.2';
+document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.5.3';
 document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
 document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
 const hubBkSub = document.getElementById('hub-backup-sub');
@@ -14440,7 +14826,7 @@ box.appendChild(slot);
 });
 }
 function renderSubBackup() {
-ui.confirmReset = false; ui.confirmClear = false; ui.confirmRollbackSub = false;
+ui.confirmClear = false; ui.confirmRollbackSub = false;
 document.getElementById('btn-reset-demo').textContent = isDemoSandbox() ? '退出 42 天演示沙盒' : '试看 42 天演示沙盒（只读）';
 document.getElementById('btn-clear-all').textContent = '清空全部数据';
 const recCount = Object.keys(state.records).filter((k) => dayHasEffectiveLog(state.records[k])).length;
@@ -14459,9 +14845,14 @@ document.getElementById('gh-gist-id').value = syncCfg.gistId || '';
 const snap = getRollbackSnapshot();
 const rbCard = document.getElementById('rollback-card');
 rbCard.classList.toggle('hidden', !snap);
+const syncLocked = isDemoSandbox() || Boolean(corruptRawSave);
+['btn-gh-pull', 'btn-gh-push', 'btn-gh-test-quick', 'btn-rollback-restore'].forEach((id) => {
+const b = document.getElementById(id);
+if (b) b.disabled = syncLocked || syncBusy;
+});
 if (snap) {
 document.getElementById('rollback-meta').textContent = `${fmtFullTime(snap.savedAt)} · ${snap.reason}（${snap.days} 天）`;
-document.getElementById('btn-rollback-restore').textContent = '恢复上次同步/导入前';
+document.getElementById('btn-rollback-restore').textContent = syncLocked ? '演示/保护态已锁定' : '恢复上次同步/导入前';
 }
 updateSyncIndicators();
 }
@@ -14472,6 +14863,7 @@ if (tab === 'review') return `${base}|${ui.revStart}|${ui.revEnd}|${ui.attrMode}
 return `${base}|${ui.profSub || 'hub'}|${getIconStyle()}|${getDesktopIconId()}`;
 }
 function switchTab(tab, opts = null) {
+if (typeof flushPendingNotes === 'function') flushPendingNotes();
 closeAllTransientSheets();
 const prevTab = ui.tab;
 const tabOrder = ['today', 'review', 'profile'];
@@ -14519,9 +14911,10 @@ el.innerHTML = renderHeroObject(m.key, 'hdr-' + m.key);
 });
 }
 function exportJsonBackup() {
+if (typeof flushPendingNotes === 'function') flushPendingNotes();
 const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
 const url = URL.createObjectURL(blob);
-const a = document.createElement('a'); a.href = url; a.download = `loody-v1.5.2-${todayKey().replace(/-/g, '')}.json`;
+const a = document.createElement('a'); a.href = url; a.download = `loody-v1.5.3-${todayKey().replace(/-/g, '')}.json`;
 document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
 toast('已导出 JSON 备份');
 }
@@ -14546,13 +14939,14 @@ const pCnt = countUnsyncedEdits();
 const pTxt = unsavedMemoryDirty ? ' · 有未存好改动' : (pCnt > 0 ? ` · 之后还有 ${pCnt} 笔在本机` : '');
 document.getElementById('qsync-status-text').textContent = `本机 ${locTs ? fmtHM(locTs) : daysCnt + '天'} · 备份 ${syncCfg.lastSyncedAt ? fmtHM(syncCfg.lastSyncedAt) : '未备'}${pTxt}`;
 document.getElementById('btn-qsync-toggle-cfg').textContent = ui.qsyncCfgOpen ? '收起配置' : '修改配置';
+const syncLocked = isDemoSandbox() || Boolean(corruptRawSave);
 const pushBtn = document.getElementById('btn-qsync-push');
 const pullBtn = document.getElementById('btn-qsync-pull');
 const chkBtn = document.getElementById('btn-qsync-check');
-pushBtn.disabled = syncBusy;
-pullBtn.disabled = syncBusy;
-chkBtn.disabled = syncBusy;
-pullBtn.classList.toggle('has-alert', remoteHasUpdate);
+pushBtn.disabled = syncBusy || syncLocked;
+pullBtn.disabled = syncBusy || syncLocked;
+chkBtn.disabled = syncBusy || syncLocked;
+pullBtn.classList.toggle('has-alert', !syncLocked && remoteHasUpdate);
 }
 const tkEl = document.getElementById('qsync-token');
 const gidEl = document.getElementById('qsync-gist-id');
@@ -14563,9 +14957,11 @@ document.getElementById('btn-qsync-cfg-cancel').classList.toggle('hidden', !cfgd
 const snap = getRollbackSnapshot();
 const rbBar = document.getElementById('qsync-rollback-bar');
 rbBar.classList.toggle('hidden', !snap);
+const rbQBtn = document.getElementById('btn-qsync-rollback');
+if (rbQBtn) rbQBtn.disabled = isDemoSandbox() || Boolean(corruptRawSave);
 if (snap) {
 document.getElementById('qsync-rollback-meta').textContent = `${fmtHM(snap.savedAt)} · ${snap.reason}（${snap.days} 天）`;
-if (!ui.confirmRollbackQuick) document.getElementById('btn-qsync-rollback').textContent = '一键还原';
+if (!ui.confirmRollbackQuick && rbQBtn) rbQBtn.textContent = (isDemoSandbox() || corruptRawSave) ? '保护态锁定' : '一键还原';
 }
 }
 function renderQuickThemeModal() {
@@ -15594,6 +15990,8 @@ renderAnnualMatrix();
 });
 });
 document.getElementById('btn-focus-exit').addEventListener('click', () => setFocusModule('tiles'));
+const expPillsEl = document.getElementById('expanded-pills');
+if (expPillsEl) expPillsEl.addEventListener('scroll', syncExpandedPillsMask, { passive: true });
 document.getElementById('btn-card-prev').addEventListener('click', (e) => {
 const pk = e.currentTarget.dataset.prevKey;
 if (pk) { setFocusModule(pk, null, -1); if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -15750,15 +16148,15 @@ refreshAfterCardEdit('sleep');
 return;
 }
 triggerHaptic();
-mutateRec(ui.date, (r) => { r.sleep.hours = v; }, 'sleep', { undoLabel: `睡眠 ${v.toFixed(1)}h` });
+mutateRec(ui.date, (r) => { r.sleep.hours = v; r.sleep.manualHours = true; }, 'sleep', { undoLabel: `睡眠 ${v.toFixed(1)}h` });
 refreshAfterCardEdit('sleep');
 });
 const stepSleep = (delta) => {
 triggerHaptic();
 const curH = getRec(ui.date).sleep.hours;
 const base = curH !== null ? Number(curH) : getTargetSleep();
-const next = Math.min(12, Math.max(3, Math.round((base + delta) * 2) / 2));
-mutateRec(ui.date, (r) => { r.sleep.hours = next; }, 'sleep');
+const next = Math.min(24, Math.max(0.5, Math.round((base + delta) * 2) / 2));
+mutateRec(ui.date, (r) => { r.sleep.hours = next; r.sleep.manualHours = true; }, 'sleep');
 refreshAfterCardEdit('sleep');
 };
 document.getElementById('btn-sleep-dec').addEventListener('click', () => stepSleep(-0.5));
@@ -15767,16 +16165,28 @@ document.getElementById('btn-sleep-clear').addEventListener('click', () => {
 const inTonight = ui.date === todayKey() && ui.sleepTonightMode;
 const targetDk = inTonight ? addDays(todayKey(), 1) : ui.date;
 triggerHaptic();
-mutateRec(targetDk, (r) => {
+const ok = mutateRec(targetDk, (r) => {
 if (inTonight) {
 r.sleep.bedtime = '';
 } else {
 r.sleep.hours = null;
 r.sleep.wakeTime = '';
+r.sleep.manualHours = false;
 }
 }, 'sleep', { allowTonight: inTonight, undoLabel: inTonight ? '清除今晚入睡' : '清除睡眠时长' });
 refreshAfterCardEdit('sleep');
-toast(inTonight ? '已清除今晚入睡时间（右上角可撤回）' : '已清除睡眠时长（右上角可撤回）');
+if (ok) toast(inTonight ? '已清除今晚入睡时间（右上角可撤回）' : '已清除睡眠时长（右上角可撤回）');
+});
+document.getElementById('btn-sleep-now-tonight').addEventListener('click', () => {
+syncMidnightClockIfNeeded();
+const curToday = todayKey();
+if (ui.date !== curToday) return;
+const tonDk = addDays(curToday, 1);
+const hm = fmtHM(Date.now());
+triggerHaptic();
+const ok = mutateRec(tonDk, (r) => { r.sleep.bedtime = hm; }, 'sleep', { allowTonight: true, undoLabel: `今晚入睡 ${hm}` });
+refreshAfterCardEdit('sleep');
+if (ok) toast(`${hm} 已记，明早接着填就好`);
 });
 document.querySelectorAll('#sleep-scope-seg button').forEach((b) => {
 b.addEventListener('click', () => {
@@ -15801,31 +16211,21 @@ const applyExactSleepTime = (field, hhmm) => {
 const inTonight = ui.date === todayKey() && ui.sleepTonightMode;
 const targetDk = (field === 'bedtime' && inTonight) ? addDays(todayKey(), 1) : ui.date;
 const fieldLbl = field === 'bedtime' ? '入睡' : '醒来';
-let autoCalc = null;
+let syncRes = null;
 const ok = mutateRec(targetDk, (r) => {
 r.sleep[field] = hhmm;
 if (!(field === 'bedtime' && inTonight)) {
-const calc = calcSleepDuration(r.sleep.bedtime, r.sleep.wakeTime);
-if (calc) {
-r.sleep.hours = calc.hours;
-autoCalc = calc;
-} else if (field === 'wakeTime' && hhmm && r.sleep.bedtime && !/^\d{2}:\d{2}$/.test(r.sleep.bedtime)) {
-const midMap = {
-'22点前': '21:30', '22~23点': '22:30', '23~0点': '23:30',
-'0~1点': '00:30', '1~2点': '01:30', '2~3点': '02:30', '3~4点': '03:30', '4点后': '04:30'
-};
-const midBed = midMap[r.sleep.bedtime];
-const est = midBed ? calcSleepDuration(midBed, hhmm) : null;
-if (est) { r.sleep.hours = est.hours; autoCalc = est; }
-}
+syncRes = autoSyncSleepHoursFromTimes(r);
 }
 }, 'sleep', { allowTonight: field === 'bedtime' && inTonight, undoLabel: hhmm ? `${fieldLbl} ${hhmm}` : `清除${fieldLbl}时间` });
 refreshAfterCardEdit('sleep');
 if (!ok) return;
 if (field === 'bedtime' && inTonight) {
-toast(hhmm ? `今晚入睡 ${hhmm} 已连到明早` : '已清除今晚入睡时间');
-} else if (autoCalc) {
-toast(`已自动算得睡眠 ${autoCalc.hours.toFixed(1)}h（${autoCalc.label}）`);
+toast(hhmm ? `${hhmm} 已记，明早接着填就好` : '已清除今晚入睡时间');
+} else if (syncRes && syncRes.applied) {
+toast(`已自动算得睡眠 ${syncRes.calc.hours.toFixed(1)}h（${syncRes.calc.label}）`);
+} else if (syncRes && !syncRes.applied && hhmm) {
+toast(`${fieldLbl}已设为 ${hhmm}（保留手调时长，可点上方按时间重算）`);
 } else if (hhmm) {
 toast(`${fieldLbl}时间已设为 ${hhmm}`);
 }
@@ -15895,19 +16295,36 @@ document.getElementById('unplanned-custom-hrs').addEventListener('keydown', (e) 
 document.getElementById('btn-manage-presets').addEventListener('click', () => { renderQuickPresetModal(); openOverlaySheet('preset-modal-mask', 'sheet-qpreset'); });
 const statusNoteEl = document.getElementById('status-note');
 let noteComposing = false;
-const commitStatusNote = () => {
-mutateRec(ui.date, (r) => { r.status.note = statusNoteEl.value.trim(); }, 'status');
+let statusNoteTimer = null;
+let statusNotePending = null;
+const commitStatusNote = (targetDkOpt = null, valOpt = null) => {
+clearTimeout(statusNoteTimer);
+statusNoteTimer = null;
+const dk = targetDkOpt || statusNotePending?.dk || ui.date;
+const val = (valOpt !== null && valOpt !== undefined) ? String(valOpt).trim() : (statusNotePending ? statusNotePending.val : statusNoteEl.value.trim());
+statusNotePending = null;
+const prevVal = (state.records[dk]?.status?.note || '').trim();
+if (val === prevVal) return;
+mutateRec(dk, (r) => { r.status.note = val; }, 'status', { undoLabel: '状态备注' });
+if (ui.date === dk) {
 renderQuickNav();
 updateTodayFooter(getRec(ui.date));
 const selDay = document.querySelector(`#week-strip .day-cell.selected[data-dk="${ui.date}"]`);
 if (selDay) selDay.classList.toggle('recorded', dayHasData(state.records[ui.date]));
+}
+};
+const scheduleStatusNote = () => {
+statusNotePending = { dk: ui.date, val: statusNoteEl.value.trim() };
+clearTimeout(statusNoteTimer);
+statusNoteTimer = setTimeout(() => commitStatusNote(), 400);
 };
 statusNoteEl.addEventListener('compositionstart', () => { noteComposing = true; });
-statusNoteEl.addEventListener('compositionend', () => { noteComposing = false; commitStatusNote(); });
+statusNoteEl.addEventListener('compositionend', () => { noteComposing = false; scheduleStatusNote(); });
 statusNoteEl.addEventListener('input', (e) => {
 if (noteComposing || e.isComposing) return;
-commitStatusNote();
+scheduleStatusNote();
 });
+statusNoteEl.addEventListener('blur', () => { if (statusNotePending || statusNoteTimer) commitStatusNote(); });
 document.getElementById('haptic-trigger').addEventListener('click', (e) => e.stopPropagation());
 document.querySelectorAll('input[type="date"]').forEach((inp) => {
 inp.addEventListener('click', () => {
@@ -15938,11 +16355,19 @@ document.getElementById('btn-flight-clear').addEventListener('click', () => {
 const curToday = todayKey();
 const tonDk = addDays(curToday, 1);
 ui.activeFlightEntryId = null;
-mutateRec(ui.date, (r) => { r.flight.entries = []; r.flight.mode = 'none'; r.flight.count = 1; r.flight.feeling = ''; r.flight.details = []; }, 'flight');
-if (ui.date === curToday && getFlightEntries(getRec(tonDk)).some((e) => e.slot === '睡前')) {
-mutateRec(tonDk, (r) => { r.flight.entries = (r.flight.entries || []).filter((e) => e.slot !== '睡前'); }, 'flight', { allowTonight: true });
-}
+const hasLinkedTon = ui.date === curToday && getFlightEntries(getRec(tonDk)).some((e) => e.slot === '睡前');
+const ok = hasLinkedTon
+? mutateRecPair(
+ui.date,
+(r) => { r.flight.entries = []; r.flight.mode = 'none'; r.flight.count = 1; r.flight.feeling = ''; r.flight.details = []; },
+tonDk,
+(r) => { r.flight.entries = (r.flight.entries || []).filter((e) => e.slot !== '睡前'); },
+'flight',
+{ allowTonightB: true, undoLabel: '清除释放记录' }
+)
+: mutateRec(ui.date, (r) => { r.flight.entries = []; r.flight.mode = 'none'; r.flight.count = 1; r.flight.feeling = ''; r.flight.details = []; }, 'flight', { undoLabel: '清除释放记录' });
 refreshAfterCardEdit('flight');
+if (ok) toast('已清除释放记录（右上角可撤回）');
 });
 document.getElementById('btn-unsaved-retry').addEventListener('click', retrySaveState);
 document.getElementById('btn-unsaved-export').addEventListener('click', exportUnsavedSnapshot);
@@ -15959,19 +16384,30 @@ renderTasteSpace();
 if (ui.tab === 'today') renderToday();
 });
 document.getElementById('btn-taste-clear').addEventListener('click', () => {
-mutateRec(ui.date, (r) => { r.taste = { level: 0, parts: [], poses: [], senses: [], target: '', note: '' }; }, 'taste');
+const ok = mutateRec(ui.date, (r) => { r.taste = { level: 0, parts: [], poses: [], senses: [], target: '', note: '' }; }, 'taste', { undoLabel: '清空今日口味' });
 renderTasteSpace();
 refreshAfterCardEdit('flight');
-toast('已清空今日口味');
+if (ok) toast('已清空今日口味');
 });
 const tasteNoteEl = document.getElementById('taste-note');
 let tasteNoteComposing = false;
-const commitTasteNote = () => {
-const val = tasteNoteEl.value.trim();
-const changed = mutateRec(ui.date, (r) => {
+let tasteNoteTimer = null;
+let tasteNotePending = null;
+const commitTasteNote = (targetDkOpt = null, valOpt = null) => {
+clearTimeout(tasteNoteTimer);
+tasteNoteTimer = null;
+const dk = targetDkOpt || tasteNotePending?.dk || ui.date;
+const val = (valOpt !== null && valOpt !== undefined) ? String(valOpt).trim() : (tasteNotePending ? tasteNotePending.val : tasteNoteEl.value.trim());
+tasteNotePending = null;
+const prevVal = (state.records[dk]?.taste?.note || '').trim();
+let changed = true;
+if (val !== prevVal) {
+changed = mutateRec(dk, (r) => {
 if (!r.taste) r.taste = { level: 0, parts: [], poses: [], senses: [], target: '', note: '' };
 r.taste.note = val;
-}, 'taste');
+}, 'taste', { undoLabel: '口味备注' });
+}
+if (ui.date === dk) {
 const t = getRec(ui.date).taste;
 const hasT = hasTasteData(t);
 const sum = summarizeTaste(t);
@@ -15984,11 +16420,23 @@ document.getElementById('taste-entry-summary').textContent = sum || '进入私�
 }
 const selDay = document.querySelector(`#week-strip .day-cell.selected[data-dk="${ui.date}"]`);
 if (selDay) selDay.classList.toggle('recorded', dayHasData(state.records[ui.date]));
+}
 return changed !== false;
 };
+const scheduleTasteNote = () => {
+tasteNotePending = { dk: ui.date, val: tasteNoteEl.value.trim() };
+clearTimeout(tasteNoteTimer);
+tasteNoteTimer = setTimeout(() => commitTasteNote(), 400);
+};
 tasteNoteEl.addEventListener('compositionstart', () => { tasteNoteComposing = true; });
-tasteNoteEl.addEventListener('compositionend', () => { tasteNoteComposing = false; commitTasteNote(); });
-tasteNoteEl.addEventListener('input', (e) => { if (!tasteNoteComposing && !e.isComposing) commitTasteNote(); });
+tasteNoteEl.addEventListener('compositionend', () => { tasteNoteComposing = false; scheduleTasteNote(); });
+tasteNoteEl.addEventListener('input', (e) => { if (!tasteNoteComposing && !e.isComposing) scheduleTasteNote(); });
+tasteNoteEl.addEventListener('blur', () => { if (tasteNotePending || tasteNoteTimer) commitTasteNote(); });
+flushPendingNotes = () => {
+if (statusNotePending || statusNoteTimer) commitStatusNote();
+if (tasteNotePending || tasteNoteTimer) commitTasteNote();
+};
+window.addEventListener('pagehide', () => flushPendingNotes());
 document.getElementById('btn-taste-save').addEventListener('click', () => {
 commitTasteNote();
 closeTasteSpace();
@@ -16579,11 +17027,16 @@ const invNote = check.invalidCount
 ? ` · 已安全拦截 <strong>${check.invalidCount}</strong> 条非法日期（如 ${escHtml(check.invalidDateKeys.slice(0, 2).join('、'))}）`
 : '';
 const normInc = normalizeData(inc);
+if (isDemoSandbox() || corruptRawSave) { toast(isDemoSandbox() ? '请先退出演示沙盒再导入备份' : '当前处于坏档保护态，请先导出原始坏档或安全重置'); return; }
 if (ui.importMode === 'merge') {
 if (!createRollbackSnapshot('本地智能合并前')) return;
-const res = mergeLoodyData(state, normInc); state = res.merged; saveState(); applyTheme(); renderSubBackup();
+const prevState = state;
+const res = mergeLoodyData(state, normInc); state = res.merged;
+if (!saveState()) { state = prevState; return; }
+clearUndoStack();
+applyTheme(); renderSubBackup();
 box.classList.remove('hidden');
-box.innerHTML = `<strong>分模块智能合并完成</strong><div class="meta">新增 ${res.added} 天 · 更新 ${res.updated} 天 · 保留本地较新 ${res.keptLocal} 天${invNote}</div>`;
+box.innerHTML = `<strong>分模块智能合并完成</strong><div class="meta">新增 ${res.added} 天 · 更新 ${res.updated} 处 · 保留本地较新 ${res.keptLocal} 天${invNote}</div>`;
 toast(check.invalidCount ? `合并完成（已拦截 ${check.invalidCount} 条非法日期）` : '智能合并导入成功');
 } else {
 const incStat = getDataStats(normInc);
@@ -16604,7 +17057,11 @@ label: '确认整包覆盖',
 cls: 'btn-danger',
 onClick: () => {
 if (!createRollbackSnapshot('本地整包覆盖前')) return;
-state = normInc; saveState(); applyTheme(); renderSubBackup();
+const prevState = state;
+state = normInc;
+if (!saveState()) { state = prevState; return; }
+clearUndoStack();
+applyTheme(); renderSubBackup();
 box.classList.remove('hidden');
 box.innerHTML = `<strong>整包覆盖导入完成</strong><div class="meta">已加载 ${getDataStats(state).days} 天记录${invNote}（可随时点击上方回滚恢复）</div>`;
 toast('已覆盖恢复备份');
@@ -16617,7 +17074,6 @@ toast('已覆盖恢复备份');
 };
 reader.readAsText(file); e.target.value = '';
 });
-let confirmResetTimer = null;
 let confirmClearTimer = null;
 let confirmRollbackTimer = null;
 document.getElementById('btn-rollback-restore').addEventListener('click', () => {
@@ -16676,17 +17132,22 @@ const delE = Object.assign({}, state.deletedIds?.experimentHistory || {});
 (state.experimentHistory || []).forEach((eh) => { if (eh && eh.id) delE[eh.id] = nowTs; });
 const delQ = Object.assign({}, state.deletedIds?.attrQuestions || {});
 Object.keys(state.attrQuestions || {}).forEach((rk) => { delQ[rk] = nowTs; });
+const prevState = state;
+const delCnf = Object.assign({}, state.deletedIds?.confirmedNoFlightDates || {});
+Object.keys(state.confirmedNoFlightDates || {}).forEach((dk) => { delCnf[dk] = nowTs; });
 state = normalizeData({
 settings: state.settings,
 profile: Object.assign({}, state.profile, { weights: [], updatedAt: nowTs }),
 phases: [],
-deletedIds: { weights: delW, reviews: delR, experimentHistory: delE, attrQuestions: delQ },
+deletedIds: { weights: delW, reviews: delR, experimentHistory: delE, attrQuestions: delQ, confirmedNoFlightDates: delCnf },
 reviews: [],
 experiment: state.experiment ? Object.assign({}, state.experiment, { status: 'done', updatedAt: nowTs }) : null,
 experimentHistory: [],
 records: tombstones
 });
-saveState(); renderSubBackup(); toast('已清空全部记录（已保留回滚快照）');
+if (!saveState()) { state = prevState; renderSubBackup(); return; }
+clearUndoStack();
+renderSubBackup(); toast('已清空全部记录（已保留回滚快照）');
 });
 document.getElementById('btn-gh-eye').addEventListener('click', () => {
 const inp = document.getElementById('gh-token');
@@ -16739,9 +17200,25 @@ renderSubBackup();
 toast('已清除本机云同步配置');
 });
 window.addEventListener('storage', (e) => {
+if (isDemoSandbox()) return;
 if (e.key === STORAGE_KEY && e.newValue) {
 try {
-state = normalizeData(JSON.parse(e.newValue));
+const externalState = normalizeData(JSON.parse(e.newValue));
+if (unsavedMemoryDirty) {
+const res = mergeLoodyData(state, externalState);
+state = res.merged;
+bumpDataVersion();
+updateUnsavedBanner();
+updateSyncIndicators();
+if (ui.tab === 'today') renderToday();
+if (ui.tab === 'review') renderReview();
+if (ui.tab === 'profile') renderProfile();
+toast('已合并另一标签页更新，请点上方「重试保存」', { duration: 3400 });
+return;
+}
+state = externalState;
+bumpDataVersion();
+clearUndoStack();
 applyTheme();
 updateSyncIndicators();
 if (ui.tab === 'today') renderToday();
@@ -16768,6 +17245,7 @@ if (e.target === mask && e.cancelable) e.preventDefault();
 });
 document.addEventListener('visibilitychange', () => {
 if (document.visibilityState === 'hidden') {
+if (typeof flushPendingNotes === 'function') flushPendingNotes();
 lastHiddenAt = Date.now();
 return;
 }
@@ -16834,7 +17312,7 @@ const tombstones = recs.filter((r) => r && r.deleted).length;
 const assetKeys = Object.keys(customAssets || {});
 const assetBytes = assetKeys.reduce((s, k) => s + String(customAssets[k] || '').length, 0);
 const report = {
-version: 'v1.5.2',
+version: 'v1.5.3',
 schemaVersion: state.schemaVersion,
 theme: state.settings.theme,
 glassStyle: getGlassStyle(),
@@ -16857,7 +17335,7 @@ syncConfigured: isSyncConfigured(),
 themeTokenAudit: themeReport
 };
 if (console && console.groupCollapsed) {
-console.groupCollapsed('Loody Doctor v1.5.2');
+console.groupCollapsed('Loody Doctor v1.5.3');
 console.table(themeReport);
 console.log(report);
 console.groupEnd();
