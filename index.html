@@ -44,6 +44,8 @@
             if (pwaH > 400) r.style.setProperty('--app-vh', pwaH + 'px');
           }
         }
+        r.dataset.loodyBoot = '1';
+        setTimeout(function () { delete r.dataset.loodyBoot; }, 2200);
         r.dataset.themeMode = isDark ? 'dark' : 'light';
         r.dataset.themeId = th;
         r.dataset.loodyGlass = gs;
@@ -59,6 +61,7 @@
   <style>
 :root{color-scheme:light;--bg:#EFF5F9;--surface:#FAFDFF;--surface-soft:#E5F0F7;--surface-glass:rgba(248, 252, 255, 0.82);--ink:#08253A;--muted:#4C6B80;--border:#D2E3EE;--border-strong:#ACCADF;--accent:#08253A;--accent-ink:#FFFFFF;--accent-soft:#E0F3FA;--accent-soft-border:#9ED6EB;--accent-soft-ink:#0A3954;--accent-mid:#2FB7D6;--flight-bg:#F9EFF2;--flight-border:#E2B8C3;--flight-dashed:#D9AAB7;--flight-ink:#963B48;--flight-active-bg:#8E3443;--flight-active-ink:#FFF7F9;--flight-art-bg-solo:linear-gradient(155deg, rgba(254, 249, 251, 0.94) 0%, rgba(248, 235, 240, 0.88) 100%);--flight-art-bg-active:linear-gradient(135deg, #FADFE6 0%, #EEBFC9 56%, #E0A3B2 100%);--flight-line-a:#7F2D3C;--flight-line-b:#BD596A;--flight-line-soft:#AE6D78;--flight-blush:rgba(212, 92, 118, 0.17);--flight-blush-warm:rgba(226, 134, 128, 0.15);--flight-art-title:#5D1F2C;--flight-art-sub:rgba(116, 52, 64, 0.76);--good-bg:#E3F4F0;--good-border:#A8DBD0;--good-ink:#16685B;--warn-bg:#FBF3E4;--warn-border:#E8CA94;--warn-ink:#915100;--bad-bg:#F9ECEC;--bad-border:#E5BCBA;--bad-ink:#9A3B36;--ep-bg:#ECEBF8;--ep-border:#C7C3E8;--ep-ink:#4B4684;--mod-sleep:#385BA2;--mod-food:#945015;--mod-drinks:#006C88;--mod-exercise:#127052;--mod-status:var(--accent);--mod-flight:var(--flight-ink);--gold-bg:#FBF4E2;--gold-border:#E4C580;--gold-ink:#8C620C;--lg-sub:color-mix(in srgb, var(--ink) 56%, var(--muted));--lg-reflect:rgba(255, 255, 255, 0.88);--lg-edge:rgba(255, 255, 255, 0.66);--lg-tint-idle:3%;--lg-tint-rec:5%;--obj-glass-hi:#FFFFFF;--obj-glass-mid:#EBF3F7;--obj-glass-lo:#C6D9E4;--obj-ceramic-hi:#FFFFFF;--obj-ceramic-mid:#EEF3F5;--obj-ceramic-lo:#CAD8DF;--obj-ceramic-in:#DCE7EC;--obj-rim:rgba(255, 255, 255, 0.92);--obj-shadow:rgba(12, 34, 46, 0.14);--obj-metal-hi:#F4F8FA;--obj-metal-mid:#BACCD4;--obj-metal-lo:#7D97A3;--obj-mirror-hi:#E9FCF8;--obj-mirror-mid:#A8E5DC;--obj-mirror-lo:#56ACA5;--glow-sleep-ok:rgba(242, 206, 124, 0.34);--glow-sleep-low:rgba(112, 162, 208, 0.28);--glow-flight-solo:rgba(226, 146, 140, 0.34);--glow-flight-duo:rgba(214, 96, 122, 0.38);--glow-flight-taste:rgba(218, 126, 142, 0.26);--chart-bar:#9ED6EB;--chart-line:#08253A;--chart-ref:#2FB7D6;--tile-bevel-top:rgba(255, 255, 255, 0.48);--tile-bevel-btm:rgba(8, 37, 58, 0.05);--tile-lift:0 1px 2px rgba(8, 37, 58, 0.05), 0 3px 8px rgba(8, 37, 58, 0.03);--tile-press:inset 0 1px 2px rgba(8, 37, 58, 0.09);--recess-bg:color-mix(in srgb, var(--bg) 76%, var(--surface-soft));--recess-shadow:inset 0 1px 2.5px rgba(8, 37, 58, 0.045);--hairline:color-mix(in srgb, var(--border) 68%, transparent);--radius:17px;--radius-sm:11px;--radius-pill:999px;--shadow-card:0 1px 3px rgba(8, 37, 58, 0.045), 0 5px 16px rgba(8, 37, 58, 0.03);--shadow-dock:0 10px 34px rgba(8, 30, 48, 0.14), 0 2px 8px rgba(8, 30, 48, 0.06);--dock-bg:rgba(250, 253, 255, 0.80);--dock-border:rgba(172, 202, 223, 0.72);--dock-hairline:rgba(255, 255, 255, 0.82);--dock-caustic:rgba(47, 183, 214, 0.22);--card-specular:rgba(255, 255, 255, 0.82);--tile-track:rgba(8, 37, 58, 0.08);--ambient-opacity:1;--font:-apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;}
+html[data-loody-boot="1"] .topbar,html[data-loody-boot="1"] .app-main,html[data-loody-boot="1"] .dock-wrap{opacity:0;}
 html{margin:0;padding:0;height:100%;background-color:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;overscroll-behavior-y:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;}
 body{margin:0;padding:0;min-height:100%;min-height:100dvh;background-color:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;overflow-x:clip;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;position:relative;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background-color 0.25s ease, color 0.25s ease;}
 img, svg, a{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;}
@@ -139,16 +142,17 @@ body.sheet-depth-on .dock-wrap{opacity:0.70;}
 html[data-pwa-standalone="1"] body{min-height:100vh;min-height:100lvh;min-height:var(--app-vh, 100lvh);}
 .topbar{width:100%;flex-shrink:0;}
 .app-main{flex:1;display:flex;flex-direction:column;}
+#page-today{gap:10px;}
+#page-today .date-card{padding:8px 11px;}
+#page-today .date-head-today{margin-bottom:6px;}
+#page-today .day-cell{padding:5px 2px 6px;}
+#page-today .bento-wrap{gap:10px;}
+#page-today .bento-col{gap:10px;}
 #page-today.tiles-mode:not(.cal-open):not(.bat-open){flex:1;display:flex;flex-direction:column;justify-content:space-between;}
-#page-today.tiles-mode{gap:10px;}
-#page-today.tiles-mode.has-battery{gap:9px;}
-#page-today.tiles-mode .date-card{padding:8px 11px;}
-#page-today.tiles-mode.has-battery .date-head-today{margin-bottom:6px;}
-#page-today.tiles-mode .day-cell{padding:5px 2px 6px;}
-#page-today.tiles-mode.has-battery .battery-strip{min-height:30px; padding:5px 11px; border-radius:13px;}
+#page-today.tiles-mode.has-battery .battery-strip{min-height:30px;padding:5px 11px;border-radius:13px;}
 #page-today.tiles-mode .bento-tiles{gap:10px;}
 #page-today.tiles-mode.has-battery .bento-tiles{gap:9px;}
-#page-today.tiles-mode .bento-tile{min-height:108px; padding:12px 13px;}
+#page-today.tiles-mode .bento-tile{min-height:108px;padding:12px 13px;}
 #page-today.tiles-mode:not(.cal-open):not(.bat-open) .bento-tiles{flex:1;align-content:stretch;grid-auto-rows:1fr;}
 }
 .bento-tile, #bento-wrap article.card{backface-visibility:hidden;-webkit-backface-visibility:hidden;}
@@ -184,8 +188,8 @@ html[data-theme-mode="dark"] .dock-slider-sheen{background:radial-gradient(ellip
 100%{transform:scale(1) translate3d(0, 0, 0);}
 }
 .dock-tab.icon-pop .dock-ico-wrap{animation:dockIconPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);}
-.stack{display:flex; flex-direction:column; gap:13px;}
-#page-today.tiles-mode{gap:10px;}
+.stack{display:flex;flex-direction:column;gap:13px;}
+@media (min-width:768px){#page-today{gap:12px;}}
 .card{background:var(--surface);border:1px solid color-mix(in srgb, var(--border) 90%, transparent);border-radius:var(--radius);padding:15px 16px;box-shadow:var(--shadow-card), inset 0 1px 0 var(--card-specular);transition:border-color 0.18s ease, box-shadow 0.18s ease;}
 @media (max-width:767px){.card{padding:14px 14px;}
 }
@@ -421,12 +425,12 @@ html[data-loody-glass="tint"] .bento-tile.recorded .tile-label{color:var(--tile-
 .pulse-seg.on.mid{background:var(--accent);}
 .pulse-seg.on.bad{background:var(--bad-ink);}
 .flight-glow-line{width:100%;height:2px;border-radius:999px;background:linear-gradient(90deg, color-mix(in srgb, var(--flight-ink) 38%, transparent) 0%, color-mix(in srgb, var(--flight-ink) 8%, transparent) 100%);}
-.expanded-nav-bar{display:flex;align-items:center;gap:7px;padding:5px 6px;background:var(--surface);border:1px solid var(--border);border-radius:15px;box-shadow:var(--shadow-card);}
+.expanded-nav-bar{display:flex;align-items:center;gap:6px;padding:5px 6px;background:var(--surface);border:1px solid var(--border);border-radius:15px;box-shadow:var(--shadow-card);}
 .expanded-back-btn{flex-shrink:0;height:34px;min-height:34px !important;padding:0 11px !important;border-radius:10px;background:var(--surface-soft);border:1px solid transparent;box-shadow:none;}
-@media (hover:hover) and (pointer:fine){.expanded-back-btn:hover{background:var(--accent-soft); color:var(--accent-soft-ink); border-color:var(--accent-soft-border);}
+@media (hover:hover) and (pointer:fine){.expanded-back-btn:hover{background:var(--accent-soft);color:var(--accent-soft-ink);border-color:var(--accent-soft-border);}
 }
 .expanded-divider{width:1px;height:20px;background:var(--border);flex-shrink:0;}
-.expanded-pills{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;flex:1;min-width:0;padding:2px 14px 2px 10px;scroll-padding-inline:16px;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 14px), transparent 100%);mask-image:linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 14px), transparent 100%);}
+.expanded-pills{position:relative;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;flex:1;min-width:0;padding:2px 12px 2px 3px;scroll-padding-inline:10px;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 5px, #000 calc(100% - 14px), transparent 100%);mask-image:linear-gradient(90deg, transparent 0, #000 5px, #000 calc(100% - 14px), transparent 100%);}
 .expanded-pills::-webkit-scrollbar{display:none;}
 .q-pill{border:1px solid var(--border);background:var(--surface);color:var(--muted);padding:7px 11px;min-height:34px;border-radius:10px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;flex-shrink:0;transition:all 0.15s ease;}
 @media (hover:hover) and (pointer:fine){.q-pill:hover{border-color:var(--border-strong); color:var(--ink);}
@@ -440,7 +444,7 @@ html[data-loody-glass="tint"] .bento-tile.recorded .tile-label{color:var(--tile-
 .bento-col{display:flex; flex-direction:column; gap:14px;}
 @media (min-width:880px){.bento-wrap:not(.focus-mode){grid-template-columns:1.06fr 1fr;}
 }
-.bento-wrap.focus-mode{max-width:680px; margin:0 auto; width:100%;}
+.bento-wrap.focus-mode{display:block;max-width:680px;margin:0 auto;width:100%;}
 .card-next-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:680px;width:100%;margin:0 auto;}
 .t1-echo-btn{width:100%;margin-bottom:12px;padding:7px 11px;border-radius:var(--radius-sm);border:1px solid var(--bad-border);background:color-mix(in srgb, var(--bad-bg) 72%, var(--surface));color:var(--bad-ink);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;transition:opacity 0.15s ease, transform 0.14s ease;}
 @media (hover:hover) and (pointer:fine){.t1-echo-btn:hover{opacity:0.92;}
@@ -1234,7 +1238,7 @@ html[data-theme-mode="dark"] .chart-bar-cap{opacity:0.42;}
 <button id="btn-unsaved-export" type="button" class="btn btn-sm">导出临时副本</button>
 </div>
 </div>
-<section id="page-today" class="stack">
+<section id="page-today" class="stack tiles-mode">
 <div class="card date-card">
 <div id="today-date-head" class="date-head-today">
 <div class="date-head-left">
@@ -1310,7 +1314,7 @@ html[data-theme-mode="dark"] .chart-bar-cap{opacity:0.42;}
 </div>
 </div>
 <div id="today-timeline-wrap" class="timeline-card hidden"></div>
-<div id="bento-wrap" class="bento-wrap">
+<div id="bento-wrap" class="bento-wrap hidden">
 <div class="bento-col">
 <article id="card-sleep" class="card">
 <div class="card-head" style="flex-wrap:wrap;row-gap:8px;">
@@ -1874,7 +1878,7 @@ html[data-theme-mode="dark"] .chart-bar-cap{opacity:0.42;}
 <button id="btn-arc-save" type="button" class="btn btn-primary btn-sm">保存复盘存档</button>
 </div>
 </div>
-<div id="rev-exp-history" class="stack" style="gap:8px;"></div>
+<div id="rev-exp-history" class="stack hidden" style="gap:8px;"></div>
 <div id="rev-archive-list" class="stack" style="gap:10px;"></div>
 </div>
 </section>
@@ -7642,11 +7646,16 @@ el.style.transformOrigin = '';
 el.style.willChange = '';
 });
 }
-function centerActiveQuickPill() {
+function centerActiveQuickPill(instant = false) {
 const nav = document.getElementById('expanded-pills');
 const pill = nav && nav.querySelector('.q-pill.active');
 if (!nav || !pill) return;
-const targetLeft = Math.max(0, pill.offsetLeft - (nav.clientWidth - pill.offsetWidth) / 2);
+const maxScroll = Math.max(0, nav.scrollWidth - nav.clientWidth);
+const targetLeft = Math.max(0, Math.min(maxScroll, pill.offsetLeft - (nav.clientWidth - pill.offsetWidth) / 2));
+if (instant) {
+nav.scrollLeft = targetLeft;
+return;
+}
 try {
 nav.scrollTo({ left: targetLeft, behavior: 'smooth' });
 } catch (e) {
@@ -7711,7 +7720,7 @@ window.scrollTo(0, 0);
 renderToday({ skipDateBar: true });
 if (openingFromTiles) {
 pushNavHistory('today-' + nextMode);
-requestAnimationFrame(() => centerActiveQuickPill());
+centerActiveQuickPill(true);
 const navBar = document.getElementById('expanded-nav-bar');
 if (navBar && !navBar.classList.contains('hidden')) {
 runMotion(navBar, [
@@ -7740,14 +7749,16 @@ if (targetEl) {
 if (firstRect && nextMode !== 'overview') {
 const lastRect = targetEl.getBoundingClientRect();
 if (lastRect.width > 0 && lastRect.height > 0) {
-const dx = (firstRect.left - lastRect.left) * 0.48;
-const dy = Math.max(-110, Math.min(110, (firstRect.top - lastRect.top) * 0.55));
+const rawDx = (firstRect.left + firstRect.width * 0.5) - (lastRect.left + lastRect.width * 0.5);
+const rawDy = firstRect.top - lastRect.top;
+const dx = Math.max(-16, Math.min(16, rawDx * 0.14));
+const dy = Math.max(-12, Math.min(24, rawDy * 0.08 + 10));
 targetEl.style.transformOrigin = 'top center';
 targetEl.style.willChange = 'transform, opacity';
 const anim = runMotion(targetEl, [
-{ transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(0.935)`, opacity: 0.28 },
+{ transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(0.968)`, opacity: 0.30 },
 { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 }
-], { duration: 255 });
+], { duration: 245 });
 if (anim) {
 anim.onfinish = () => {
 targetEl.style.transformOrigin = '';
@@ -7774,17 +7785,15 @@ if (firstRect && landingTile) {
 const destRect = landingTile.getBoundingClientRect();
 if (destRect.width > 0 && destRect.height > 0) {
 const clampedTop = Math.max(54, Math.min(window.innerHeight * 0.56, firstRect.top));
-const dx = firstRect.left - destRect.left;
-const dy = Math.max(-160, Math.min(160, clampedTop - destRect.top));
-const sx = Math.min(1.42, Math.max(0.90, firstRect.width / destRect.width));
-const sy = Math.min(1.42, Math.max(0.90, firstRect.height / destRect.height));
+const dx = Math.max(-100, Math.min(100, (firstRect.left - destRect.left) * 0.38));
+const dy = Math.max(-84, Math.min(84, (clampedTop - destRect.top) * 0.38));
 landingTile.style.zIndex = '8';
-landingTile.style.transformOrigin = 'top left';
+landingTile.style.transformOrigin = 'center center';
 landingTile.style.willChange = 'transform, opacity';
 runMotion(landingTile, [
-{ transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, opacity: 0.84 },
-{ transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 }
-], { duration: 245 });
+{ transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(1.09)`, opacity: 0.76 },
+{ transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 }
+], { duration: 240 });
 if (editedModSnap) {
 setTimeout(() => {
 const modTile = document.querySelector(`.bento-tile[data-mod="${editedModSnap}"]`);
@@ -8779,6 +8788,9 @@ MODULES.forEach((m) => {
 const card = document.getElementById(`card-${m.key}`);
 const enabled = state.settings.modules[m.key] !== false && !(stealthMode && m.isFlight);
 card.classList.toggle('hidden', !(enabled && (isOverview || ui.focusMod === m.key)));
+});
+wrap.querySelectorAll('.bento-col').forEach((col) => {
+col.classList.toggle('hidden', !col.querySelector('.card:not(.hidden)'));
 });
 }
 const nextBar = document.getElementById('card-next-bar');
@@ -13137,6 +13149,7 @@ document.getElementById('arc-range-lbl').textContent = `${ui.revStart} 至 ${ui.
 const expHistEl = document.getElementById('rev-exp-history');
 expHistEl.innerHTML = '';
 const hist = state.experimentHistory || [];
+expHistEl.classList.toggle('hidden', !hist.length);
 if (hist.length) {
 expHistEl.innerHTML = '<div class="label-row" style="margin-bottom:0;"><span>历次微实验收尾结论</span></div>';
 hist.slice(0, 6).forEach((eh) => {
@@ -13709,7 +13722,7 @@ y += card3H + 22;
 }
 ctx.fillStyle = C.muted;
 ctx.font = `600 14px ${fontBase}`;
-const footTxt = `Generated locally by Loody v1.5.1-fix · ${todayKey()}`;
+const footTxt = `Generated locally by Loody v1.5.2 · ${todayKey()}`;
 ctx.fillText(footTxt, (W - ctx.measureText(footTxt).width) / 2, totalH - 28);
 const fname = `loody-brief-${a.start.replace(/-/g, '')}-${a.end.replace(/-/g, '')}.png`;
 canvas.toBlob(async (blob) => {
@@ -14049,7 +14062,7 @@ const lw = ws.length ? ws[ws.length - 1] : null;
 const fw = ws.length >= 2 ? ws[0] : null;
 const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
 const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasEffectiveLog(state.records[k])).length;
-document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.5.1-fix';
+document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.5.2';
 document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
 document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
 const hubBkSub = document.getElementById('hub-backup-sub');
@@ -14508,7 +14521,7 @@ el.innerHTML = renderHeroObject(m.key, 'hdr-' + m.key);
 function exportJsonBackup() {
 const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
 const url = URL.createObjectURL(blob);
-const a = document.createElement('a'); a.href = url; a.download = `loody-v1.5.1-fix-${todayKey().replace(/-/g, '')}.json`;
+const a = document.createElement('a'); a.href = url; a.download = `loody-v1.5.2-${todayKey().replace(/-/g, '')}.json`;
 document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
 toast('已导出 JSON 备份');
 }
@@ -16821,7 +16834,7 @@ const tombstones = recs.filter((r) => r && r.deleted).length;
 const assetKeys = Object.keys(customAssets || {});
 const assetBytes = assetKeys.reduce((s, k) => s + String(customAssets[k] || '').length, 0);
 const report = {
-version: 'v1.5.1-fix',
+version: 'v1.5.2',
 schemaVersion: state.schemaVersion,
 theme: state.settings.theme,
 glassStyle: getGlassStyle(),
@@ -16844,7 +16857,7 @@ syncConfigured: isSyncConfigured(),
 themeTokenAudit: themeReport
 };
 if (console && console.groupCollapsed) {
-console.groupCollapsed('Loody Doctor v1.5.1-fix');
+console.groupCollapsed('Loody Doctor v1.5.2');
 console.table(themeReport);
 console.log(report);
 console.groupEnd();
@@ -16896,6 +16909,7 @@ applyTheme();
 bindEvents();
 updateSyncIndicators();
 renderToday();
+delete document.documentElement.dataset.loodyBoot;
 renderCache.sig.today = getTabRenderSig('today');
 if (typeof window.__loodySyncViewport === 'function') {
 window.__loodySyncViewport(true);
