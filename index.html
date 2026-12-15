@@ -678,7 +678,14 @@ to{opacity:1; transform:translateY(0) scale(1);}
 .sleep-bout-chip.is-active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-soft-ink);}
 .sleep-ledger-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;margin-bottom:8px;border-radius:11px;background:color-mix(in srgb, var(--accent-soft) 56%, var(--bg));border:1px solid color-mix(in srgb, var(--accent-soft-border) 82%, transparent);font-size:11.5px;color:var(--accent-soft-ink);}
 .sleep-ledger-bar.is-warn{background:color-mix(in srgb, var(--warn-bg) 82%, var(--surface));border-color:var(--warn-border);color:var(--warn-ink);}
-.sleep-bout-drawer{margin-top:8px;padding:10px 11px;border-radius:12px;background:var(--recess-bg);border:1px solid color-mix(in srgb, var(--border) 86%, transparent);box-shadow:var(--recess-shadow);display:flex;flex-direction:column;gap:8px;}
+.sleep-bout-drawer{margin-top:8px;padding:11px 12px;border-radius:12px;background:var(--recess-bg);border:1px solid color-mix(in srgb, var(--border) 86%, transparent);box-shadow:var(--recess-shadow);display:flex;flex-direction:column;gap:9px;}
+.bout-time-grid{display:grid;grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr);align-items:center;gap:6px;}
+.bout-time-box{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.bout-time-lbl{font-size:10.5px;font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:4px;}
+.bout-time-box .sleep-inline-time{width:100%;max-width:none;min-width:0;border-radius:10px;text-align:center;}
+.bout-calc-preview{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 9px;border-radius:9px;background:var(--surface);border:1px solid color-mix(in srgb, var(--border) 88%, transparent);font-size:11.5px;color:var(--muted);}
+.bout-calc-preview.is-exact{border-color:var(--accent-soft-border);background:color-mix(in srgb, var(--accent-soft) 55%, var(--surface));color:var(--accent-soft-ink);}
+.bout-save-row{display:flex;align-items:center;justify-content:flex-end;gap:7px;padding-top:4px;border-top:1px solid var(--hairline);}
 .action-item-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--border);font-size:12.5px;}
 .action-item-row.active-exp{border-color:var(--accent); background:var(--accent-soft); color:var(--accent-soft-ink);}
 .profile-hero{display:flex; align-items:center; gap:15px;}
@@ -1405,17 +1412,33 @@ html[data-theme-mode="dark"] .chart-bar-cap{opacity:0.42;}
 </button>
 <div id="sleep-bout-drawer" class="sleep-bout-drawer hidden">
 <div>
-<div class="label-row" style="margin-bottom:5px;font-size:11.5px;"><span>醒后额外补睡类型（不计入夜间主睡）</span><button id="btn-bout-cancel" type="button" class="qsync-link" style="padding:0 4px;font-size:11px;">收起</button></div>
+<div class="label-row" style="margin-bottom:5px;font-size:11.5px;"><span>补睡类型（不计入夜间主睡）</span><button id="btn-bout-cancel" type="button" class="qsync-link" style="padding:0 4px;font-size:11px;">收起</button></div>
 <div id="bout-type-pills" class="sleep-nap-pills"></div>
 </div>
 <div>
-<div class="label-row" style="margin-bottom:5px;font-size:11.5px;"><span id="bout-dur-hint">点选时长立即入账</span><span class="meta" style="font-size:10.5px;">支持自填分钟</span></div>
+<div class="label-row" style="margin-bottom:5px;font-size:11.5px;">
+<span>起止时刻 <span class="meta" style="font-size:10.5px;font-weight:400;">· 填两端自动算时长，或填一端+时长反推另一端</span></span>
+<button id="btn-bout-time-clear" type="button" class="qsync-link hidden" style="padding:0 4px;font-size:10.5px;">清空时刻</button>
+</div>
+<div class="bout-time-grid">
+<div class="bout-time-box">
+<div class="bout-time-lbl"><span>入睡</span><button id="btn-bout-start-link" type="button" class="qsync-link hidden" style="padding:0 3px;font-size:10px;"></button></div>
+<input id="bout-start-time" type="time" class="sleep-inline-time" aria-label="小睡入睡时刻" />
+</div>
+<span class="meta" style="padding-top:16px;font-weight:700;">→</span>
+<div class="bout-time-box">
+<div class="bout-time-lbl"><span>醒来</span><button id="btn-bout-end-now" type="button" class="qsync-link" style="padding:0 3px;font-size:10px;">此刻醒</button></div>
+<input id="bout-end-time" type="time" class="sleep-inline-time" aria-label="小睡醒来时刻" />
+</div>
+</div>
+</div>
+<div>
+<div class="label-row" style="margin-bottom:5px;font-size:11.5px;"><span id="bout-dur-hint">时长（自动算得，也可点选/手填）</span><span class="meta" style="font-size:10.5px;">5~480m</span></div>
 <div id="bout-dur-pills" class="sleep-nap-pills"></div>
 <div class="sleep-custom-row">
-<input id="bout-custom-min" type="number" min="5" max="480" step="5" class="input sleep-custom-num" placeholder="精确分钟" />
+<input id="bout-custom-min" type="number" min="5" max="480" step="5" class="input sleep-custom-num" placeholder="分钟数" />
 <span class="meta" style="font-size:11px;">分钟</span>
-<input id="bout-start-time" type="time" class="sleep-inline-time" title="可选：起睡时刻" aria-label="小睡起睡时刻" />
-<button id="btn-bout-save" type="button" class="btn btn-primary btn-sm sleep-custom-btn">记入</button>
+<span id="bout-calc-preview" class="bout-calc-preview" style="flex:1;">填起止时刻或选时长</span>
 </div>
 </div>
 <div id="bout-posture-row" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
@@ -1425,6 +1448,9 @@ html[data-theme-mode="dark"] .chart-bar-cap{opacity:0.42;}
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
 <span class="meta" style="font-size:11px;font-weight:600;">醒后体感（选填）</span>
 <div id="bout-feel-pills" class="sleep-nap-pills"></div>
+</div>
+<div class="bout-save-row">
+<button id="btn-bout-save" type="button" class="btn btn-primary btn-sm" style="width:100%;min-height:34px;">记入此段小睡</button>
 </div>
 </div>
 </div>
@@ -4147,18 +4173,42 @@ return hh >= 2 && hh <= 6;
 }
 return false;
 }
+function shiftHHMM(hhmm, deltaMins) {
+if (!/^\d{2}:\d{2}$/.test(String(hhmm || ''))) return '';
+const [hh, mm] = String(hhmm).split(':').map(Number);
+const total = ((hh * 60 + mm + Math.round(deltaMins)) % 1440 + 1440) % 1440;
+return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+}
+function calcBoutDurBetween(startHHMM, endHHMM) {
+if (!/^\d{2}:\d{2}$/.test(String(startHHMM || '')) || !/^\d{2}:\d{2}$/.test(String(endHHMM || ''))) return null;
+const [sh, sm] = String(startHHMM).split(':').map(Number);
+const [eh, em] = String(endHHMM).split(':').map(Number);
+let diff = (eh * 60 + em) - (sh * 60 + sm);
+if (diff <= 0) diff += 1440;
+if (diff < 5 || diff > 480) return null;
+return diff;
+}
 function normalizeSleepBouts(dk, sleepSrc) {
 const s = sleepSrc || {};
 const cleanBout = (b, fallbackId) => {
 if (!b || typeof b !== 'object') return null;
 const type = ['return', 'nap', 'commute', 'evening'].includes(b.type) ? b.type : 'nap';
-const durMin = Math.round(Number(b.durMin) || 0);
+let startTime = /^\d{2}:\d{2}$/.test(String(b.startTime || '')) ? String(b.startTime) : '';
+let endTime = /^\d{2}:\d{2}$/.test(String(b.endTime || '')) ? String(b.endTime) : '';
+let durMin = Math.round(Number(b.durMin) || 0);
+if (startTime && endTime) {
+const calc = calcBoutDurBetween(startTime, endTime);
+if (calc !== null) durMin = calc;
+} else if (startTime && durMin >= 5 && durMin <= 480) {
+endTime = shiftHHMM(startTime, durMin);
+} else if (endTime && durMin >= 5 && durMin <= 480) {
+startTime = shiftHHMM(endTime, -durMin);
+}
 if (!Number.isFinite(durMin) || durMin < 5 || durMin > 480) return null;
 const defP = sleepBoutMeta(type).defPosture;
 const posture = ['flat', 'desk', 'seat'].includes(b.posture) ? b.posture : defP;
-const startTime = /^\d{2}:\d{2}$/.test(String(b.startTime || '')) ? String(b.startTime) : '';
 const feel = ['清醒回血', '略懵', '越睡越困'].includes(b.feel) ? b.feel : '';
-return { id: String(b.id || fallbackId), type, startTime, durMin, posture, feel };
+return { id: String(b.id || fallbackId), type, startTime, endTime, durMin, posture, feel };
 };
 if (Array.isArray(s.bouts)) {
 const seen = new Set();
@@ -4172,38 +4222,52 @@ return out;
 const migrated = [];
 const napM = parseAnySleepDurMins(s.nap?.dur);
 if (napM >= 5) {
-migrated.push(cleanBout({ id: `mig_nap_${dk}`, type: 'nap', startTime: '', durMin: napM, posture: 'flat', feel: s.nap?.feel || '' }, `mig_nap_${dk}`));
+migrated.push(cleanBout({ id: `mig_nap_${dk}`, type: 'nap', startTime: '', endTime: '', durMin: napM, posture: 'flat', feel: s.nap?.feel || '' }, `mig_nap_${dk}`));
 }
 const unpM = parseAnySleepDurMins(s.unplanned?.dur);
 if (unpM >= 5) {
 const slot = String(s.unplanned?.slot || '');
 const uType = slot.includes('回笼') ? 'return' : (slot.includes('通勤') ? 'commute' : (slot.includes('傍晚') ? 'evening' : 'nap'));
-migrated.push(cleanBout({ id: `mig_unp_${dk}`, type: uType, startTime: '', durMin: unpM, posture: sleepBoutMeta(uType).defPosture, feel: '' }, `mig_unp_${dk}`));
+migrated.push(cleanBout({ id: `mig_unp_${dk}`, type: uType, startTime: '', endTime: '', durMin: unpM, posture: sleepBoutMeta(uType).defPosture, feel: '' }, `mig_unp_${dk}`));
 }
 return migrated.filter(Boolean);
 }
-function resolveMainWakeHourRaw(rec) {
+function resolveMainWakeInfo(rec) {
 const s = rec?.sleep || {};
+const hrs = (s.hours !== null && s.hours !== undefined && Number.isFinite(Number(s.hours))) ? Number(s.hours) : null;
 if (/^\d{2}:\d{2}$/.test(s.wakeTime || '')) {
 const [hh, mm] = s.wakeTime.split(':').map(Number);
-return Math.max(4, Math.min(15, hh + mm / 60));
-}
-const hrs = (s.hours !== null && s.hours !== undefined) ? Number(s.hours) : null;
+const exactH = Math.max(4, Math.min(15, hh + mm / 60));
+if (!s.manualHours) return { hour: exactH, exact: true };
 if (hrs !== null && s.bedtime) {
 const bedInfo = resolveBedtimeHHMM(s.bedtime);
 if (bedInfo) {
 const [bh, bm] = bedInfo.hhmm.split(':').map(Number);
 const endMin = ((bh * 60 + bm + Math.round(hrs * 60)) % 1440 + 1440) % 1440;
-return Math.max(4, Math.min(15, endMin / 60));
+return { hour: Math.max(4, Math.min(15, Math.round((endMin / 60) * 2) / 2)), exact: false };
 }
 }
-return 8.0;
+return { hour: exactH, exact: true };
+}
+if (hrs !== null && s.bedtime) {
+const bedInfo = resolveBedtimeHHMM(s.bedtime);
+if (bedInfo) {
+const [bh, bm] = bedInfo.hhmm.split(':').map(Number);
+const endMin = ((bh * 60 + bm + Math.round(hrs * 60)) % 1440 + 1440) % 1440;
+return { hour: Math.max(4, Math.min(15, Math.round((endMin / 60) * 2) / 2)), exact: false };
+}
+}
+return { hour: 8.0, exact: false };
+}
+function resolveMainWakeHourRaw(rec) {
+return resolveMainWakeInfo(rec).hour;
 }
 function analyzeSleepDay(dk, rec) {
 const s = rec?.sleep || {};
 const mainH = (s.hours !== null && s.hours !== undefined && Number.isFinite(Number(s.hours))) ? Number(s.hours) : null;
 const bouts = Array.isArray(s.bouts) ? s.bouts : normalizeSleepBouts(dk, s);
-const mainWakeH = resolveMainWakeHourRaw(rec);
+const mainWakeInfo = resolveMainWakeInfo(rec);
+const mainWakeH = mainWakeInfo.hour;
 const after2AM = isBedtimeAfterTwoAM(s.bedtime);
 const mainBatteryEff = after2AM ? 0.90 : 1.00;
 let rawBoutMins = 0;
@@ -4213,6 +4277,7 @@ let eveningRawEffH = 0;
 let eveningTotalMins = 0;
 let eveningMaxMin = 0;
 let returnLastEndH = null;
+let returnLastEndExact = false;
 let eveningEndH = null;
 const evaluated = [];
 bouts.forEach((b) => {
@@ -4220,29 +4285,51 @@ const m = Math.round(Number(b.durMin) || 0);
 if (m < 5) return;
 rawBoutMins += m;
 const dt = m / 60;
+const hasSt = /^\d{2}:\d{2}$/.test(b.startTime || '');
+const hasEn = /^\d{2}:\d{2}$/.test(b.endTime || '');
 let startH = 13.0;
-let hasExactStart = false;
-if (/^\d{2}:\d{2}$/.test(b.startTime || '')) {
-const [hh, mm] = b.startTime.split(':').map(Number);
-startH = hh + mm / 60;
-hasExactStart = true;
+let endH = 13.0 + dt;
+let hasExactTime = false;
+if (hasSt && hasEn) {
+const [sh, sm] = b.startTime.split(':').map(Number);
+const [eh, em] = b.endTime.split(':').map(Number);
+startH = sh + sm / 60;
+endH = eh + em / 60;
+if (endH <= startH) endH += 24;
+hasExactTime = true;
+} else if (hasSt) {
+const [sh, sm] = b.startTime.split(':').map(Number);
+startH = sh + sm / 60;
+endH = startH + dt;
+hasExactTime = true;
+} else if (hasEn) {
+const [eh, em] = b.endTime.split(':').map(Number);
+endH = eh + em / 60;
+startH = endH - dt;
+hasExactTime = true;
 } else if (b.type === 'return') {
-startH = mainWakeH + 0.5;
+startH = mainWakeH;
+endH = startH + dt;
 } else if (b.type === 'nap') {
 startH = 13.0;
+endH = startH + dt;
 } else if (b.type === 'commute') {
 startH = 8.5;
+endH = startH + dt;
 } else if (b.type === 'evening') {
 startH = 18.5;
+endH = startH + dt;
 }
-const endH = startH + dt;
 let eta = 0.85, k = 0.60, w0 = 0;
 if (b.type === 'return') {
 eta = 0.85;
 k = m < 15 ? 0.50 : (m <= 30 ? 0.85 : (m <= 80 ? 0.70 : (m <= 110 ? 0.85 : 0.75)));
 w0 = m <= 30 ? 0 : (m <= 80 ? -8 : (m <= 110 ? -2 : -4));
 returnEffH += dt * k;
-if (returnLastEndH === null || endH > returnLastEndH) returnLastEndH = endH;
+if (returnLastEndH === null || endH > returnLastEndH) {
+returnLastEndH = endH;
+returnLastEndExact = hasExactTime;
+}
 } else if (b.type === 'nap') {
 eta = b.posture === 'desk' ? 0.75 : (b.posture === 'seat' ? 0.60 : 0.95);
 k = m <= 35 ? 0.60 : 0.80;
@@ -4270,7 +4357,7 @@ eta *= 0.85;
 w0 = w0 < 0 ? w0 - 3 : -4;
 }
 const deltaB = b.type === 'return' ? 0 : Math.min(18, 16 * (1 - Math.exp(-eta * dt / 0.8)));
-evaluated.push({ bout: b, m, dt, startH, endH, hasExactStart, eta, k, w0, deltaB });
+evaluated.push({ bout: b, m, dt, startH, endH, hasExactStart: hasExactTime, hasExactTime, eta, k, w0, deltaB });
 });
 const eveningEffH = Math.min(0.75, eveningRawEffH);
 const hasAny = mainH !== null || rawBoutMins > 0;
@@ -4281,7 +4368,13 @@ const circadianSplit = eveningTotalMins >= 120;
 const eveningPseudo = eveningTotalMins >= 90;
 const tSleep = getTargetSleep();
 const targetMet = effH1 !== null && effH1 >= tSleep && !circadianSplit;
-const wakeAnchorH = returnLastEndH !== null ? Math.max(4, Math.min(16, returnLastEndH)) : mainWakeH;
+let wakeAnchorH = mainWakeH;
+let wakeAnchorExact = mainWakeInfo.exact;
+if (returnLastEndH !== null) {
+wakeAnchorExact = returnLastEndExact;
+const rawAnchor = returnLastEndExact ? returnLastEndH : (Math.round(returnLastEndH * 2) / 2);
+wakeAnchorH = Math.max(4, Math.min(16, rawAnchor));
+}
 const mainBatteryH = mainH !== null ? (mainH * mainBatteryEff + returnEffH) : (returnEffH > 0 ? returnEffH : null);
 return {
 mainH, totalRawH, effH: effH1, effExact: effH,
@@ -4291,7 +4384,7 @@ eveningEffH: Math.round(eveningEffH * 100) / 100,
 rawBoutMins, eveningTotalMins, eveningEndH,
 after2AM, mainBatteryEff, mainBatteryH,
 circadianSplit, eveningPseudo, targetMet,
-mainWakeH, wakeAnchorH, bouts: evaluated
+mainWakeH, wakeAnchorH, wakeAnchorExact, bouts: evaluated
 };
 }
 const FLIGHT_SLOTS = ['睡前', '晨起', '白天', '傍晚'];
@@ -5540,6 +5633,10 @@ ui.openDrink = null;
 ui.phasePickerOpen = false;
 ui.boutDrawerOpen = false;
 ui.boutEditId = null;
+ui.boutDraftStart = '';
+ui.boutDraftEnd = '';
+ui.boutDraftDur = 0;
+ui.boutLastAnchor = '';
 ui.activeFlightEntryId = null;
 ui.foodYestPrompt = null;
 ui.drinksYestPrompt = null;
@@ -5858,6 +5955,10 @@ excludeRainy: false,
 revTab: 'data',
 boutDrawerOpen: false,
 boutDraftType: 'nap',
+boutDraftStart: '',
+boutDraftEnd: '',
+boutDraftDur: 0,
+boutLastAnchor: '',
 boutDraftPosture: 'flat',
 boutDraftFeel: '',
 boutEditId: null,
@@ -8698,7 +8799,7 @@ const factors = [];
 let base = 70;
 if (sa.mainBatteryH !== null) {
 const diff = sa.mainBatteryH - tSleep;
-base = Math.round(Math.max(30, Math.min(90, 78 + (diff >= 0 ? diff * 7 : diff * 13))));
+base = Math.round(Math.max(30, Math.min(86, 76 + (diff >= 0 ? diff * 6 : diff * 13))));
 const baseLbl = sa.returnEffH > 0
 ? `主睡 ${sa.mainH !== null ? sa.mainH.toFixed(1) + 'h' : '0h'}+回笼有效 ${sa.mainBatteryH.toFixed(1)}h`
 : `主睡 ${sa.mainH.toFixed(1)}h${sa.after2AM ? '·02:00后90%' : ''}`;
@@ -8707,14 +8808,14 @@ factors.push({ label: baseLbl, delta: base, tone: (sa.mainBatteryH >= tSleep && 
 factors.push({ label: '睡眠时长未记(按基准)', delta: 70, tone: '', isBase: true });
 }
 let baseAdj = 0;
-if (wake === '精神很好') { baseAdj += 8; factors.push({ label: '醒来精神好', delta: 8, tone: 'pos' }); }
-else if (wake === '很累/没睡醒') { baseAdj -= 12; factors.push({ label: '醒来很累', delta: -12, tone: 'neg' }); }
+if (wake === '精神很好') { baseAdj += 6; factors.push({ label: '醒来精神好', delta: 6, tone: 'pos' }); }
+else if (wake === '很累/没睡醒') { baseAdj -= 11; factors.push({ label: '醒来很累', delta: -11, tone: 'neg' }); }
 const isToday = dk === todayKey();
 const wakeH = sa.wakeAnchorH;
 const rawNowH = new Date().getHours() + new Date().getMinutes() / 60;
 const nowH = isToday ? (rawNowH < wakeH - 2 ? rawNowH + 24 : rawNowH) : (wakeH + 7);
 const stTier = rec.status?.tier || '';
-const stCalMap = { '满血巅峰': 8, '状态在线': 4, '有点虚': -9, '彻底崩了': -16 };
+const stCalMap = { '满血巅峰': 5, '状态在线': 2, '有点虚': -8, '彻底崩了': -15 };
 if (stCalMap[stTier] !== undefined) {
 const stDelta = stCalMap[stTier];
 baseAdj += stDelta;
@@ -8802,15 +8903,15 @@ if (eb.w0 < 0) factors.push({ label: `${meta.short}惯性凹槽`, delta: eb.w0, 
 if (sa.circadianSplit) {
 factors.push({ label: '作息撕裂·傍晚≥2h', delta: -10, tone: 'neg' });
 }
-const anchorBase = Math.max(22, Math.min(95, base + baseAdj));
+const anchorBase = Math.max(22, Math.min(90, base + baseAdj));
 const curve = [];
 for (let step = 0; step <= 16; step++) {
 const h = wakeH + step;
 let circ = 0;
-if (step <= 3) circ = step * 1.8;
-else if (step <= 7) circ = 5.4 - (step - 3) * 3.0;
-else if (step <= 10) circ = -6.6 + (step - 7) * 2.0;
-else circ = -0.6 - (step - 10) * 3.1;
+if (step <= 3) circ = step * 1.6;
+else if (step <= 7) circ = 4.8 - (step - 3) * 3.4;
+else if (step <= 10) circ = -8.8 + (step - 7) * 2.4;
+else circ = -1.6 - (step - 10) * 3.6;
 let cAtH = 0;
 cafEvents.forEach((ce) => {
 if (h >= ce.hr) cAtH += ce.w * 6.5 * Math.pow(0.5, (h - ce.hr) / 5.5);
@@ -8843,8 +8944,9 @@ const elapsed = isToday ? (nowH - wakeH) : 7;
 const curIdx = Math.max(0, Math.min(curve.length - 1, Math.round(elapsed)));
 const score = curve[curIdx].val;
 const tone = sa.circadianSplit ? 'bad' : (score >= 72 ? 'good' : (score < 50 ? 'bad' : ''));
-const dipStart = fmtClockHour(wakeH + 6);
-const dipEnd = fmtClockHour(wakeH + 7.5);
+const approxPre = sa.wakeAnchorExact ? '' : '约 ';
+const dipStart = fmtClockHour(sa.wakeAnchorExact ? (wakeH + 6) : Math.round((wakeH + 6) * 2) / 2);
+const dipEnd = fmtClockHour(sa.wakeAnchorExact ? (wakeH + 7.5) : Math.round((wakeH + 7.5) * 2) / 2);
 const startLbl = fmtClockHour(wakeH);
 const endLbl = fmtClockHour(wakeH + 16);
 const endPrefix = (wakeH + 16) >= 24 ? '次日 ' : '';
@@ -8856,18 +8958,19 @@ forecast = `傍晚已泄掉不少睡意（伪清醒态），今晚有困意再�
 if (hasLateCaf) {
 forecast = `当前估算余量约 ${score}% · 今日已有 18:00 后提神饮品，夜间入睡可能推迟，睡前少刷屏。`;
 } else if (elapsed < 6) {
-forecast = `当前估算余量约 ${score}% · 按你 ${startLbl} 醒来推算，预计 ${dipStart}~${dipEnd} 进入自然午后低谷${hasDayNap ? '（日间小睡已回血）' : '，可小憩 15~25m'}。`;
+const approxHint = sa.wakeAnchorExact ? '' : '（未填精确起止时刻）';
+forecast = `当前估算余量约 ${score}% · 按你${approxPre}${startLbl} 醒来推算${approxHint}，预计${approxPre}${dipStart}~${dipEnd} 进入自然午后低谷${hasDayNap ? '（日间小睡已回血）' : '，可小憩 15~25m'}。`;
 } else if (elapsed < 11) {
 forecast = `当前估算余量约 ${score}% · ${score >= 65 ? '下午余量尚足，适合推进核心事务或适度运动' : '电量偏低，18:00 后不宜再靠提神饮品硬撑'}。`;
 } else {
 forecast = `当前估算余量约 ${score}% · 接近收工时段，适合放缓节奏、降低光照准备入睡。`;
 }
 } else {
-forecast = `当日午后参考续航约 ${score}% · 有效恢复 ${sa.effH !== null ? sa.effH.toFixed(1) + 'h' : '-'}（作息窗 ${startLbl} ~ ${endPrefix}${endLbl}）。`;
+forecast = `当日午后参考续航约 ${score}% · 有效恢复 ${sa.effH !== null ? sa.effH.toFixed(1) + 'h' : '-'}（作息窗 ${approxPre}${startLbl} ~ ${endPrefix}${endLbl}）。`;
 }
 return {
-score, tone, base, wakeH, nowH: isToday ? nowH : null, curIdx, curve, factors, forecast,
-windowLabel: `${startLbl} ~ ${endPrefix}${endLbl}`,
+score, tone, base, wakeH, wakeExact: sa.wakeAnchorExact, nowH: isToday ? nowH : null, curIdx, curve, factors, forecast,
+windowLabel: `${approxPre}${startLbl} ~ ${endPrefix}${endLbl}`,
 pseudoWake: sa.eveningPseudo,
 circadianSplit: sa.circadianSplit
 };
@@ -8940,13 +9043,28 @@ const areaPts = `${coords[0].x.toFixed(1)},${(pT + ch).toFixed(1)} ${allLinePts}
 const strokeCol = bat.tone === 'good' ? 'var(--good-ink)' : (bat.tone === 'bad' ? 'var(--bad-ink)' : 'var(--accent)');
 let nowDot = '';
 if (bat.nowH !== null) {
-const c = coords[bat.curIdx];
-const dotCol = c.pseudoWake ? 'var(--warn-ink)' : strokeCol;
-nowDot = `<line x1="${c.x.toFixed(1)}" y1="${pT}" x2="${c.x.toFixed(1)}" y2="${pT + ch}" stroke="${dotCol}" stroke-dasharray="2 2" opacity="0.45"/><circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.6" fill="${dotCol}" stroke="var(--surface)" stroke-width="1.5"/>`;
+const frac = Math.max(0, Math.min(16, bat.nowH - bat.wakeH));
+const i0 = Math.min(15, Math.floor(frac));
+const t = frac - i0;
+const c0 = coords[i0], c1 = coords[i0 + 1] || c0;
+const nx = c0.x + (c1.x - c0.x) * t;
+const ny = c0.y + (c1.y - c0.y) * t;
+const dotCol = (coords[bat.curIdx]?.pseudoWake) ? 'var(--warn-ink)' : strokeCol;
+nowDot = `<line x1="${nx.toFixed(1)}" y1="${pT}" x2="${nx.toFixed(1)}" y2="${pT + ch}" stroke="${dotCol}" stroke-dasharray="2 2" opacity="0.45"/><circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="3.6" fill="${dotCol}" stroke="var(--surface)" stroke-width="1.5"/>`;
 }
-const ticks = [0, 4, 8, 12, 16].map((st) => {
-const x = pL + (st / 16) * cw;
-return `<text x="${x.toFixed(1)}" y="${H - 3}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${fmtClockHour(bat.wakeH + st)}</text>`;
+const firstWholeH = Math.ceil(bat.wakeH - 0.001);
+const tickHours = [];
+for (let th = firstWholeH; th <= bat.wakeH + 16 + 0.01; th += 4) {
+tickHours.push(th);
+}
+if (tickHours.length < 4) {
+tickHours.length = 0;
+[0, 4, 8, 12, 16].forEach((st) => tickHours.push(Math.round(bat.wakeH + st)));
+}
+const ticks = tickHours.map((th) => {
+const ratio = Math.max(0, Math.min(1, (th - bat.wakeH) / 16));
+const x = pL + ratio * cw;
+return `<text x="${x.toFixed(1)}" y="${H - 3}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${fmtClockHour(th)}</text>`;
 }).join('');
 fullBox.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="76" style="display:block;overflow:visible;" aria-hidden="true">
                 <line x1="${pL}" y1="${(pT + ch * 0.5).toFixed(1)}" x2="${W - pR}" y2="${(pT + ch * 0.5).toFixed(1)}" stroke="var(--border)" stroke-dasharray="3 3"/>
@@ -9068,7 +9186,8 @@ saTl.bouts.forEach((eb) => {
 const b = eb.bout;
 const meta = sleepBoutMeta(b.type);
 const sortMin = Math.round(eb.startH * 60);
-const badge = eb.hasExactStart ? b.startTime : meta.short;
+const timeSpanTxt = (b.startTime && b.endTime) ? `${b.startTime}→${b.endTime}` : (b.startTime || '');
+const badge = b.startTime || meta.short;
 const subParts = [];
 if (b.type === 'nap') subParts.push(SLEEP_POSTURE_LABELS[b.posture] || '平躺');
 if (b.feel) subParts.push(`体感：${b.feel}`);
@@ -9077,9 +9196,9 @@ else subParts.push(`折算有效 +${Math.round((eb.dt * eb.k) * 60)}m`);
 nodes.push({
 sortMin,
 badge,
-exact: eb.hasExactStart,
+exact: eb.hasExactTime,
 modKey: 'sleep',
-title: `${meta.label} · ${fmtBoutDur(eb.m)}`,
+title: `${meta.label} · ${timeSpanTxt ? timeSpanTxt + ' (' + fmtBoutDur(eb.m) + ')' : fmtBoutDur(eb.m)}`,
 sub: subParts.join(' · '),
 tone: (b.type === 'evening' && eb.m >= 120) || b.feel === '越睡越困' ? 'is-bad' : (b.feel === '清醒回血' ? 'is-good' : '')
 });
@@ -9746,8 +9865,10 @@ const meta = sleepBoutMeta(b.type);
 const isWarn = b.type === 'evening' && Number(b.durMin) >= 120;
 const chip = document.createElement('div');
 chip.className = 'sleep-bout-chip' + (isWarn ? ' is-warn' : '') + (ui.boutEditId === b.id ? ' is-active' : '');
-const parts = [meta.short, fmtBoutDur(b.durMin)];
-if (b.startTime) parts.push(b.startTime);
+const parts = [meta.short];
+if (b.startTime && b.endTime) parts.push(`${b.startTime}→${b.endTime}`);
+else if (b.startTime) parts.push(b.startTime);
+parts.push(fmtBoutDur(b.durMin));
 if (b.type === 'nap' && b.posture === 'desk') parts.push('趴桌');
 if (b.feel) parts.push(b.feel);
 const lblBtn = document.createElement('button');
@@ -9758,13 +9879,13 @@ lblBtn.addEventListener('click', () => {
 ui.boutDrawerOpen = true;
 ui.boutEditId = b.id;
 ui.boutDraftType = b.type;
+ui.boutDraftStart = b.startTime || '';
+ui.boutDraftEnd = b.endTime || '';
+ui.boutDraftDur = Number(b.durMin) || 0;
+ui.boutLastAnchor = b.startTime ? 'start' : (b.endTime ? 'end' : '');
 ui.boutDraftPosture = b.posture || meta.defPosture;
 ui.boutDraftFeel = b.feel || '';
 renderSleep(getRec(ui.date));
-const mIn = document.getElementById('bout-custom-min');
-const tIn = document.getElementById('bout-start-time');
-if (mIn) mIn.value = String(b.durMin);
-if (tIn) tIn.value = b.startTime || '';
 });
 const delBtn = document.createElement('button');
 delBtn.type = 'button';
@@ -9816,19 +9937,66 @@ renderSleep(getRec(ui.date));
 typeBox.appendChild(tb);
 });
 }
+const stIn = document.getElementById('bout-start-time');
+const enIn = document.getElementById('bout-end-time');
+const mIn = document.getElementById('bout-custom-min');
+if (stIn && document.activeElement !== stIn) {
+stIn.value = ui.boutDraftStart || '';
+stIn.classList.toggle('has-val', Boolean(ui.boutDraftStart));
+}
+if (enIn && document.activeElement !== enIn) {
+enIn.value = ui.boutDraftEnd || '';
+enIn.classList.toggle('has-val', Boolean(ui.boutDraftEnd));
+}
+if (mIn && document.activeElement !== mIn) {
+mIn.value = ui.boutDraftDur > 0 ? String(ui.boutDraftDur) : '';
+}
+const clrTimeBtn = document.getElementById('btn-bout-time-clear');
+if (clrTimeBtn) clrTimeBtn.classList.toggle('hidden', !ui.boutDraftStart && !ui.boutDraftEnd);
+const linkStartBtn = document.getElementById('btn-bout-start-link');
+if (linkStartBtn) {
+const canLinkMain = curType === 'return' && /^\d{2}:\d{2}$/.test(rec.sleep?.wakeTime || '');
+linkStartBtn.classList.toggle('hidden', !canLinkMain);
+if (canLinkMain) linkStartBtn.textContent = `接主睡 ${rec.sleep.wakeTime}`;
+}
 const durBox = document.getElementById('bout-dur-pills');
 if (durBox) {
 durBox.innerHTML = '';
 curMeta.durs.forEach((mins) => {
 const db = document.createElement('button');
 db.type = 'button';
-db.className = 'pill pill-sm';
+db.className = 'pill pill-sm' + (Number(ui.boutDraftDur) === mins ? ' active' : '');
 db.textContent = mins >= 180 ? '3h+' : fmtBoutDur(mins);
 db.addEventListener('click', () => {
-commitSleepBout(mins);
+triggerHaptic();
+window.syncBoutDraft('dur', mins);
 });
 durBox.appendChild(db);
 });
+}
+const pvEl = document.getElementById('bout-calc-preview');
+if (pvEl) {
+const hasBoth = Boolean(ui.boutDraftStart && ui.boutDraftEnd);
+pvEl.classList.toggle('is-exact', hasBoth && ui.boutDraftDur >= 5);
+if (hasBoth && ui.boutDraftDur >= 5) {
+pvEl.innerHTML = `<strong>${escHtml(ui.boutDraftStart)}→${escHtml(ui.boutDraftEnd)}</strong><span>自动算得 <strong>${ui.boutDraftDur}m</strong> (${(ui.boutDraftDur / 60).toFixed(1)}h)</span>`;
+} else if (ui.boutDraftDur >= 5) {
+pvEl.innerHTML = `<span>仅记时长 <strong>${ui.boutDraftDur}m</strong></span><span style="font-size:10.5px;">未填时刻·按半点估算</span>`;
+} else if (ui.boutDraftStart || ui.boutDraftEnd) {
+pvEl.textContent = ui.boutDraftStart ? `已填入睡 ${ui.boutDraftStart}，再填醒来或点时长自动算` : `已填醒来 ${ui.boutDraftEnd}，再填入睡或点时长自动反推`;
+} else {
+pvEl.textContent = '填两端自动算中间 · 或填一端+点时长';
+}
+}
+const saveBtn = document.getElementById('btn-bout-save');
+if (saveBtn) {
+const actWord = ui.boutEditId ? '保存修改' : `记入${curMeta.short}`;
+if (ui.boutDraftDur >= 5) {
+const spanS = (ui.boutDraftStart && ui.boutDraftEnd) ? ` ${ui.boutDraftStart}→${ui.boutDraftEnd}` : '';
+saveBtn.textContent = `${actWord} ·${spanS} (${fmtBoutDur(ui.boutDraftDur)})`;
+} else {
+saveBtn.textContent = actWord;
+}
 }
 const pRow = document.getElementById('bout-posture-row');
 const pBox = document.getElementById('bout-posture-pills');
@@ -12334,7 +12502,7 @@ if (saAi.mainH !== null) slParts.push(`主睡 ${saAi.mainH.toFixed(1)}h`);
 if (rec.sleep.bedtime) slParts.push(rec.sleep.bedtime);
 if (rec.sleep.wake) slParts.push(tr(WAKE_OPTS, rec.sleep.wake));
 if (saAi.bouts.length) {
-const bTxts = saAi.bouts.map((eb) => `${sleepBoutMeta(eb.bout.type).short} ${fmtBoutDur(eb.m)}${eb.bout.feel ? '(' + eb.bout.feel + ')' : ''}`);
+const bTxts = saAi.bouts.map((eb) => `${sleepBoutMeta(eb.bout.type).short}${eb.bout.startTime && eb.bout.endTime ? '(' + eb.bout.startTime + '~' + eb.bout.endTime + ')' : ''} ${fmtBoutDur(eb.m)}${eb.bout.feel ? '[' + eb.bout.feel + ']' : ''}`);
 slParts.push(`${bTxts.join(' + ')}(有效${saAi.effH.toFixed(1)}h${saAi.circadianSplit ? '/作息撕裂' : ''})`);
 }
 const sl = slParts.join(', ') || '-';
@@ -16575,21 +16743,76 @@ ui.sleepTonightMode = b.dataset.sscope === 'tonight';
 renderSleep(getRec(ui.date));
 });
 });
+const resetBoutDraft = () => {
+ui.boutEditId = null;
+ui.boutDraftStart = '';
+ui.boutDraftEnd = '';
+ui.boutDraftDur = 0;
+ui.boutLastAnchor = '';
+ui.boutDraftFeel = '';
+};
+window.syncBoutDraft = (changedField, val) => {
+if (changedField === 'start') {
+const st = /^\d{2}:\d{2}$/.test(String(val || '')) ? String(val) : '';
+ui.boutDraftStart = st;
+if (st) ui.boutLastAnchor = 'start';
+if (st && ui.boutDraftEnd) {
+const d = calcBoutDurBetween(st, ui.boutDraftEnd);
+if (d !== null) ui.boutDraftDur = d;
+else toast('起止间隔需在 5 分钟 ~ 8 小时之间');
+} else if (st && ui.boutDraftDur >= 5) {
+ui.boutDraftEnd = shiftHHMM(st, ui.boutDraftDur);
+}
+} else if (changedField === 'end') {
+const en = /^\d{2}:\d{2}$/.test(String(val || '')) ? String(val) : '';
+ui.boutDraftEnd = en;
+if (en) ui.boutLastAnchor = 'end';
+if (ui.boutDraftStart && en) {
+const d = calcBoutDurBetween(ui.boutDraftStart, en);
+if (d !== null) ui.boutDraftDur = d;
+else toast('起止间隔需在 5 分钟 ~ 8 小时之间');
+} else if (en && ui.boutDraftDur >= 5) {
+ui.boutDraftStart = shiftHHMM(en, -ui.boutDraftDur);
+}
+} else if (changedField === 'dur') {
+const mins = Math.round(Number(val) || 0);
+ui.boutDraftDur = (Number.isFinite(mins) && mins >= 5 && mins <= 480) ? mins : 0;
+if (ui.boutDraftDur >= 5) {
+if (ui.boutDraftStart && (!ui.boutDraftEnd || ui.boutLastAnchor !== 'end')) {
+ui.boutDraftEnd = shiftHHMM(ui.boutDraftStart, ui.boutDraftDur);
+} else if (ui.boutDraftEnd) {
+ui.boutDraftStart = shiftHHMM(ui.boutDraftEnd, -ui.boutDraftDur);
+}
+}
+}
+renderSleep(getRec(ui.date));
+};
 window.commitSleepBout = (durOverride = null) => {
 const minIn = document.getElementById('bout-custom-min');
-const timeIn = document.getElementById('bout-start-time');
-const rawMin = durOverride !== null ? Number(durOverride) : parseInt(minIn ? minIn.value : '', 10);
-if (!Number.isFinite(rawMin) || rawMin < 5 || rawMin > 480) return toast('请输入 5 ~ 480 分钟');
+const stIn = document.getElementById('bout-start-time');
+const enIn = document.getElementById('bout-end-time');
+let startTime = /^\d{2}:\d{2}$/.test(stIn ? stIn.value : '') ? stIn.value : ui.boutDraftStart;
+let endTime = /^\d{2}:\d{2}$/.test(enIn ? enIn.value : '') ? enIn.value : ui.boutDraftEnd;
+let rawMin = durOverride !== null ? Number(durOverride) : (parseInt(minIn ? minIn.value : '', 10) || ui.boutDraftDur);
+if (startTime && endTime) {
+const calc = calcBoutDurBetween(startTime, endTime);
+if (calc === null) return toast('起止间隔需在 5 分钟 ~ 8 小时之间');
+rawMin = calc;
+} else if (startTime && rawMin >= 5 && rawMin <= 480) {
+endTime = shiftHHMM(startTime, rawMin);
+} else if (endTime && rawMin >= 5 && rawMin <= 480) {
+startTime = shiftHHMM(endTime, -rawMin);
+}
+if (!Number.isFinite(rawMin) || rawMin < 5 || rawMin > 480) return toast('请填起止时刻，或选择/输入 5~480 分钟');
 const type = ui.boutDraftType || 'nap';
 const meta = sleepBoutMeta(type);
 const posture = type === 'nap' ? (ui.boutDraftPosture || 'flat') : meta.defPosture;
-const startTime = timeIn && /^\d{2}:\d{2}$/.test(timeIn.value) ? timeIn.value : '';
 const feel = ui.boutDraftFeel || '';
 const editId = ui.boutEditId;
 triggerHaptic();
 const ok = mutateRec(ui.date, (r) => {
 const list = Array.isArray(r.sleep.bouts) ? [...r.sleep.bouts] : [];
-const item = { id: editId || ('sb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)), type, startTime, durMin: Math.round(rawMin), posture, feel };
+const item = { id: editId || ('sb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)), type, startTime: startTime || '', endTime: endTime || '', durMin: Math.round(rawMin), posture, feel };
 const idx = editId ? list.findIndex((x) => x.id === editId) : -1;
 if (idx >= 0) list[idx] = item; else list.push(item);
 r.sleep.bouts = list;
@@ -16597,25 +16820,46 @@ r.sleep.nap = { dur: '', feel: '' };
 r.sleep.unplanned = { slot: '', dur: '' };
 }, 'sleep', { undoLabel: `${meta.short} ${fmtBoutDur(rawMin)}` });
 ui.boutDrawerOpen = false;
-ui.boutEditId = null;
-ui.boutDraftFeel = '';
-if (minIn) minIn.value = '';
-if (timeIn) timeIn.value = '';
+resetBoutDraft();
 refreshAfterCardEdit('sleep');
 if (ok) {
 const saNow = analyzeSleepDay(ui.date, getRec(ui.date));
-toast(saNow.circadianSplit ? `已记${meta.label} ${fmtBoutDur(rawMin)}（已触发傍晚宕机防洗白红线）` : `已记${meta.label} ${fmtBoutDur(rawMin)} · 当日有效 ${saNow.effH.toFixed(1)}h`);
+const spanNote = (startTime && endTime) ? ` ${startTime}→${endTime}` : '';
+toast(saNow.circadianSplit ? `已记${meta.label}${spanNote}（${fmtBoutDur(rawMin)} · 防洗白红线）` : `已记${meta.label}${spanNote} (${fmtBoutDur(rawMin)}) · 当日有效 ${saNow.effH.toFixed(1)}h`);
 }
 };
 document.getElementById('btn-toggle-bout-drawer').addEventListener('click', () => {
 ui.boutDrawerOpen = !ui.boutDrawerOpen;
-if (!ui.boutDrawerOpen) ui.boutEditId = null;
+if (!ui.boutDrawerOpen) resetBoutDraft();
 renderSleep(getRec(ui.date));
 });
 document.getElementById('btn-bout-cancel').addEventListener('click', () => {
 ui.boutDrawerOpen = false;
-ui.boutEditId = null;
+resetBoutDraft();
 renderSleep(getRec(ui.date));
+});
+document.getElementById('bout-start-time').addEventListener('change', (e) => window.syncBoutDraft('start', (e.target.value || '').trim()));
+document.getElementById('bout-end-time').addEventListener('change', (e) => window.syncBoutDraft('end', (e.target.value || '').trim()));
+document.getElementById('btn-bout-end-now').addEventListener('click', () => {
+triggerHaptic();
+window.syncBoutDraft('end', fmtHM(Date.now()));
+});
+document.getElementById('btn-bout-start-link').addEventListener('click', () => {
+const wt = getRec(ui.date).sleep?.wakeTime || '';
+if (!/^\d{2}:\d{2}$/.test(wt)) return;
+triggerHaptic();
+window.syncBoutDraft('start', wt);
+});
+document.getElementById('btn-bout-time-clear').addEventListener('click', () => {
+triggerHaptic();
+ui.boutDraftStart = '';
+ui.boutDraftEnd = '';
+ui.boutLastAnchor = '';
+renderSleep(getRec(ui.date));
+});
+document.getElementById('bout-custom-min').addEventListener('change', (e) => {
+const v = parseInt(e.target.value, 10);
+window.syncBoutDraft('dur', Number.isFinite(v) ? v : 0);
 });
 document.getElementById('btn-bout-save').addEventListener('click', () => window.commitSleepBout(null));
 document.getElementById('bout-custom-min').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); window.commitSleepBout(null); } });
