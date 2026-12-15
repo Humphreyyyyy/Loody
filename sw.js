@@ -1,30 +1,55 @@
-/* Loody Offline Instant-Launch Service Worker (v1.5.7)
- * Place this file alongside index.html in your GitHub Pages repository root.
- * Strategy: Cache-First instant boot (<50ms from flash) + silent background HTML revalidation.
+/* Loody Offline Instant-Launch Service Worker (v1.5.7-fix)
+ * Fixes iOS WebKit Standalone PWA blank-screen hang on cold reopen:
+ * 1. Never caches raw/redirected fetch() Response (rebuilds clean 200 UTF-8 Response).
+ * 2. Never touches or clones the Response stream returned to event.respondWith().
+ * 3. Rejects install if HTML fetch fails (prevents activating an empty broken cache).
+ * 4. Enforces 4.5s network timeout on cache-miss so cold launch can never hang forever.
  */
 'use strict';
 
-const CACHE_NAME = 'loody-shell-v1.5.7';
-const SHELL_KEY = './index.html';
+const CACHE_NAME = 'loody-shell-v1.5.7-fix';
+const SHELL_KEY = new URL('./index.html', self.registration.scope).href;
 
-function isValidHtmlResponse(res) {
-  if (!res || !res.ok || res.type === 'opaque') return false;
-  const ct = (res.headers.get('content-type') || '').toLowerCase();
-  return ct.includes('text/html') || ct === '';
+function buildCleanHtmlResponse(htmlText) {
+  return new Response(htmlText, {
+    status: 200,
+    statusText: 'OK',
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-cache'
+    }
+  });
+}
+
+async function fetchValidHtmlText(cacheMode, timeoutMs) {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = (ctrl && timeoutMs > 0) ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+  try {
+    const res = await fetch(new Request(SHELL_KEY, {
+      cache: cacheMode || 'no-cache',
+      redirect: 'follow',
+      signal: ctrl ? ctrl.signal : undefined
+    }));
+    if (!res || !res.ok) return null;
+    const text = await res.text();
+    if (!text || text.length < 2000 || !text.includes('</html>')) return null;
+    return text;
+  } catch (e) {
+    return null;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    try {
-      const req = new Request(SHELL_KEY, { cache: 'reload' });
-      const res = await fetch(req);
-      if (isValidHtmlResponse(res)) {
-        await cache.put(SHELL_KEY, res.clone());
-      }
-    } catch (e) {
-      // Allow install to finish gracefully if network hiccups
+    const htmlText = await fetchValidHtmlText('reload', 12000);
+    if (!htmlText) {
+      throw new Error('Loody shell precache failed');
     }
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put(SHELL_KEY, buildCleanHtmlResponse(htmlText));
+    await self.skipWaiting();
   })());
 });
 
@@ -47,31 +72,24 @@ self.addEventListener('message', (event) => {
   }
 });
 
-async function revalidateShellInBackground(cache, cachedRes) {
+async function revalidateShellInBackground() {
   try {
-    const netRes = await fetch(new Request(SHELL_KEY, { cache: 'no-cache' }));
-    if (!isValidHtmlResponse(netRes)) return;
-    const netClone = netRes.clone();
-    const netText = await netRes.text();
-    if (!netText.includes('</html>')) return;
+    const netText = await fetchValidHtmlText('no-cache', 8000);
+    if (!netText) return;
+    const cache = await caches.open(CACHE_NAME);
+    const prevRes = await cache.match(SHELL_KEY);
+    const oldText = prevRes ? await prevRes.text() : '';
+    if (oldText === netText) return;
 
-    let changed = true;
-    if (cachedRes) {
-      const oldText = await cachedRes.clone().text();
-      if (oldText === netText) changed = false;
-    }
-
-    if (changed) {
-      await cache.put(SHELL_KEY, netClone);
-      const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-      clients.forEach((client) => {
-        try {
-          client.postMessage({ type: 'LOODY_HTML_UPDATED' });
-        } catch (e) {}
-      });
-    }
+    await cache.put(SHELL_KEY, buildCleanHtmlResponse(netText));
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    clients.forEach((client) => {
+      try {
+        client.postMessage({ type: 'LOODY_HTML_UPDATED' });
+      } catch (e) {}
+    });
   } catch (e) {
-    // Offline or GitHub Pages unreachable: keep cached shell silently
+    // Offline or unreachable: keep current cached shell silently
   }
 }
 
@@ -80,9 +98,7 @@ self.addEventListener('fetch', (event) => {
   if (!req || req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Never intercept cross-origin APIs (GitHub Gist, Open-Meteo, etc.)
   if (url.origin !== self.location.origin) return;
-  // Never intercept cache-busted manual checks or sw.js itself
   if (url.pathname.endsWith('/sw.js') || url.searchParams.has('_chk') || url.searchParams.has('_r')) return;
 
   const scopePath = new URL(self.registration.scope).pathname;
@@ -96,22 +112,22 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(SHELL_KEY);
-    if (cached) {
-      event.waitUntil(revalidateShellInBackground(cache, cached));
+    if (cached && !cached.redirected) {
+      // Never touch or clone `cached` after returning it; background task reads cache independently
+      event.waitUntil(revalidateShellInBackground());
       return cached;
     }
-    try {
-      const netRes = await fetch(req);
-      if (isValidHtmlResponse(netRes)) {
-        const clone = netRes.clone();
-        event.waitUntil(cache.put(SHELL_KEY, clone));
-      }
-      return netRes;
-    } catch (e) {
-      return new Response(
-        '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:-apple-system,sans-serif;padding:28px;background:#04111B;color:#E6F7FC;"><h3>Loody 尚未完成首次离线缓存</h3><p style="opacity:.78;font-size:14px;">请先在有网环境下打开一次页面，之后即使断网也能秒开。</p></body>',
-        { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-      );
+
+    const netText = await fetchValidHtmlText('no-cache', 4500);
+    if (netText) {
+      const cleanRes = buildCleanHtmlResponse(netText);
+      event.waitUntil(cache.put(SHELL_KEY, buildCleanHtmlResponse(netText)));
+      return cleanRes;
     }
+
+    return new Response(
+      '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:-apple-system,sans-serif;padding:28px;background:#04111B;color:#E6F7FC;line-height:1.6;"><h3>网络暂时连接超时</h3><p style="opacity:.8;font-size:14px;">当前尚未写入离线缓存且服务器暂不可达，点下方按钮重试（你的本机打卡数据安全无损）。</p><button onclick="location.reload()" style="margin-top:10px;padding:9px 16px;border:none;border-radius:10px;background:#7BE5FA;color:#041421;font-weight:700;font-size:14px;">重新加载</button></body>',
+      { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+    );
   })());
 });
