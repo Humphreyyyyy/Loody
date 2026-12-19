@@ -190,17 +190,17 @@ html[data-pwa-standalone="1"] body{min-height:100vh;min-height:100lvh;min-height
 .floating-dock{position:relative;overflow:visible;display:flex;align-items:center;width:min(296px, calc(100vw - 44px));height:60px;padding:4.5px;border-radius:999px;pointer-events:auto;transform-origin:center center;transform:translate3d(0, 0, 0);contain:layout style;touch-action:none;user-select:none;-webkit-user-select:none;}
 @media (min-width:768px){.floating-dock{height:54px;}
 }
-.dock-glass-bg{position:absolute;inset:0;border-radius:999px;overflow:hidden;pointer-events:none;z-index:0;background:linear-gradient(180deg, rgba(255, 255, 255, 0.70) 0%, rgba(246, 250, 253, 0.58) 100%);backdrop-filter:blur(22px) saturate(195%);-webkit-backdrop-filter:blur(22px) saturate(195%);border:1px solid rgba(255, 255, 255, 0.86);box-shadow:0 10px 28px rgba(8, 28, 42, 0.12),0 2px 6px rgba(8, 28, 42, 0.05),inset 0 1.5px 0 rgba(255, 255, 255, 0.96),inset 0 -1px 0 var(--dock-caustic);}
+.floating-dock{--glass-top:rgb(255 255 255 / .28);--pill-top:color-mix(in srgb, var(--accent-mid) 13%, rgb(255 255 255 / .74));--pill-base:color-mix(in srgb, var(--accent-mid) 7%, rgb(255 255 255 / .46));--pill-edge:color-mix(in srgb, var(--accent-mid) 22%, rgb(255 255 255 / .82));--rim:rgb(255 255 255 / .82);--lift:rgb(8 28 42 / .18);--shine:rgb(255 255 255 / .92);}
+html[data-theme-mode="dark"] .floating-dock{--glass-top:rgb(255 255 255 / .08);--pill-top:rgb(255 255 255 / .16);--pill-base:rgb(255 255 255 / .075);--pill-edge:rgb(255 255 255 / .18);--rim:rgb(255 255 255 / .15);--lift:rgb(0 4 12 / .52);--shine:rgb(255 255 255 / .42);}
+.dock-glass-bg{position:absolute;inset:0;z-index:0;border-radius:inherit;overflow:hidden;pointer-events:none;transform-origin:center center;transform:scale3d(1,1,1);will-change:transform;background:linear-gradient(var(--glass-top), transparent 52%), color-mix(in srgb, var(--dock-bg) 82%, transparent);background-clip:padding-box;border:1px solid var(--rim);box-shadow:var(--shadow-dock), inset 0 1px 2px var(--rim);-webkit-backdrop-filter:blur(22px) saturate(195%);backdrop-filter:blur(22px) saturate(195%);}
 .dock-glass-bg::after{content:'';position:absolute;left:20%;right:20%;bottom:0;height:1.5px;border-radius:999px;background:linear-gradient(90deg, transparent 0%, var(--dock-caustic) 50%, transparent 100%);pointer-events:none;}
-html[data-theme-mode="dark"] .dock-glass-bg{background:linear-gradient(180deg, rgba(24, 29, 40, 0.68) 0%, rgba(15, 19, 28, 0.60) 100%);backdrop-filter:blur(22px) saturate(185%);-webkit-backdrop-filter:blur(22px) saturate(185%);border-color:rgba(255, 255, 255, 0.14);box-shadow:0 12px 32px rgba(0, 4, 12, 0.52),0 2px 8px rgba(0, 4, 12, 0.28),inset 0 1px 0 rgba(255, 255, 255, 0.20),inset 0 -1px 0 color-mix(in srgb, var(--dock-caustic) 70%, transparent);}
 .dock-tabs{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));align-items:stretch;width:100%;height:100%;touch-action:none;}
-.dock-slider{position:absolute;top:0;bottom:0;left:0;border-radius:999px;overflow:hidden;pointer-events:none;z-index:0;transform-origin:center center;will-change:transform;background:linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.54) 100%);border:1px solid rgba(255, 255, 255, 0.92);box-shadow:0 2px 8px rgba(8, 28, 42, 0.08),inset 0 1px 0 rgba(255, 255, 255, 0.98),inset 0 -1.5px 3px color-mix(in srgb, var(--dock-caustic) 55%, transparent);transition:background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;}
-html[data-theme-mode="dark"] .dock-slider{background:linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.08) 100%);border:1px solid rgba(255, 255, 255, 0.16);box-shadow:0 2px 10px rgba(0, 0, 0, 0.30),inset 0 1px 0 rgba(255, 255, 255, 0.24),inset 0 -1.5px 4px color-mix(in srgb, var(--dock-caustic) 60%, transparent);}
-.floating-dock.is-dragging .dock-slider{background:linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.24) 54%, color-mix(in srgb, var(--dock-caustic) 72%, rgba(255, 255, 255, 0.22)) 100%);border:1.2px solid rgba(255, 255, 255, 0.96);box-shadow:0 8px 22px -4px rgba(8, 28, 42, 0.20),inset 0 1.5px 1.5px rgba(255, 255, 255, 1),inset 0 -2px 5px var(--dock-caustic);}
-html[data-theme-mode="dark"] .floating-dock.is-dragging .dock-slider{background:linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.05) 48%, rgba(255, 255, 255, 0.12) 100%);border:1px solid rgba(255, 255, 255, 0.36);box-shadow:0 10px 24px -4px rgba(0, 0, 0, 0.62),inset 0 1.5px 1px rgba(255, 255, 255, 0.50),inset 0 -2px 5px color-mix(in srgb, var(--dock-caustic) 85%, transparent);}
-.dock-slider-sheen{position:absolute;inset:-18% -35%;pointer-events:none;opacity:0;background:radial-gradient(ellipse 42% 44% at 50% 10%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.18) 46%, transparent 74%);transition:opacity 0.16s ease;}
-html[data-theme-mode="dark"] .dock-slider-sheen{background:radial-gradient(ellipse 42% 44% at 50% 10%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 46%, transparent 74%);}
-.floating-dock.is-dragging .dock-slider-sheen{opacity:1;}
+.dock-slider{position:absolute;inset:0 auto 0 0;z-index:0;width:calc(100% / 3);pointer-events:none;overflow:hidden;border-radius:999px;transform-origin:center center;will-change:transform;background:linear-gradient(180deg, var(--pill-top), var(--pill-base)) padding-box;border:1px solid var(--pill-edge);box-shadow:inset 0 1px 2px var(--rim), 0 2px 7px rgb(8 28 42 / .075);transition:box-shadow 160ms ease, border-color 160ms ease;}
+.dock-slider-sheen,.dock-slider-caustic{position:absolute;inset:0 -35%;opacity:0;will-change:transform, opacity;transition:opacity 155ms ease;pointer-events:none;transform:translate3d(0,0,0);}
+.dock-slider-sheen{background:radial-gradient(ellipse 44% 54% at 50% 3%, var(--shine), transparent 78%);}
+.dock-slider-caustic{background:radial-gradient(ellipse 40% 48% at 50% 100%, var(--dock-caustic), transparent 78%);}
+.floating-dock.is-dragging .dock-slider{border-color:color-mix(in srgb, var(--accent-mid) 34%, var(--rim));box-shadow:0 9px 20px -4px var(--lift), inset 0 1.5px 2px var(--shine), inset 0 -2px 4px var(--dock-caustic);}
+.floating-dock.is-dragging .dock-slider-sheen,.floating-dock.is-dragging .dock-slider-caustic{opacity:1;}
 .floating-dock,.floating-dock *,.dock-tabs,.dock-tab{touch-action:none !important;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
 .dock-tab{position:relative;z-index:2;border:none;background:transparent;color:var(--muted);padding:0;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;white-space:nowrap;transition:color 0.16s ease, transform 0.12s ease;}
 .dock-tab:active{transform:scale(0.97);}
@@ -218,6 +218,20 @@ html[data-theme-mode="dark"] .dock-slider-sheen{background:radial-gradient(ellip
 100%{transform:scale(1) translate3d(0, 0, 0);}
 }
 .dock-tab.icon-pop .dock-ico-wrap{animation:dockIconPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);}
+.floating-dock .dock-ico-wrap .ico{width:21px;height:21px;}
+.floating-dock .dock-tab{color:color-mix(in srgb, var(--ink) 30%, var(--muted));}
+.floating-dock:not(.is-dragging) .dock-tab.active,.floating-dock.is-dragging .dock-tab.drag-hover{color:var(--accent);}
+.floating-dock.is-dragging .dock-tab.active:not(.drag-hover) .ico{stroke-width:1.85;}
+.floating-dock.is-dragging .dock-tab.active:not(.drag-hover) .dock-lbl{font-weight:600;}
+.floating-dock.is-dragging .dock-tab.drag-hover .ico{stroke-width:2.1;}
+.floating-dock.is-dragging .dock-tab.drag-hover .dock-lbl{font-weight:700;}
+.floating-dock:is(.is-dragging, .is-settling) .dock-tab{transition:color 110ms ease;}
+.floating-dock:is(.is-dragging, .is-settling) .dock-tab:active{transform:none;}
+@media (hover:hover) and (pointer:fine){.floating-dock:not(.is-dragging) .dock-tab:not(.active):hover{color:var(--ink);}
+}
+@media (prefers-reduced-motion:reduce){.floating-dock .dock-tab:active{transform:none;}
+.floating-dock .dock-slider-sheen,.floating-dock .dock-slider-caustic{display:none;}
+}
 .stack{display:flex;flex-direction:column;gap:13px;}
 @media (min-width:768px){#page-today{gap:12px;}}
 .card{background:var(--surface);border:1px solid color-mix(in srgb, var(--border) 90%, transparent);border-radius:var(--radius);padding:15px 16px;box-shadow:var(--shadow-card), inset 0 1px 0 var(--card-specular);transition:border-color 0.18s ease, box-shadow 0.18s ease;}
@@ -2644,7 +2658,7 @@ html[data-theme-mode="dark"] .chart-bar-cap{opacity:0.42;}
 <nav class="floating-dock" aria-label="主悬浮导航">
 <div class="dock-glass-bg" aria-hidden="true"></div>
 <div class="dock-tabs" id="dock-tabs">
-<div class="dock-slider" id="dock-slider"><span class="dock-slider-sheen" id="dock-slider-sheen" aria-hidden="true"></span></div>
+<div class="dock-slider" id="dock-slider" aria-hidden="true"><span class="dock-slider-sheen" id="dock-slider-sheen" aria-hidden="true"></span><span class="dock-slider-caustic" id="dock-slider-caustic" aria-hidden="true"></span></div>
 <button type="button" class="dock-tab active" data-nav="today"><span id="dock-ico-today" class="dock-ico-wrap"></span><span class="dock-lbl">今日</span></button>
 <button type="button" class="dock-tab" data-nav="review"><span id="dock-ico-review" class="dock-ico-wrap"></span><span class="dock-lbl">复盘</span></button>
 <button type="button" class="dock-tab" data-nav="profile"><span id="dock-ico-profile" class="dock-ico-wrap"></span><span class="dock-lbl">我的</span></button>
@@ -7181,179 +7195,8 @@ clearTimeout(iconGenTimer);
 refreshAppIcons(t.id);
 }
 }
-const dockSpring = {
-x: 0, w: 0, vx: 0, vw: 0, tx: 0, tw: 0,
-minX: 0, maxX: 0,
-sx: 1, sy: 1, vsx: 0, vsy: 0, tsx: 1, tsy: 1,
-shell: 1, vshell: 0, tshell: 1,
-rubberX: 0, vrubber: 0, trubber: 0,
-sheenX: 0, tSheenX: 0,
-_lastW: -1,
-lastTs: 0, inited: false, raf: null, dragging: false
-};
-function getDockTabBtns() {
-return Array.from(document.querySelectorAll('#dock-tabs .dock-tab'));
-}
-function syncDockBounds() {
-const btns = getDockTabBtns();
-if (!btns.length) return;
-dockSpring.minX = btns[0].offsetLeft;
-dockSpring.maxX = btns[btns.length - 1].offsetLeft;
-}
-function triggerDockIconPop(nav) {
-const btn = document.querySelector(`.dock-tab[data-nav="${nav}"]`);
-if (!btn || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-btn.classList.remove('icon-pop');
-requestAnimationFrame(() => btn.classList.add('icon-pop'));
-}
-const dockDomCache = { dock: null, slider: null, sheen: null, lastDockTx: '', lastSliderTx: '', lastSheenTx: '' };
-function getDockDom() {
-if (!dockDomCache.dock) dockDomCache.dock = document.querySelector('.floating-dock');
-if (!dockDomCache.slider) dockDomCache.slider = document.getElementById('dock-slider');
-if (!dockDomCache.sheen) dockDomCache.sheen = document.getElementById('dock-slider-sheen');
-return dockDomCache;
-}
-function applyDockVisuals() {
-const { dock, slider, sheen } = getDockDom();
-if (dock) {
-const movingShell = Math.abs(dockSpring.shell - 1) > 0.0004 || Math.abs(dockSpring.rubberX) > 0.05;
-const nextDockTx = movingShell
-? `translate3d(${dockSpring.rubberX.toFixed(2)}px, 0, 0) scale(${dockSpring.shell.toFixed(4)})`
-: 'translate3d(0, 0, 0)';
-if (nextDockTx !== dockDomCache.lastDockTx) {
-dockDomCache.lastDockTx = nextDockTx;
-dock.style.transform = nextDockTx;
-}
-}
-if (slider) {
-const nw = Math.max(10, dockSpring.w);
-if (Math.abs(nw - dockSpring._lastW) > 0.15) {
-dockSpring._lastW = nw;
-slider.style.width = `${nw.toFixed(2)}px`;
-}
-const nextSliderTx = `translate3d(${dockSpring.x.toFixed(2)}px, 0, 0) scale(${dockSpring.sx.toFixed(4)}, ${dockSpring.sy.toFixed(4)})`;
-if (nextSliderTx !== dockDomCache.lastSliderTx) {
-dockDomCache.lastSliderTx = nextSliderTx;
-slider.style.transform = nextSliderTx;
-}
-}
-if (sheen && (dockSpring.dragging || Math.abs(dockSpring.sheenX) > 0.1 || dockDomCache.lastSheenTx !== 'translate3d(0, 0, 0)')) {
-const nextSheenTx = (dockSpring.dragging || Math.abs(dockSpring.sheenX) > 0.1)
-? `translate3d(${dockSpring.sheenX.toFixed(1)}px, 0, 0)`
-: 'translate3d(0, 0, 0)';
-if (nextSheenTx !== dockDomCache.lastSheenTx) {
-dockDomCache.lastSheenTx = nextSheenTx;
-sheen.style.transform = nextSheenTx;
-}
-}
-}
-function ensureDockSpringRunning() {
-if (!dockSpring.raf) {
-dockSpring.lastTs = 0;
-dockSpring.raf = requestAnimationFrame(stepDockSpring);
-}
-}
-function stepDockSpring(now) {
-const dt = dockSpring.lastTs
-? Math.min(0.032, Math.max(0.002, (now - dockSpring.lastTs) / 1000))
-: (1 / 120);
-dockSpring.lastTs = now;
-if (dockSpring.dragging) {
-const alpha = 1 - Math.exp(-18 * dt);
-dockSpring.shell += (dockSpring.tshell - dockSpring.shell) * alpha;
-dockSpring.rubberX += (dockSpring.trubber - dockSpring.rubberX) * alpha;
-dockSpring.sx += (dockSpring.tsx - dockSpring.sx) * alpha;
-dockSpring.sy += (dockSpring.tsy - dockSpring.sy) * alpha;
-dockSpring.sheenX += (dockSpring.tSheenX - dockSpring.sheenX) * alpha;
-dockSpring.tsx += (1.045 - dockSpring.tsx) * (1 - Math.exp(-10 * dt));
-dockSpring.tsy += (1.075 - dockSpring.tsy) * (1 - Math.exp(-10 * dt));
-dockSpring.tSheenX *= Math.exp(-8 * dt);
-applyDockVisuals();
-dockSpring.raf = requestAnimationFrame(stepDockSpring);
-return;
-}
-const ax = (dockSpring.tx - dockSpring.x) * 380 - dockSpring.vx * 37;
-dockSpring.vx += ax * dt;
-dockSpring.x += dockSpring.vx * dt;
-if (dockSpring.x < dockSpring.minX) {
-if (dockSpring.vx < -40) dockSpring.vrubber = Math.max(-28, dockSpring.vx * 0.04);
-dockSpring.x = dockSpring.minX;
-dockSpring.vx = 0;
-} else if (dockSpring.x > dockSpring.maxX) {
-if (dockSpring.vx > 40) dockSpring.vrubber = Math.min(28, dockSpring.vx * 0.04);
-dockSpring.x = dockSpring.maxX;
-dockSpring.vx = 0;
-}
-const aw = (dockSpring.tw - dockSpring.w) * 380 - dockSpring.vw * 37;
-dockSpring.vw += aw * dt;
-dockSpring.w += dockSpring.vw * dt;
-const edgeDist = Math.min(dockSpring.x - dockSpring.minX, dockSpring.maxX - dockSpring.x);
-const edgeFactor = Math.max(0, Math.min(1, edgeDist / 18));
-const speedStretch = Math.min(0.055, Math.abs(dockSpring.vx) * 0.000085) * edgeFactor;
-const goalSx = dockSpring.tsx + speedStretch;
-const goalSy = dockSpring.tsy - speedStretch * 0.42;
-const asx = (goalSx - dockSpring.sx) * 280 - dockSpring.vsx * 32;
-const asy = (goalSy - dockSpring.sy) * 280 - dockSpring.vsy * 32;
-dockSpring.vsx += asx * dt; dockSpring.sx += dockSpring.vsx * dt;
-dockSpring.vsy += asy * dt; dockSpring.sy += dockSpring.vsy * dt;
-const ash = (dockSpring.tshell - dockSpring.shell) * 280 - dockSpring.vshell * 32;
-dockSpring.vshell += ash * dt; dockSpring.shell += dockSpring.vshell * dt;
-const ar = (dockSpring.trubber - dockSpring.rubberX) * 340 - dockSpring.vrubber * 34;
-dockSpring.vrubber += ar * dt; dockSpring.rubberX += dockSpring.vrubber * dt;
-dockSpring.sheenX *= Math.exp(-14 * dt);
-const settled =
-Math.abs(dockSpring.tx - dockSpring.x) < 0.2 && Math.abs(dockSpring.vx) < 2 &&
-Math.abs(dockSpring.tw - dockSpring.w) < 0.2 && Math.abs(dockSpring.vw) < 2 &&
-Math.abs(1 - dockSpring.sx) < 0.002 && Math.abs(dockSpring.vsx) < 0.02 &&
-Math.abs(1 - dockSpring.sy) < 0.002 && Math.abs(dockSpring.vsy) < 0.02 &&
-Math.abs(1 - dockSpring.shell) < 0.001 && Math.abs(dockSpring.vshell) < 0.02 &&
-Math.abs(dockSpring.rubberX) < 0.08 && Math.abs(dockSpring.vrubber) < 1;
-if (settled) {
-dockSpring.x = dockSpring.tx; dockSpring.w = dockSpring.tw;
-dockSpring.vx = 0; dockSpring.vw = 0;
-dockSpring.sx = 1; dockSpring.sy = 1; dockSpring.vsx = 0; dockSpring.vsy = 0;
-dockSpring.shell = 1; dockSpring.vshell = 0;
-dockSpring.rubberX = 0; dockSpring.vrubber = 0; dockSpring.sheenX = 0;
-const dock = document.querySelector('.floating-dock');
-if (dock) dock.classList.remove('is-dragging');
-applyDockVisuals();
-dockSpring.raf = null;
-return;
-}
-applyDockVisuals();
-dockSpring.raf = requestAnimationFrame(stepDockSpring);
-}
-function updateDockSlider(immediate = false) {
-const activeBtn = document.querySelector(`.dock-tab[data-nav="${ui.tab}"]`);
-const slider = document.getElementById('dock-slider');
-if (!activeBtn || !slider) return;
-syncDockBounds();
-const tx = activeBtn.offsetLeft;
-const tw = activeBtn.offsetWidth;
-if (tw <= 0) return;
-const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-dockSpring.tx = tx;
-dockSpring.tw = tw;
-dockSpring.tsx = 1;
-dockSpring.tsy = 1;
-dockSpring.tshell = 1;
-dockSpring.trubber = 0;
-if (immediate || !dockSpring.inited || reduced) {
-dockSpring.inited = true;
-dockSpring.dragging = false;
-dockSpring.x = tx; dockSpring.w = tw;
-dockSpring.vx = 0; dockSpring.vw = 0;
-dockSpring.sx = 1; dockSpring.sy = 1; dockSpring.vsx = 0; dockSpring.vsy = 0;
-dockSpring.shell = 1; dockSpring.vshell = 0;
-dockSpring.rubberX = 0; dockSpring.vrubber = 0; dockSpring.sheenX = 0;
-if (dockSpring.raf) { cancelAnimationFrame(dockSpring.raf); dockSpring.raf = null; }
-const dock = document.querySelector('.floating-dock');
-if (dock) dock.classList.remove('is-dragging');
-applyDockVisuals();
-return;
-}
-ensureDockSpringRunning();
-}
+const dockSpring = { inited: false, dragging: false, raf: 0, sync: null };
+function updateDockSlider(immediate = false) { dockSpring.sync?.(immediate); }
 function triggerDragHaptic() {
 try {
 if (navigator.vibrate && !/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
@@ -7362,272 +7205,286 @@ navigator.vibrate(6);
 } catch (e) { /* ignore */ }
 }
 function initDraggableDock() {
-const dock = document.querySelector('.floating-dock');
-const tabsWrap = document.getElementById('dock-tabs');
-if (!dock || !tabsWrap) return;
-let activeMode = '';
-let activeTouchId = null;
-let downBtn = null;
-let startClientX = 0;
-let startClientY = 0;
-let lastClientX = 0;
-let lastTs = 0;
-let velocityPxPerSec = 0;
-let dragOffset = 0;
-let wrapLeft = 0;
-let moved = false;
-let hoverNav = ui.tab;
-let suppressClickUntil = 0;
-let lastTouchTs = 0;
-let pressTimer = null;
-const highlightNav = (nav) => {
-getDockTabBtns().forEach((b) => b.classList.toggle('active', b.dataset.nav === nav));
+const s = dockSpring;
+const root = document.querySelector('.floating-dock');
+const track = document.getElementById('dock-tabs');
+const pill = document.getElementById('dock-slider');
+if (!root || !track || !pill) return;
+const glass = root.querySelector('.dock-glass-bg');
+const sheen = document.getElementById('dock-slider-sheen');
+const caustic = document.getElementById('dock-slider-caustic');
+const tabs = [...track.querySelectorAll('.dock-tab')];
+if (!tabs.length) return;
+const reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+const current = () => Math.max(0, tabs.findIndex((b) => b.dataset.nav === ui.tab));
+let left = 0, w = 0, x = 0, goal = 0, v = 0, lift = 0, light = 0;
+let last = 0, press = null, timer = 0, hover = -1, suppressClickUntil = 0;
+let lastGlassTx = '', lastLight = 9999;
+const lastTabTx = tabs.map(() => '');
+pill.setAttribute('aria-hidden', 'true');
+
+function triggerDockIconPop(nav) {
+if (reduce.matches) return;
+const btn = tabs.find((b) => b.dataset.nav === nav);
+if (!btn) return;
+btn.classList.remove('icon-pop');
+requestAnimationFrame(() => btn.classList.add('icon-pop'));
+}
+
+function draw() {
+if (!w) return;
+const speed = Math.min(0.045, Math.abs(v) * 0.000055);
+const sx = 1 + lift * (0.07 + speed);
+const sy = 1 + lift * (0.16 - speed * 0.35);
+pill.style.transform = `translate3d(${x.toFixed(2)}px,0,0) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+if (Math.abs(light - lastLight) > 0.15) {
+lastLight = light;
+const lx = light.toFixed(1);
+const nlx = (-light).toFixed(1);
+if (sheen) sheen.style.transform = `translate3d(${lx}px,0,0)`;
+if (caustic) caustic.style.transform = `translate3d(${nlx}px,0,0)`;
+}
+if (glass) {
+const gs = 1 + lift * 0.02;
+const nextGlassTx = lift < 0.001 ? 'scale3d(1,1,1)' : `scale3d(${gs.toFixed(4)},${gs.toFixed(4)},1)`;
+if (nextGlassTx !== lastGlassTx) {
+lastGlassTx = nextGlassTx;
+glass.style.transform = nextGlassTx;
+}
+}
+tabs.forEach((b, i) => {
+const d = Math.min(1, Math.abs(i - x / w) / 0.88);
+const a = lift * Math.cos(d * Math.PI / 2) ** 2;
+const nextTx = a < 0.001 ? '' : `translate3d(0,${(-1.1 * a).toFixed(2)}px,0) scale(${(1 + 0.075 * a).toFixed(4)})`;
+if (nextTx !== lastTabTx[i]) {
+lastTabTx[i] = nextTx;
+b.style.transform = nextTx;
+}
+});
+}
+
+function snap() {
+cancelAnimationFrame(s.raf);
+s.raf = 0; v = 0; lift = 0; light = 0;
+x = goal;
+root.classList.remove('is-settling');
+draw();
+}
+
+function tick(t) {
+s.raf = 0;
+if (!w) return;
+const dt = clamp((t - last) / 1000, 0.002, 0.032);
+last = t;
+if (s.dragging) {
+const prev = x;
+x += (goal - x) * (1 - Math.exp(-dt / 0.024));
+v = (x - prev) / dt;
+} else {
+// Apple iOS Liquid Glass Tab Bar spring: response ~0.234s, crisp ~0.9% micro-seat, 90% in ~108ms
+const n = Math.ceil(dt * 120), h = dt / n;
+for (let i = 0; i < n; i++) {
+v += ((goal - x) * 720 - v * 40.5) * h;
+x += v * h;
+}
+}
+const up = Number(s.dragging);
+const liftTau = s.dragging ? 0.048 : 0.062;
+lift += (up - lift) * (1 - Math.exp(-dt / liftTau));
+const spec = up * clamp((x / w - 1) * 7 + v * 0.015, -18, 18);
+light += (spec - light) * (1 - Math.exp(-dt / 0.045));
+const done = Math.abs(goal - x) < 0.12 && Math.abs(v) < 2 &&
+Math.abs(up - lift) < 0.002 && Math.abs(spec - light) < 0.15;
+if (done && !s.dragging) return snap();
+draw();
+if (!done) s.raf = requestAnimationFrame(tick);
+}
+
+function run() {
+if (reduce.matches) return snap();
+if (s.raf) return;
+last = performance.now() - 8;
+s.raf = requestAnimationFrame(tick);
+}
+
+function clearPress() {
+clearTimeout(timer);
+const p = press;
+press = null;
+try {
+if (p && p.btn.hasPointerCapture && p.btn.hasPointerCapture(p.id)) {
+p.btn.releasePointerCapture(p.id);
+}
+} catch (e) {}
+s.dragging = false;
+hover = -1;
+root.classList.remove('is-dragging');
+tabs.forEach((b) => b.classList.remove('drag-hover'));
+}
+
+s.sync = (immediate) => {
+const r = track.getBoundingClientRect();
+if (!r.width) return;
+if (press) {
+if (immediate && left === r.left && w === r.width / tabs.length) return;
+suppressClickUntil = performance.now() + 420;
+clearPress();
+}
+left = r.left;
+w = r.width / tabs.length;
+const i = current();
+tabs.forEach((b, j) => {
+b.classList.toggle('active', j === i);
+if (j === i) b.setAttribute('aria-current', 'page');
+else b.removeAttribute('aria-current');
+});
+goal = i * w;
+if (immediate || !s.inited) snap();
+else run();
+s.inited = true;
 };
-const enterDragVisual = () => {
-if (dockSpring.dragging) return;
-dockSpring.dragging = true;
-dock.classList.add('is-dragging');
-dockSpring.tshell = 1.024;
-dockSpring.tsx = 1.045;
-dockSpring.tsy = 1.075;
-ensureDockSpringRunning();
-};
-const activateTab = (target) => {
-if (!target) return;
-triggerDockIconPop(target);
-if (target === ui.tab) {
-if (closeAnyOverlaySheet()) return;
-if (ui.tab === 'profile') {
-if (ui.profSub) { closeProfSub(); return; }
-window.scrollTo({ top: 0, behavior: 'smooth' });
+
+function preview(cx) {
+if (!w) return current();
+const i = clamp(Math.floor((cx - left) / w), 0, tabs.length - 1);
+if (hover !== i) {
+if (hover >= 0) triggerDragHaptic();
+hover = i;
+tabs.forEach((b, j) => b.classList.toggle('drag-hover', j === i));
+}
+const raw = cx - left - w / 2;
+const bound = clamp(raw, 0, w * (tabs.length - 1));
+goal = reduce.matches ? i * w : bound + 3.0 * Math.tanh((raw - bound) / 30);
+run();
+return i;
+}
+
+function startDrag() {
+if (!press || s.dragging) return;
+clearTimeout(timer);
+s.dragging = true;
+suppressClickUntil = performance.now() + 420;
+root.classList.remove('is-settling');
+root.classList.add('is-dragging');
+preview(press.cx);
+}
+
+function finish(e, cancelled = false) {
+if (!press || (e && e.pointerId !== press.id)) return;
+const drag = s.dragging;
+const tapIdx = tabs.indexOf(press.btn);
+// Single-hand iPhone thumb-roll friendly vertical cancel threshold (26px)
+if (!drag && e && Math.abs(e.clientY - press.y) > 26) cancelled = true;
+const i = drag && !cancelled ? preview(e.clientX) : (tapIdx >= 0 ? tapIdx : current());
+suppressClickUntil = performance.now() + 420;
+clearPress();
+if (!drag) {
+if (!cancelled && tapIdx >= 0) activate(tapIdx, true);
 return;
 }
-if (ui.tab === 'today') {
-if (ui.focusMod !== 'tiles') { setFocusModule('tiles'); return; }
-if (ui.calOpen) { ui.calOpen = false; renderToday(); return; }
-window.scrollTo({ top: 0, behavior: 'smooth' });
+root.classList.add('is-settling');
+v = cancelled ? 0 : clamp(v * 0.42, -520, 520);
+if (cancelled) s.sync(false);
+else activate(i, false);
+}
+
+track.addEventListener('pointerdown', (e) => {
+const btn = e.target && e.target.closest ? e.target.closest('.dock-tab') : null;
+if (!btn || !e.isPrimary || e.button !== 0 || press) return;
+const r = track.getBoundingClientRect();
+if (!r.width) return;
+if (r.left !== left || r.width / tabs.length !== w) s.sync(true);
+press = { btn, id: e.pointerId, x: e.clientX, y: e.clientY, cx: e.clientX };
+try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+timer = setTimeout(startDrag, 145);
+});
+track.addEventListener('pointermove', (e) => {
+if (!press || e.pointerId !== press.id) return;
+press.cx = e.clientX;
+if (s.dragging) { preview(e.clientX); return; }
+const dx = Math.abs(e.clientX - press.x);
+const dy = Math.abs(e.clientY - press.y);
+if (dx > 7 && dx >= dy * 0.9) startDrag();
+else if (dy > 26) finish(e, true);
+});
+track.addEventListener('pointerup', (e) => finish(e));
+track.addEventListener('pointercancel', (e) => finish(e, true));
+track.addEventListener('lostpointercapture', (e) => {
+if (press && e.target === press.btn) finish(e, true);
+});
+window.addEventListener('blur', () => finish(null, true));
+document.addEventListener('visibilitychange', () => {
+if (document.hidden) finish(null, true);
+});
+track.addEventListener('click', (e) => {
+const btn = e.target && e.target.closest ? e.target.closest('.dock-tab') : null;
+const i = btn ? tabs.indexOf(btn) : -1;
+if (i < 0 || press) return;
+if (e.detail !== 0 && performance.now() < suppressClickUntil) return;
+activate(i, true);
+});
+
+function activate(i, tap) {
+const target = tabs[i].dataset.nav;
+triggerHaptic();
+triggerDockIconPop(target);
+if (target !== ui.tab) {
+// Immediately mark target .active so release never has a 1-frame gray flash
+tabs.forEach((b, j) => {
+b.classList.toggle('active', j === i);
+if (j === i) b.setAttribute('aria-current', 'page');
+else b.removeAttribute('aria-current');
+});
+goal = i * w;
+run();
+requestAnimationFrame(() => switchTab(target, { skipSliderReset: true }));
 return;
+}
+s.sync(false);
+if (!tap) return;
+repeatTap();
+}
+
+function repeatTap() {
+if (typeof closeTileQuickPop === 'function' && closeTileQuickPop()) return;
+if (closeAnyOverlaySheet()) return;
+if (ui.tab === 'profile' && ui.profSub) return closeProfSub();
+if (ui.tab === 'today') {
+if (ui.focusMod !== 'tiles') return setFocusModule('tiles');
+if (ui.calOpen) {
+ui.calOpen = false;
+return renderToday();
+}
 }
 if (ui.tab === 'review') {
-const rawWrap = document.getElementById('ai-raw-wrap');
-if (rawWrap && !rawWrap.classList.contains('hidden')) {
+const raw = document.getElementById('ai-raw-wrap');
+if (raw && !raw.classList.contains('hidden')) {
 ui.aiRawOpen = false;
-rawWrap.classList.add('hidden');
+raw.classList.add('hidden');
 const tog = document.getElementById('btn-toggle-ai-raw');
 if (tog) tog.classList.remove('open');
 }
-window.scrollTo({ top: 0, behavior: 'smooth' });
-return;
 }
-return;
+window.scrollTo({ top: 0, behavior: reduce.matches ? 'instant' : 'smooth' });
 }
-const targetBtn = document.querySelector(`.dock-tab[data-nav="${target}"]`);
-if (targetBtn) {
-syncDockBounds();
-highlightNav(target);
-dockSpring.tx = targetBtn.offsetLeft;
-dockSpring.tw = targetBtn.offsetWidth;
-dockSpring.tsx = 1; dockSpring.tsy = 1; dockSpring.tshell = 1; dockSpring.trubber = 0;
-ensureDockSpringRunning();
-requestAnimationFrame(() => switchTab(target, { skipSliderReset: true }));
-} else {
-switchTab(target);
+
+track.addEventListener('animationend', (e) => {
+if (e.animationName === 'dockIconPop') {
+const tBtn = e.target && e.target.closest ? e.target.closest('.dock-tab') : null;
+if (tBtn) tBtn.classList.remove('icon-pop');
 }
+});
+s.sync(true);
+const resize = () => {
+const r = track.getBoundingClientRect();
+if (r.width && (r.left !== left || r.width / tabs.length !== w)) s.sync(true);
 };
-const beginTrack = (mode, clientX, clientY, targetEl, touchId = null) => {
-const btns = getDockTabBtns();
-if (!btns.length) return false;
-syncDockBounds();
-const activeBtn = document.querySelector(`.dock-tab[data-nav="${ui.tab}"]`) || btns[0];
-if (!dockSpring.inited || dockSpring.w <= 0) {
-dockSpring.inited = true;
-dockSpring.x = activeBtn.offsetLeft;
-dockSpring.w = activeBtn.offsetWidth;
-dockSpring.tx = dockSpring.x;
-dockSpring.tw = dockSpring.w;
-applyDockVisuals();
-}
-activeMode = mode;
-activeTouchId = touchId;
-downBtn = targetEl && targetEl.closest ? targetEl.closest('.dock-tab') : null;
-startClientX = lastClientX = clientX;
-startClientY = clientY;
-lastTs = performance.now();
-velocityPxPerSec = 0;
-moved = false;
-hoverNav = ui.tab;
-wrapLeft = tabsWrap.getBoundingClientRect().left;
-const grabbedActive = downBtn && downBtn.dataset.nav === ui.tab;
-dragOffset = grabbedActive ? (startClientX - wrapLeft - dockSpring.x) : (dockSpring.w * 0.5);
-clearTimeout(pressTimer);
-pressTimer = setTimeout(() => {
-if (activeMode && !moved) {
-enterDragVisual();
-triggerDragHaptic();
-}
-}, 115);
-return true;
-};
-const moveTrack = (clientX) => {
-const dx = clientX - startClientX;
-if (!moved && Math.abs(dx) < 5) return false;
-if (!moved) {
-moved = true;
-clearTimeout(pressTimer);
-enterDragVisual();
-wrapLeft = tabsWrap.getBoundingClientRect().left;
-}
-const now = performance.now();
-const dtSec = Math.max(0.004, (now - lastTs) / 1000);
-const instV = (clientX - lastClientX) / dtSec;
-velocityPxPerSec = velocityPxPerSec * 0.55 + instV * 0.45;
-lastClientX = clientX;
-lastTs = now;
-const btns = getDockTabBtns();
-syncDockBounds();
-let rawX = (clientX - wrapLeft) - dragOffset;
-let rubber = 0;
-if (rawX < dockSpring.minX) {
-const over = dockSpring.minX - rawX;
-rawX = dockSpring.minX;
-rubber = -Math.min(3.6, Math.pow(over, 0.72) * 0.24);
-} else if (rawX > dockSpring.maxX) {
-const over = rawX - dockSpring.maxX;
-rawX = dockSpring.maxX;
-rubber = Math.min(3.6, Math.pow(over, 0.72) * 0.24);
-}
-dockSpring.x = rawX;
-dockSpring.trubber = rubber;
-const stretch = Math.min(0.055, Math.abs(velocityPxPerSec) * 0.00006);
-dockSpring.tsx = 1.045 + stretch;
-dockSpring.tsy = 1.075 - stretch * 0.42;
-dockSpring.tSheenX = Math.max(-18, Math.min(18, velocityPxPerSec * 0.015));
-const center = rawX + dockSpring.w * 0.5;
-let bestBtn = btns[0], bestDist = Infinity;
-btns.forEach((b) => {
-const dist = Math.abs((b.offsetLeft + b.offsetWidth * 0.5) - center);
-if (dist < bestDist) { bestDist = dist; bestBtn = b; }
-});
-dockSpring.w += (bestBtn.offsetWidth - dockSpring.w) * 0.35;
-if (bestBtn.dataset.nav !== hoverNav) {
-hoverNav = bestBtn.dataset.nav;
-highlightNav(hoverNav);
-triggerDragHaptic();
-}
-return true;
-};
-const endTrack = (clientY, cancelled = false) => {
-clearTimeout(pressTimer);
-if (!activeMode) return;
-const wasMoved = moved;
-const wasLongPressed = dockSpring.dragging;
-const tappedBtn = downBtn;
-activeMode = '';
-activeTouchId = null;
-downBtn = null;
-moved = false;
-if (!wasMoved) {
-if (wasLongPressed) {
-dockSpring.dragging = false;
-dockSpring.tsx = 1; dockSpring.tsy = 1; dockSpring.tshell = 1; dockSpring.trubber = 0;
-ensureDockSpringRunning();
-}
-if (!cancelled && tappedBtn) {
-const distY = Math.abs((clientY ?? startClientY) - startClientY);
-if (distY < 34) {
-suppressClickUntil = performance.now() + 450;
-triggerHaptic();
-activateTab(tappedBtn.dataset.nav);
-}
-}
-return;
-}
-dockSpring.dragging = false;
-suppressClickUntil = performance.now() + 450;
-const btns = getDockTabBtns();
-if (cancelled) {
-const origBtn = btns.find((b) => b.dataset.nav === ui.tab) || btns[0];
-dockSpring.vx = 0;
-highlightNav(ui.tab);
-if (origBtn) {
-dockSpring.tx = origBtn.offsetLeft;
-dockSpring.tw = origBtn.offsetWidth;
-}
-dockSpring.tsx = 1; dockSpring.tsy = 1; dockSpring.tshell = 1; dockSpring.trubber = 0;
-ensureDockSpringRunning();
-return;
-}
-const projectedCenter = dockSpring.x + dockSpring.w * 0.5 + velocityPxPerSec * 0.07;
-let targetBtn = btns[0], bestDist = Infinity;
-btns.forEach((b) => {
-const dist = Math.abs((b.offsetLeft + b.offsetWidth * 0.5) - projectedCenter);
-if (dist < bestDist) { bestDist = dist; targetBtn = b; }
-});
-const targetNav = targetBtn.dataset.nav;
-dockSpring.vx = Math.max(-750, Math.min(750, velocityPxPerSec * 0.42));
-highlightNav(targetNav);
-dockSpring.tx = targetBtn.offsetLeft;
-dockSpring.tw = targetBtn.offsetWidth;
-dockSpring.tsx = 1; dockSpring.tsy = 1; dockSpring.tshell = 1; dockSpring.trubber = 0;
-ensureDockSpringRunning();
-triggerDockIconPop(targetNav);
-triggerHaptic();
-if (targetNav !== ui.tab) {
-requestAnimationFrame(() => switchTab(targetNav, { skipSliderReset: true }));
-}
-};
-const findTouchById = (touchList, id) => {
-if (!touchList) return null;
-for (let i = 0; i < touchList.length; i++) {
-if (touchList[i].identifier === id) return touchList[i];
-}
-return null;
-};
-tabsWrap.addEventListener('touchstart', (e) => {
-if (!e.changedTouches || !e.changedTouches.length) return;
-if (e.touches && e.touches.length > 1) return;
-lastTouchTs = performance.now();
-const t = e.changedTouches[0];
-beginTrack('touch', t.clientX, t.clientY, e.target, t.identifier);
-}, { passive: true });
-tabsWrap.addEventListener('touchmove', (e) => {
-if (activeMode !== 'touch' || activeTouchId === null) return;
-const t = findTouchById(e.touches, activeTouchId) || findTouchById(e.changedTouches, activeTouchId);
-if (!t) return;
-if (e.cancelable && (moved || dockSpring.dragging || Math.abs(t.clientX - startClientX) >= 3)) {
-e.preventDefault();
-}
-moveTrack(t.clientX);
-}, { passive: false });
-const onTouchFinish = (cancelled) => (e) => {
-if (activeMode !== 'touch' || activeTouchId === null) return;
-const t = findTouchById(e.changedTouches, activeTouchId);
-if (!t) return;
-lastTouchTs = performance.now();
-endTrack(t.clientY, cancelled);
-};
-tabsWrap.addEventListener('touchend', onTouchFinish(false), { passive: true });
-tabsWrap.addEventListener('touchcancel', onTouchFinish(true), { passive: true });
-tabsWrap.addEventListener('mousedown', (e) => {
-if (e.button !== 0) return;
-if (performance.now() - lastTouchTs < 700) return;
-beginTrack('mouse', e.clientX, e.clientY, e.target);
-});
-window.addEventListener('mousemove', (e) => {
-if (activeMode !== 'mouse') return;
-moveTrack(e.clientX);
-});
-window.addEventListener('mouseup', (e) => {
-if (activeMode !== 'mouse') return;
-endTrack(e.clientY, false);
-});
-getDockTabBtns().forEach((b) => {
-b.addEventListener('click', (e) => {
-if (performance.now() < suppressClickUntil) { e.preventDefault(); return; }
-triggerHaptic();
-activateTab(b.dataset.nav);
-});
-});
+if (window.ResizeObserver) new ResizeObserver(resize).observe(track);
+window.addEventListener('resize', resize, { passive: true });
+const onReduceChange = () => { finish(null, true); s.sync(true); };
+if (reduce.addEventListener) reduce.addEventListener('change', onReduceChange);
+else if (reduce.addListener) reduce.addListener(onReduceChange);
 }
 function getRec(dk) {
 const r = state.records[dk];
@@ -14851,7 +14708,7 @@ y += card3H + 22;
 }
 ctx.fillStyle = C.muted;
 ctx.font = `600 14px ${fontBase}`;
-const footTxt = `Generated locally by Loody v1.5.7 · ${todayKey()}`;
+const footTxt = `Generated locally by Loody v1.5.8 · ${todayKey()}`;
 ctx.fillText(footTxt, (W - ctx.measureText(footTxt).width) / 2, totalH - 28);
 const fname = `loody-brief-${a.start.replace(/-/g, '')}-${a.end.replace(/-/g, '')}.png`;
 canvas.toBlob(async (blob) => {
@@ -15198,7 +15055,7 @@ const lw = ws.length ? ws[ws.length - 1] : null;
 const fw = ws.length >= 2 ? ws[0] : null;
 const wDelta = (lw && fw) ? (lw.value - fw.value) : null;
 const loggedDaysCnt = Object.keys(state.records).filter((k) => dayHasEffectiveLog(state.records[k])).length;
-document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.5.7';
+document.getElementById('hero-weight-delta').textContent = wDelta !== null ? `体重 ${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg` : 'v1.5.8';
 document.getElementById('hero-summary').textContent = `身高 ${p.height || '-'}cm · 最新体重 ${lw ? lw.value + 'kg' : '未记'} · 已记 ${loggedDaysCnt} 天`;
 document.getElementById('hero-goal').textContent = p.goal ? `目标：${p.goal}` : '';
 const hubBkSub = document.getElementById('hub-backup-sub');
@@ -15670,7 +15527,7 @@ function exportJsonBackup() {
 if (typeof flushPendingNotes === 'function') flushPendingNotes();
 const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
 const url = URL.createObjectURL(blob);
-const a = document.createElement('a'); a.href = url; a.download = `loody-v1.5.7-${todayKey().replace(/-/g, '')}.json`;
+const a = document.createElement('a'); a.href = url; a.download = `loody-v1.5.8-${todayKey().replace(/-/g, '')}.json`;
 document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
 toast('已导出 JSON 备份');
 }
@@ -18251,7 +18108,7 @@ const tombstones = recs.filter((r) => r && r.deleted).length;
 const assetKeys = Object.keys(customAssets || {});
 const assetBytes = assetKeys.reduce((s, k) => s + String(customAssets[k] || '').length, 0);
 const report = {
-version: 'v1.5.7',
+version: 'v1.5.8',
 schemaVersion: state.schemaVersion,
 theme: state.settings.theme,
 glassStyle: getGlassStyle(),
@@ -18274,7 +18131,7 @@ syncConfigured: isSyncConfigured(),
 themeTokenAudit: themeReport
 };
 if (console && console.groupCollapsed) {
-console.groupCollapsed('Loody Doctor v1.5.7');
+console.groupCollapsed('Loody Doctor v1.5.8');
 console.table(themeReport);
 console.log(report);
 console.groupEnd();
@@ -18398,7 +18255,7 @@ if (swRegRef.waiting) { notifySwUpdateAvailable(); return; }
 const res = await fetch(`./index.html?_chk=${Date.now()}`, { cache: 'no-store' });
 if (res && res.ok) {
 const txt = await res.text();
-if (txt.includes('</html>') && !txt.includes("version: 'v1.5.7'")) {
+if (txt.includes('</html>') && !txt.includes("version: 'v1.5.8'")) {
 notifySwUpdateAvailable();
 return;
 }

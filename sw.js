@@ -1,13 +1,14 @@
-/* Loody Offline Instant-Launch Service Worker (v1.5.7-fix)
- * Fixes iOS WebKit Standalone PWA blank-screen hang on cold reopen:
- * 1. Never caches raw/redirected fetch() Response (rebuilds clean 200 UTF-8 Response).
- * 2. Never touches or clones the Response stream returned to event.respondWith().
- * 3. Rejects install if HTML fetch fails (prevents activating an empty broken cache).
- * 4. Enforces 4.5s network timeout on cache-miss so cold launch can never hang forever.
+/* Loody Offline Instant-Launch Service Worker (v1.5.8)
+ * Place this file alongside index.html in your GitHub Pages repository root.
+ * iOS WebKit Standalone PWA Hardened:
+ * 1. Rebuilds clean 200 UTF-8 Response before caching (never caches redirected/opaque streams).
+ * 2. Never touches or clones the cached Response returned to event.respondWith().
+ * 3. Rejects install if precache fails (never activates an empty broken cache).
+ * 4. Enforces 4.5s timeout on cache-miss with retry UI fallback (zero infinite white screen).
  */
 'use strict';
 
-const CACHE_NAME = 'loody-shell-v1.5.7-fix';
+const CACHE_NAME = 'loody-shell-v1.5.8';
 const SHELL_KEY = new URL('./index.html', self.registration.scope).href;
 
 function buildCleanHtmlResponse(htmlText) {
@@ -113,7 +114,6 @@ self.addEventListener('fetch', (event) => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(SHELL_KEY);
     if (cached && !cached.redirected) {
-      // Never touch or clone `cached` after returning it; background task reads cache independently
       event.waitUntil(revalidateShellInBackground());
       return cached;
     }
